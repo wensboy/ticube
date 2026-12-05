@@ -1,4 +1,4 @@
-import { ShieldCheckIcon, UserRoundIcon } from 'lucide-react'
+import { ActivityIcon, ShieldCheckIcon, SlidersHorizontalIcon, UserRoundIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   Breadcrumb,
@@ -19,21 +19,29 @@ import {
   SidebarMenuItem,
   SidebarProvider,
 } from '@/components/ui/sidebar'
+import { AdvancedSection } from '@/features/account/components/AdvancedSection'
+import { DetailProfileSection } from '@/features/account/components/DetailProfileSection'
+import { OnlineAnalyticsSection } from '@/features/account/components/OnlineAnalyticsSection'
 import { ProfileSection } from '@/features/account/components/ProfileSection'
 import { SecuritySection } from '@/features/account/components/SecuritySection'
+import { SessionRecordsSection } from '@/features/account/components/SessionRecordsSection'
 import { useText } from '@/locales'
 import { useDialogStore } from '@/stores/dialog'
 
-// accountTabs mirrors the sidebar-13 navigation: one entry per section shown on the right.
+// accountTabs mirrors the sidebar-13 navigation: one entry per section shown on the right. The icons name the
+// surface: the person for the profile, a shield for the password, an activity line for the history, and sliders
+// for the controls that sit above ordinary settings.
 const accountTabs = [
   { key: 'profile', icon: <UserRoundIcon /> },
   { key: 'security', icon: <ShieldCheckIcon /> },
+  { key: 'actions', icon: <ActivityIcon /> },
+  { key: 'advanced', icon: <SlidersHorizontalIcon /> },
 ] as const
 
 type AccountTab = (typeof accountTabs)[number]['key']
 
-// AccountDialog hosts the account sections. The left rail selects a tab, the breadcrumb follows the
-// selection and the body is reserved for the section bodies added in the next steps.
+// AccountDialog hosts the account sections. The left rail selects a tab, the breadcrumb follows the selection and
+// the body scrolls on its own so a long section never stretches the dialog past its height.
 export function AccountDialog() {
   const text = useText()
   const accountOpen = useDialogStore((state) => state.accountOpen)
@@ -93,9 +101,21 @@ export function AccountDialog() {
                 </Breadcrumb>
               </div>
             </header>
-            <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 pt-2">
-              {activeTab === 'profile' ? <ProfileSection /> : null}
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 pt-2">
+              {activeTab === 'profile' ? (
+                <>
+                  <ProfileSection />
+                  <DetailProfileSection />
+                </>
+              ) : null}
               {activeTab === 'security' ? <SecuritySection /> : null}
+              {activeTab === 'actions' ? (
+                <>
+                  <SessionRecordsSection />
+                  <OnlineAnalyticsSection />
+                </>
+              ) : null}
+              {activeTab === 'advanced' ? <AdvancedSection /> : null}
             </div>
           </main>
         </SidebarProvider>

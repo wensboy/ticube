@@ -12,9 +12,12 @@ type SettingGroupCardProps = {
 
 // SettingGroupCard wraps a group of settings. The header splits in half: the title truncates on the
 // left, while the action panel docks to the right with icon buttons first and the toggle last.
+//
+// The card never shrinks. Its body is a column of fields that must keep their own height, so in a scrollable
+// column the card scrolls with the rest instead of being compressed until the fields overlap.
 export function SettingGroupCard({ title, actions, toggle, children }: SettingGroupCardProps) {
   return (
-    <Card size="sm" className="gap-3 py-3">
+    <Card size="sm" className="shrink-0 gap-3 py-3">
       <CardHeader className="flex flex-row items-center justify-between gap-4 py-0">
         <CardTitle className="min-w-0 basis-1/2 truncate text-sm font-medium">{title}</CardTitle>
         <div className="flex basis-1/2 shrink-0 items-center justify-end gap-1">

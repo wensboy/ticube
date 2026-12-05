@@ -90,6 +90,16 @@ export function currentText(): Dictionary {
   return dictionaries[activeLocale] as Dictionary
 }
 
+// useLocale returns the active locale id and rerenders on a switch. A component needs it when a third party
+// formatter takes a locale of its own rather than a dictionary.
+export function useLocale(): Locale {
+  return useSyncExternalStore(
+    subscribe,
+    () => activeLocale,
+    () => activeLocale,
+  )
+}
+
 // useText returns the dictionary for the active locale and rerenders the caller when it changes.
 export function useText(): Dictionary {
   const locale = useSyncExternalStore(

@@ -27,3 +27,30 @@ export const securitySchema = z
   })
 
 export type SecurityValues = z.infer<typeof securitySchema>
+
+// maxSignatureLength caps the signature box; the counter in the card reads the same number.
+export const maxSignatureLength = 80
+
+// phonePattern accepts the characters a dial plan needs, so a pasted number survives while letters do not. An
+// empty field stays valid: the column defaults to an empty string.
+const phonePattern = /^[0-9+\-\s()]*$/
+
+// detailProfileSchema covers the user_profiles columns the base card does not show. The gender union mirrors the
+// check constraint on the table, so a value that passes here is one the database would also take.
+export const detailProfileSchema = z.object({
+  nickname: z.string().trim(),
+  phone: z.string().trim().regex(phonePattern, currentText().account.errors.phoneFormat),
+  email: z.string().trim(),
+  gender: z.enum(['', 'male', 'female', 'other']),
+  signature: z.string().trim().max(maxSignatureLength, currentText().account.errors.signatureTooLong),
+})
+
+export type DetailProfileValues = z.infer<typeof detailProfileSchema>
+
+// deleteAccountSchema guards the confirmation dialog. The field is required here; whether the password is the right
+// one is the backend's answer, not a local rule.
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, currentText().account.errors.passwordRequired),
+})
+
+export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>

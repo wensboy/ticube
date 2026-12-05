@@ -1,6 +1,13 @@
-import type { ProfileValues } from '@/features/account/models/schema'
+import type { DetailProfileValues, ProfileValues } from '@/features/account/models/schema'
+import type { OnlineDay, SessionRecord } from '@/features/account/models/session'
 import type { TitypeDto, TitypeInput } from '@/services/titype'
-import { accountAvatarMock, accountProfileMock } from './account.mock'
+import {
+  accountAvatarMock,
+  accountDetailProfileMock,
+  accountPasswordMock,
+  accountProfileMock,
+} from './account.mock'
+import { onlineDaysMock, sessionRecordsMock } from './session.mock'
 import { createTitypeMock, listTitypesMock, removeTitypeMock, updateTitypeMock } from './titype.mock'
 
 // mocksEnabled is resolved once at startup; the switch never leaks into business components.
@@ -17,9 +24,36 @@ export function loadAccountProfile(): ProfileValues {
   return { uid: '', uname: '', uaccount: '' }
 }
 
+// loadAccountDetailProfile returns the detail profile form defaults.
+export function loadAccountDetailProfile(): DetailProfileValues {
+  if (mocksEnabled) {
+    return accountDetailProfileMock
+  }
+  return { nickname: '', phone: '', email: '', gender: '', signature: '' }
+}
+
 // loadAccountAvatar returns the avatar shown before the user picks a file.
 export function loadAccountAvatar(): string {
   return mocksEnabled ? accountAvatarMock : ''
+}
+
+// loadSessionRecords returns the sign in history, newest first.
+export function loadSessionRecords(): SessionRecord[] {
+  return mocksEnabled ? sessionRecordsMock : []
+}
+
+// loadOnlineDays returns one online entry per day of the requested year.
+export function loadOnlineDays(year: number): OnlineDay[] {
+  return mocksEnabled ? onlineDaysMock(year) : []
+}
+
+// deleteAccount answers whether the password matches, which is the check the real endpoint performs before it
+// removes the row.
+export function deleteAccount(password: string): boolean {
+  if (!mocksEnabled) {
+    throw new Error('account deletion is not wired to the backend yet')
+  }
+  return password === accountPasswordMock
 }
 
 // The titype reads answer with the same shape the backend will return, so swapping the implementation in
