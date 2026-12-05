@@ -1,4 +1,4 @@
-// Dashboard holds the shell text: navigation labels, workspace switcher and the user menu.
+// Dashboard holds the shell text: navigation labels, the question type switcher and the user menu.
 export const dashboard = {
   nav: {
     dashboard: 'Dashboard',
@@ -8,13 +8,27 @@ export const dashboard = {
     help: 'Get Help',
     settings: 'Settings',
   },
-  workspace: {
-    workspaces: 'Workspaces',
-    addWorkspace: 'Add workspace',
-    primary: 'local',
-    primaryPlan: 'Local workspace',
-    secondary: 'dev',
-    secondaryPlan: 'Development',
+  titype: {
+    titypes: 'Question types',
+    addTitype: 'Add question type',
+    createTitle: 'Add question type',
+    update: 'Update question type',
+    delete: 'Delete question type',
+    deleteDescription: (name: string) => `${name} will be removed from the switcher.`,
+    empty: 'No question type',
+    nameLabel: 'Name',
+    descriptionLabel: 'Description',
+    shortcutLabel: 'Shortcut',
+    shortcutHint: 'Press a combination to record it',
+    iconChoose: 'Choose:',
+    iconLabel: 'Icon',
+    iconHint: 'SVG only',
+    errors: {
+      nameRequired: 'Enter a name',
+      nameTooLong: (max: number) => `Name is limited to ${max} characters`,
+      descriptionTooLong: (max: number) => `Description is limited to ${max} characters`,
+      iconFormat: 'Only SVG files are supported',
+    },
   },
   user: {
     name: 'lightpc user',

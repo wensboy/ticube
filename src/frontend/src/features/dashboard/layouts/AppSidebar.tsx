@@ -1,4 +1,3 @@
-import { GalleryVerticalEndIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   Sidebar,
@@ -12,15 +11,15 @@ import { NavContextMenu, type NavToggleGroup } from '@/features/dashboard/compon
 import { NavMain } from '@/features/dashboard/components/NavMain'
 import { NavSecondary } from '@/features/dashboard/components/NavSecondary'
 import { NavUser } from '@/features/dashboard/components/NavUser'
-import { WorkspaceSwitcher } from '@/features/dashboard/components/WorkspaceSwitcher'
+import { TitypeSwitcher } from '@/features/dashboard/components/TitypeSwitcher'
 import { buildPrimaryNav, buildSecondaryNav } from '@/features/dashboard/config/nav'
 import { useNotificationPrefs } from '@/features/notifications/hooks/useNotificationPrefs'
 import { useNotificationStore } from '@/features/notifications/stores/useNotificationStore'
 import { useText } from '@/locales'
 import { useDialogStore } from '@/stores/dialog'
 
-// AppSidebar assembles the shell: team switcher on top, the primary and secondary navigation in the
-// middle, and the user menu at the bottom. All labels come from the text dictionary.
+// AppSidebar assembles the shell: the question type switcher on top, the primary and secondary navigation in
+// the middle, and the user menu at the bottom. All labels come from the text dictionary.
 //
 // The body answers a right click with a checkbox per entry. Hiding only removes the entry, so the remaining
 // ones keep their order and the two blocks stay where they are.
@@ -38,19 +37,6 @@ export function AppSidebar() {
   const { doNotDisturb } = useNotificationPrefs()
 
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
-
-  const workspaces = [
-    {
-      name: text.dashboard.workspace.primary,
-      logo: <GalleryVerticalEndIcon className="size-4" />,
-      plan: text.dashboard.workspace.primaryPlan,
-    },
-    {
-      name: text.dashboard.workspace.secondary,
-      logo: <GalleryVerticalEndIcon className="size-4" />,
-      plan: text.dashboard.workspace.secondaryPlan,
-    },
-  ]
 
   const user = {
     name: text.dashboard.user.name,
@@ -88,13 +74,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <WorkspaceSwitcher
-          workspaces={workspaces}
-          labels={{
-            workspaces: text.dashboard.workspace.workspaces,
-            addWorkspace: text.dashboard.workspace.addWorkspace,
-          }}
-        />
+        <TitypeSwitcher labels={text.dashboard.titype} />
       </SidebarHeader>
       <NavContextMenu groups={menuGroups} hidden={hidden} onToggle={toggle}>
         <SidebarContent className="flex-1">
