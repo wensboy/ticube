@@ -114,7 +114,7 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onLogout}>
+            <DropdownMenuItem variant="destructive" onClick={onLogout}>
               <LogOutIcon
               />
               {labels.logout}
