@@ -2,7 +2,9 @@
   "compilerOptions": {
     "target": "ES2020",
     "useDefineForClassFields": true,
-    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    /* ES2022 for the runtime APIs, not the syntax: the heatmap component uses Array.at and String.replaceAll, and
+       the WebView the app ships on supports both. target stays ES2020 because Vite transpiles, not tsc. */
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
 
