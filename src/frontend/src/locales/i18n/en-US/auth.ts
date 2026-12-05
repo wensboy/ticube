@@ -9,7 +9,7 @@ export const auth = {
     forgotPassword: 'forgot?',
     submit: 'Sign in',
     separator: 'Or continue with',
-    github: 'Login with GitHub',
+    github: 'Sign in with GitHub',
     noAccount: 'Don\u2019t have an account?',
     signupLink: 'Sign up',
   },
