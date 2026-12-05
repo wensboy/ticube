@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import { GalleryVerticalEndIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useText } from '@/locales'
 
@@ -23,9 +22,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <div className="relative z-10 flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link to="/" className="flex items-center gap-2 font-medium">
-            <div className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <GalleryVerticalEndIcon className="size-4" />
-            </div>
+            <img src="/logo.png" alt="" className="size-6" />
             {text.common.app.name}
           </Link>
         </div>

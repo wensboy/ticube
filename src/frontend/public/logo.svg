@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="ticube">
+  <title>ticube</title>
+  <defs>
+    <linearGradient id="faceTop" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5E8FF6" />
+      <stop offset="0.55" stop-color="#5688F0" />
+      <stop offset="1" stop-color="#4E7EE9" />
+    </linearGradient>
+    <linearGradient id="faceLeft" gradientUnits="userSpaceOnUse" x1="20" y1="160" x2="220" y2="470">
+      <stop offset="0" stop-color="#4066D2" />
+      <stop offset="1" stop-color="#2F4396" />
+    </linearGradient>
+    <linearGradient id="faceRight" gradientUnits="userSpaceOnUse" x1="420" y1="160" x2="270" y2="480">
+      <stop offset="0" stop-color="#845EE6" />
+      <stop offset="1" stop-color="#6D44D6" />
+    </linearGradient>
+    <linearGradient id="cubeBody" gradientUnits="userSpaceOnUse" x1="30" y1="380" x2="420" y2="500">
+      <stop offset="0" stop-color="#C6C4E4" />
+      <stop offset="0.42" stop-color="#D7CCEB" />
+      <stop offset="1" stop-color="#ECE6F2" />
+    </linearGradient>
+    <clipPath id="cubeSpan">
+      <rect x="15" y="0" width="419" height="520" />
+    </clipPath>
+    <linearGradient id="edgeHighlight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A9C1F6" stop-opacity="0" />
+      <stop offset="0.45" stop-color="#A9C1F6" stop-opacity="0.5" />
+      <stop offset="1" stop-color="#A9C1F6" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(10.4 -18.2) scale(1.0796)">
+    <!-- cube body: the light core, drawn as one rounded stroke along the bottom edges and one up the front edge -->
+    <g clip-path="url(#cubeSpan)">
+      <rect x="200" y="257" width="52" height="211" fill="url(#cubeBody)" />
+      <path
+        d="M35 375.5 L200 468 Q226 483 252 468 L414 386"
+        fill="none"
+        stroke="url(#cubeBody)"
+        stroke-width="32"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </g>
+
+    <!-- speed marks -->
+    <g stroke="#F5B859" stroke-linecap="round" fill="none">
+      <line x1="374" y1="36" x2="367" y2="70" stroke-width="22" />
+      <line x1="418" y1="64" x2="398" y2="92" stroke-width="24" />
+    </g>
+
+    <!-- left face -->
+    <g transform="matrix(1 0.5 0 1 15 155.5)">
+      <rect width="202" height="220" rx="20" fill="url(#faceLeft)" />
+      <line x1="24" y1="5" x2="198" y2="5" stroke="url(#edgeHighlight)" stroke-width="7" />
+      <g stroke="#F7F3F3" stroke-width="24" stroke-linecap="round">
+        <line x1="49" y1="49" x2="123" y2="49" />
+        <line x1="86" y1="49" x2="86" y2="111" />
+      </g>
+      <g stroke="#BFC8EC" stroke-linecap="round">
+        <line x1="40" y1="145" x2="151" y2="145" stroke-width="19" />
+        <line x1="40" y1="177" x2="121" y2="177" stroke-width="17" />
+      </g>
+    </g>
+
+    <!-- right face -->
+    <g transform="matrix(1 -0.5 0 1 234 257)">
+      <rect width="200" height="219" rx="20" fill="url(#faceRight)" />
+      <line x1="24" y1="5" x2="196" y2="5" stroke="url(#edgeHighlight)" stroke-width="7" />
+      <g fill="#DFD0EE">
+        <rect x="38" y="32" width="67" height="86" rx="10" />
+        <rect x="38" y="128" width="67" height="80" rx="10" />
+        <rect x="118" y="32" width="67" height="86" rx="10" />
+        <rect x="118" y="128" width="67" height="80" rx="10" />
+      </g>
+
+      <!-- list -->
+      <g fill="#7B52DF">
+        <circle cx="52" cy="56" r="5" />
+        <circle cx="52" cy="75" r="5" />
+        <circle cx="52" cy="94" r="5" />
+      </g>
+      <g stroke="#7B52DF" stroke-width="7" stroke-linecap="round">
+        <line x1="66" y1="56" x2="97" y2="56" />
+        <line x1="66" y1="75" x2="97" y2="75" />
+        <line x1="66" y1="94" x2="88" y2="94" />
+      </g>
+
+      <!-- check and cross -->
+      <g stroke="#7B52DF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M133 58 L144 70 L161 44" />
+        <path d="M133 88 L153 106" />
+        <path d="M153 88 L133 106" />
+      </g>
+
+      <!-- image -->
+      <g fill="#7B52DF">
+        <circle cx="56" cy="150" r="5.5" />
+        <path
+          d="M44 192 C44 195 46 196 49 196 L93 196 C96 196 98 193 97 190 L82 166 C80 163 76 163 74 166 L67 177 L61 169 C59 166 55 167 53 170 Z"
+        />
+      </g>
+
+      <!-- code -->
+      <g stroke="#7B52DF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M141 148 L130 168 L141 188" />
+        <path d="M165 148 L176 168 L165 188" />
+        <path d="M160 146 L148 190" />
+      </g>
+    </g>
+
+    <!-- top face -->
+    <g transform="matrix(0.9625 0.48125 -0.9625 0.48125 225 41)">
+      <rect width="200" height="200" rx="20" fill="url(#faceTop)" />
+      <path
+        d="M92 42 H64 A26 26 0 0 0 38 68 V133 A26 26 0 0 0 64 159 H126 A26 26 0 0 0 152 133 V48"
+        fill="none"
+        stroke="#F7F3F3"
+        stroke-width="12"
+        stroke-linecap="round"
+      />
+      <path
+        d="M68 108 L116 122 L110 16"
+        fill="none"
+        stroke="#F7F3F3"
+        stroke-width="24"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </g>
+  </g>
+</svg>
