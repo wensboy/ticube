@@ -1,7 +1,7 @@
 {
     "application": {
-        "name": "lightpc",
-        "description": "轻量级pc启动和构建工具",
+        "name": "ticube",
+        "description": "本地优先的多题型刷题客户端",
         "window": {
             "width": 800,
             "height": 600
@@ -16,7 +16,7 @@
                     "chroots": [
                         {
                             "name": "userConfigDir.chroots.fs.store.engines",
-                            "path": "local://~/.config/lightpc/",
+                            "path": "local://~/.config/ticube/",
                             "fileMode": "0o644",
                             "dirMode": "0o755"
                         }
@@ -29,22 +29,7 @@
                             "name": "devSqlite.sql.db.store.engines",
                             "driver": "sqlite3",
                             "skipped": false,
-                            "dsn": "sqlite://~/.config/lightpc/db/dev.db",
-                            "options": [
-                                "_journal_mode=WAL",
-                                "_synchronous=NORMAL",
-                                "_busy_timeout=5000",
-                                "_foreign_keys=OFF"
-                            ],
-                            "migrations": [
-                                "embed://data/migrate/sqlite"
-                            ]
-                        },
-                        {
-                            "name": "devSqlite.sql.db.store.engines",
-                            "driver": "sqlite3",
-                            "skipped": false,
-                            "dsn": "sqlite://~/.config/lightpc/db/dev_1.db",
+                            "dsn": "sqlite://~/.config/ticube/db/dev.db",
                             "options": [
                                 "_journal_mode=WAL",
                                 "_synchronous=NORMAL",
@@ -59,7 +44,7 @@
                             "name": "devMaria.sql.db.store.engines",
                             "driver": "mysql",
                             "skipped": true,
-                            "dsn": "mysql://user:password@tcp(127.0.0.1:3306)/lightpc",
+                            "dsn": "mysql://user:password@tcp(127.0.0.1:3306)/ticube",
                             "options": [
                                 "charset=utf8mb4",
                                 "parseTime=true",
@@ -85,7 +70,7 @@
                                     "type": "json",
                                     "enableSource": false
                                 },
-                                "path": "local://~/.config/lightpc/logs/debug.log",
+                                "path": "local://~/.config/ticube/logs/debug.log",
                                 "mode": "0o644"
                             }
                         ]
@@ -131,7 +116,7 @@
                     },
                     {
                         "layer": "user",
-                        "path": "local://~/.config/lightpc/setting.json",
+                        "path": "local://~/.config/ticube/setting.json",
                         "mode": "rw"
                     }
                 ]

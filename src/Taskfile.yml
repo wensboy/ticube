@@ -1,7 +1,7 @@
 version: '3'
 
 vars:
-  APP_NAME: "lightpc"
+  APP_NAME: "ticube"
   BIN_DIR: "bin"
   PACKAGE_MANAGER: "pnpm"
   NODE_VERSION: "24.20.0"

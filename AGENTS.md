@@ -6,7 +6,7 @@
 
 ## Project Overview
 
-lightpc is a cross-platform PC application launcher skeleton focused on thin-layer startup handling, built on `wails + web` technology.
+ticube is a cross-platform client for practicing various types of questions. It prioritizes local-first data storage, flexible question display, and an engaging interactive design, offering an immersive practice experience. ticube is built upon [lightpc](https://github.com/wensboy/lightpc.git).
 
 ### Features
 

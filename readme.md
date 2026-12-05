@@ -1,40 +1,16 @@
-# lightpc
+# ticube
 
-A lightweight, thin-layer skeleton for quickly bootstrapping cross-platform applications. It helps you build a cross-platform desktop app rapidly through conventions, based on wails + web technology.
+A local-first client for practicing test questions, featuring support for various question formats and a comprehensive verification mechanism. The concept stems from:
+- Personal study habits.
+- Systematic review and offline access to knowledge.
+- Platform independence.
+- Immersive learning.
 
-- Lightweight: Contains only the necessary thin-layer startup interfaces, with no complex design.
-- Convention over configuration: Conventions guide development and design.
-- Programmability: Friendly to secondary development and highly programmable.
-- Decoupling: Strongly decoupled design.
+For detailed features, see [TODO](./TODO.md)
 
-# Usage
+## Usage
 
-Clone the repo, build once, then run the binary:
-
-```sh
-git clone --depth=1 git@github.com:wensboy/lightpc.git <project_dir>
-cd <project_dir>/src
-task build
-./src/bin/lightpc --mode 2
-```
-
-`--mode` is required and selects how the application starts:
-
-| Mode | State |
-| --- | --- |
-| `0` | TUI, not implemented yet |
-| `1` | Web server, not implemented yet |
-| `2` | Desktop window |
-
-An unimplemented mode exits with `bootstrap: mode is unrealized`. `lightpc --help` lists the flags the current build accepts.
-
-Everything the application keeps lives under one directory, so removing it resets the app:
-
-| Path | Contents |
-| --- | --- |
-| `~/.config/lightpc/` | User configuration directory |
-
-# Development
+## Development
 
 Toolchain versions are pinned; `task` refuses to run with a different pnpm.
 
@@ -79,10 +55,10 @@ Where to go next:
 - [Frontend rules](./docs/ref/frontend-rules.md)
 - [Feature notes](./docs/feature/)
 
-# Contributing
+## Contributing
 
 Currently, customization through a fork is the only recommended approach; contributions are not accepted.
 
-# License
+## License
 
 [MIT](./LICENSE)
