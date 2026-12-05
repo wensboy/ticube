@@ -2,17 +2,18 @@ import {
   ChartBarIcon,
   CircleHelpIcon,
   CommandIcon,
-  SquareTerminalIcon,
-  LayoutDashboardIcon,
+  LibraryBigIcon,
   Settings2Icon,
+  SquareKanbanIcon,
+  SquareTerminalIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Dictionary } from '@/locales'
 
 export type NavLink = {
-  key: 'dashboard' | 'analytics'
+  key: 'board' | 'analytics' | 'questionBank'
   title: string
-  to: '/' | '/analytics'
+  to: '/' | '/analytics' | '/question-bank'
   icon: ReactNode
 }
 
@@ -23,11 +24,18 @@ export type NavAction = {
 }
 
 // buildPrimaryNav keeps destinations, icons and labels together so the sidebar entries and the page
-// header titles never drift apart.
+// header titles never drift apart. The icons name the surface: a board to practise on, charts to read the
+// numbers, and a shelf for the question bank behind both.
 export function buildPrimaryNav(text: Dictionary): NavLink[] {
   return [
-    { key: 'dashboard', title: text.dashboard.nav.dashboard, to: '/', icon: <LayoutDashboardIcon /> },
+    { key: 'board', title: text.dashboard.nav.board, to: '/', icon: <SquareKanbanIcon /> },
     { key: 'analytics', title: text.dashboard.nav.analytics, to: '/analytics', icon: <ChartBarIcon /> },
+    {
+      key: 'questionBank',
+      title: text.dashboard.nav.questionBank,
+      to: '/question-bank',
+      icon: <LibraryBigIcon />,
+    },
   ]
 }
 

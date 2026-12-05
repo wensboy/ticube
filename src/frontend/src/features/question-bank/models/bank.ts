@@ -1,0 +1,81 @@
+/** BankSyncStatus says whether the bank has a persisted mapping in the database. */
+export type BankSyncStatus = 'ok' | 'failed'
+
+/** BankVerifyStatus says how many of the bank's config files parsed. */
+export type BankVerifyStatus = 'ok' | 'partial' | 'failed'
+
+/** QuestionChunk is one parsed question block inside a source. */
+export type QuestionChunk = {
+  /** id is unique inside the source, shaped like the manifest's qchunks[].id. */
+  id: string
+  /** question is the prompt line the list shows. */
+  question: string
+}
+
+/** QuestionSource is one parsed origin of the bank's questions. */
+export type QuestionSource = {
+  /** key is stable inside one bank. */
+  key: string
+  /** name is the file, chapter or workbook the questions came from. */
+  name: string
+  /** count is how many questions that source contributed. */
+  count: number
+  /** titype is the manifest's question type, e.g. single.choice. */
+  titype: string
+  /** description is the source's own summary, printed in full. */
+  description: string
+  /** chunks are the parsed question blocks the collapsible list shows. */
+  chunks: QuestionChunk[]
+}
+
+/** BankVerifier picks how strictly a bank's config files are checked. */
+export type BankVerifier = 'strict' | 'lenient' | 'none'
+
+/** BankUpdateMode says how the program refreshes a bank. */
+export type BankUpdateMode = 'manual' | 'pull' | 'push'
+
+/**
+ * BankConfig holds the program side controls of a bank. The bank's own manifest never carries them: they belong to
+ * how this application manages the bank, not to the bank itself.
+ */
+export type BankConfig = {
+  /** exportPath is where an export lands. */
+  exportPath: string
+  /** verifier picks how strictly the config files are checked. */
+  verifier: BankVerifier
+  /** updateMode says how the bank is refreshed. */
+  updateMode: BankUpdateMode
+  /** updateEndpoint is the address a pull reads from, empty when the mode does not pull. */
+  updateEndpoint: string
+  /** updateInterval is the minutes between automatic pulls; 0 disables them. */
+  updateInterval: number
+}
+
+/** QuestionBank is one shelf entry: what the control panel lists and the canvas opens. */
+export type QuestionBank = {
+  /** key is the stable identifier the selection is stored under. */
+  key: string
+  /** name labels the list row and the canvas header. The backend owns the wording. */
+  name: string
+  /** description is the summary the row prints under its name. */
+  description: string
+  /** tags are free labels the row prints as badges. */
+  tags: string[]
+  /**
+   * pinnedAt is when the bank was pinned, or undefined when it is not. The moment doubles as the ordering key: the
+   * list floats pinned banks to the top, most recently pinned first.
+   */
+  pinnedAt?: number
+  /** syncStatus drives the synced badge: green when the mapping exists, red when the write failed. */
+  syncStatus: BankSyncStatus
+  /** verifyStatus drives the verified badge: green, amber or red depending on how many files parsed. */
+  verifyStatus: BankVerifyStatus
+  /** sources are the origins the parser recognised; a bank that parsed none keeps an empty list. */
+  sources: QuestionSource[]
+  /** path is the absolute directory the bank was imported from. */
+  path: string
+  /** extra holds the manifest meta keys the interface has no column for, rendered as a table. */
+  extra: Record<string, string>
+  /** config is the program side control set. */
+  config: BankConfig
+}

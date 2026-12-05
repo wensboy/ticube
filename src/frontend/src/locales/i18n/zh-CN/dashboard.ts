@@ -1,8 +1,9 @@
 // Dashboard holds the shell text: navigation labels, the question type switcher and the user menu.
 export const dashboard = {
   nav: {
-    dashboard: '总览',
+    board: '看板',
     analytics: '分析',
+    questionBank: '题库',
     console: '控制台',
     command: '命令',
     help: '帮助',

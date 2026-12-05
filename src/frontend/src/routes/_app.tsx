@@ -61,9 +61,13 @@ function AppLayout() {
   )
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-svh">
       <AppSidebar />
-      <SidebarInset>
+      {/* min-w-0 lets the inset shrink below its content's intrinsic width; without it a wide page keeps its
+          minimum and pushes the whole shell past the window, which is what turned into a page level x scrollbar.
+          overflow-hidden is the guard behind it: a page that still overflows is clipped rather than widening the
+          document, and every page keeps its own scrolling inside. */}
+      <SidebarInset className="min-w-0 overflow-hidden">
         <SiteHeader />
         <Outlet />
       </SidebarInset>

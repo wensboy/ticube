@@ -5,6 +5,7 @@ import { common as commonEn } from './i18n/en-US/common'
 import { dashboard as dashboardEn } from './i18n/en-US/dashboard'
 import { help as helpEn } from './i18n/en-US/help'
 import { notifications as notificationsEn } from './i18n/en-US/notifications'
+import { questionBank as questionBankEn } from './i18n/en-US/question-bank'
 import { settings as settingsEn } from './i18n/en-US/settings'
 import { account as accountZh } from './i18n/zh-CN/account'
 import { auth as authZh } from './i18n/zh-CN/auth'
@@ -14,6 +15,7 @@ import { consoleText as consoleZh } from './i18n/zh-CN/console'
 import { dashboard as dashboardZh } from './i18n/zh-CN/dashboard'
 import { help as helpZh } from './i18n/zh-CN/help'
 import { notifications as notificationsZh } from './i18n/zh-CN/notifications'
+import { questionBank as questionBankZh } from './i18n/zh-CN/question-bank'
 import { settings as settingsZh } from './i18n/zh-CN/settings'
 
 // dictionaries keeps one directory per locale. English is the reference: every other locale has the same
@@ -27,6 +29,7 @@ export const dictionaries = {
     dashboard: dashboardEn,
     help: helpEn,
     notifications: notificationsEn,
+    questionBank: questionBankEn,
     settings: settingsEn,
   },
   'zh-CN': {
@@ -37,6 +40,7 @@ export const dictionaries = {
     dashboard: dashboardZh,
     help: helpZh,
     notifications: notificationsZh,
+    questionBank: questionBankZh,
     settings: settingsZh,
   },
 }

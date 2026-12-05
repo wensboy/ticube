@@ -1,5 +1,7 @@
 import type { DetailProfileValues, ProfileValues } from '@/features/account/models/schema'
 import type { OnlineDay, SessionRecord } from '@/features/account/models/session'
+import type { QuestionBankAnalysis } from '@/features/question-bank/models/analysis'
+import type { QuestionBank } from '@/features/question-bank/models/bank'
 import type { TitypeDto, TitypeInput } from '@/services/titype'
 import {
   accountAvatarMock,
@@ -7,6 +9,8 @@ import {
   accountPasswordMock,
   accountProfileMock,
 } from './account.mock'
+import { questionBankAnalysisMock } from './analysis.mock'
+import { questionBanksMock } from './question-bank.mock'
 import { onlineDaysMock, sessionRecordsMock } from './session.mock'
 import { createTitypeMock, listTitypesMock, removeTitypeMock, updateTitypeMock } from './titype.mock'
 
@@ -54,6 +58,27 @@ export function deleteAccount(password: string): boolean {
     throw new Error('account deletion is not wired to the backend yet')
   }
   return password === accountPasswordMock
+}
+
+// loadQuestionBanks returns the shelf the question bank page lists.
+export function loadQuestionBanks(): QuestionBank[] {
+  return mocksEnabled ? questionBanksMock : []
+}
+
+// loadQuestionBankAnalysis answers with every metric the analysis tab draws for one bank.
+export function loadQuestionBankAnalysis(bank: QuestionBank): QuestionBankAnalysis {
+  if (!mocksEnabled) {
+    return {
+      statusDays: [],
+      weekHours: [],
+      yearDays: [],
+      sources: [],
+      totalSources: 0,
+      practisedSources: 0,
+      averagePassRate: 0,
+    }
+  }
+  return questionBankAnalysisMock(bank)
 }
 
 // The titype reads answer with the same shape the backend will return, so swapping the implementation in
