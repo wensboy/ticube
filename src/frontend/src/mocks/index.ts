@@ -2,6 +2,7 @@ import type { DetailProfileValues, ProfileValues } from '@/features/account/mode
 import type { OnlineDay, SessionRecord } from '@/features/account/models/session'
 import type { QuestionBankAnalysis } from '@/features/question-bank/models/analysis'
 import type { QuestionBank } from '@/features/question-bank/models/bank'
+import type { BoardQuestion } from '@/features/board/models/question'
 import type { TitypeDto, TitypeInput } from '@/services/titype'
 import {
   accountAvatarMock,
@@ -12,6 +13,7 @@ import {
 import { questionBankAnalysisMock } from './analysis.mock'
 import { questionBanksMock } from './question-bank.mock'
 import { onlineDaysMock, sessionRecordsMock } from './session.mock'
+import { boardQuestionsMock } from './board.mock'
 import { createTitypeMock, listTitypesMock, removeTitypeMock, updateTitypeMock } from './titype.mock'
 
 // mocksEnabled is resolved once at startup; the switch never leaks into business components.
@@ -79,6 +81,11 @@ export function loadQuestionBankAnalysis(bank: QuestionBank): QuestionBankAnalys
     }
   }
   return questionBankAnalysisMock(bank)
+}
+
+// loadBoardQuestions returns the queue the practice board pages through.
+export function loadBoardQuestions(): BoardQuestion[] {
+  return mocksEnabled ? boardQuestionsMock : []
 }
 
 // The titype reads answer with the same shape the backend will return, so swapping the implementation in

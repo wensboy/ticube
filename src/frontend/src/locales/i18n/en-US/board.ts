@@ -1,0 +1,34 @@
+// Board holds the labels of the practice board: its question actions, its panel controls, the source switch and the
+// paging under the question.
+export const board = {
+  actions: {
+    copy: 'Copy id',
+    hint: 'Hint',
+    reset: 'Reset',
+    verify: 'Verify',
+    collection: 'Collect',
+    mark: 'Mark',
+  },
+  panels: {
+    left: 'Left panel',
+    right: 'Right panel',
+    up: 'Upper panel',
+    bottom: 'Lower panel',
+    preceding: 'Preceding',
+    question: 'Question',
+    following: 'Following',
+  },
+  modes: {
+    arrowLeftRight: 'Wrap backwards only',
+    arrowRightLeft: 'Wrap forwards only',
+    rotateCcw: 'Wrap both ways',
+    shuffle: 'Shuffle',
+  },
+  sourceSearch: 'Search sources',
+  sourceEmpty: 'No sources',
+  pagination: {
+    previous: 'Previous question',
+    next: 'Next question',
+    position: (index: number, total: number) => `${index} / ${total}`,
+  },
+}
