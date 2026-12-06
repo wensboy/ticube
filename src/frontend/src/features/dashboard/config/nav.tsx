@@ -1,5 +1,4 @@
 import {
-  ChartBarIcon,
   CircleHelpIcon,
   CommandIcon,
   LibraryBigIcon,
@@ -11,9 +10,9 @@ import type { ReactNode } from 'react'
 import type { Dictionary } from '@/locales'
 
 export type NavLink = {
-  key: 'board' | 'analytics' | 'questionBank'
+  key: 'board' | 'questionBank'
   title: string
-  to: '/' | '/analytics' | '/question-bank'
+  to: '/' | '/question-bank'
   icon: ReactNode
 }
 
@@ -23,13 +22,12 @@ export type NavAction = {
   icon: ReactNode
 }
 
-// buildPrimaryNav keeps destinations, icons and labels together so the sidebar entries and the page
-// header titles never drift apart. The icons name the surface: a board to practise on, charts to read the
-// numbers, and a shelf for the question bank behind both.
+// buildPrimaryNav keeps destinations, icons and labels together so the sidebar entries and the page header titles
+// never drift apart. Two entries is the whole shell: the board follows the question type chosen at the top, and the
+// shelf holds every bank regardless of it.
 export function buildPrimaryNav(text: Dictionary): NavLink[] {
   return [
     { key: 'board', title: text.dashboard.nav.board, to: '/', icon: <SquareKanbanIcon /> },
-    { key: 'analytics', title: text.dashboard.nav.analytics, to: '/analytics', icon: <ChartBarIcon /> },
     {
       key: 'questionBank',
       title: text.dashboard.nav.questionBank,

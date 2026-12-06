@@ -10,6 +10,7 @@ import { SiteHeader } from '@/features/dashboard/layouts/SiteHeader'
 import { HelpDialog } from '@/features/help/components/HelpDialog'
 import { NotificationsSheet } from '@/features/notifications/components/NotificationsSheet'
 import { SettingsDialog } from '@/features/settings/components/SettingsDialog'
+import { useViewportScrollPin } from '@/hooks/useViewportScrollPin'
 import { useWailsEvent } from '@/hooks/useWailsEvent'
 import { sessionService } from '@/services/session'
 
@@ -49,6 +50,7 @@ export const Route = createFileRoute('/_app')({
 // inset.
 function AppLayout() {
   const navigate = useNavigate()
+  useViewportScrollPin()
 
   // The backend publishes this when a live pair expires while the interface is open, so a short window closes
   // the session without waiting for the next request.
@@ -61,7 +63,7 @@ function AppLayout() {
   )
 
   return (
-    <SidebarProvider className="h-svh">
+    <SidebarProvider className="h-full">
       <AppSidebar />
       {/* min-w-0 lets the inset shrink below its content's intrinsic width; without it a wide page keeps its
           minimum and pushes the whole shell past the window, which is what turned into a page level x scrollbar.

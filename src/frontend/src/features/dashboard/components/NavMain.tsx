@@ -12,7 +12,7 @@ export type NavMainItem = {
   key: string
   title: string
   icon?: ReactNode
-  to: '/' | '/analytics' | '/question-bank'
+  to: '/' | '/question-bank'
 }
 
 // NavMain renders the primary navigation. Items navigate through the router so the sidebar keeps its

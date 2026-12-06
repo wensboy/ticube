@@ -174,7 +174,20 @@
     @apply font-sans;
     }
 
-
+    /* The shell owns the viewport: it is exactly as tall as the window and every page scrolls inside it.
+       clip rather than hidden is deliberate. hidden still leaves a scroll container, so a list that scrolls its
+       selected row into view can drag the document with it - which is what shifted the layout by as much as the row
+       sat down the list. clip removes the scroll box entirely, so nothing from a portalled popup can move the page. */
+    /* #root is in the chain because the shell asks for h-full: with the shell pinned to svh, a viewport report that
+       lags behind the window leaves a strip of document under the shell that no element covers.
+       overflow: clip is the intent - the document should not have a scroll box at all - but this WebView still lets
+       the viewport scroll, so useShellScrollPin holds the position as well. */
+    html,
+    body,
+    #root {
+        height: 100%;
+        overflow: hidden;
+    }
 }
 
 /* Editor floats.

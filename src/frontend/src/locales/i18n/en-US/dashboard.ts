@@ -2,7 +2,6 @@
 export const dashboard = {
   nav: {
     board: 'Board',
-    analytics: 'Analytics',
     questionBank: 'Question Bank',
     console: 'Console',
     command: 'Command',

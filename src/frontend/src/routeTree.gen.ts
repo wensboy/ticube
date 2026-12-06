@@ -13,7 +13,6 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppAnalyticsRouteImport } from './routes/_app/analytics'
 import { Route as AppQuestionBankRouteImport } from './routes/_app/question-bank'
 
 const AppRoute = AppRouteImport.update({
@@ -35,11 +34,6 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppQuestionBankRoute = AppQuestionBankRouteImport.update({
   id: '/question-bank',
   path: '/question-bank',
@@ -50,13 +44,11 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/analytics': typeof AppAnalyticsRoute
   '/question-bank': typeof AppQuestionBankRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/analytics': typeof AppAnalyticsRoute
   '/question-bank': typeof AppQuestionBankRoute
   '/': typeof AppIndexRoute
 }
@@ -65,21 +57,19 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
-  '/_app/analytics': typeof AppAnalyticsRoute
   '/_app/question-bank': typeof AppQuestionBankRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup' | '/analytics' | '/question-bank'
+  fullPaths: '/' | '/login' | '/signup' | '/question-bank'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/signup' | '/analytics' | '/question-bank' | '/'
+  to: '/login' | '/signup' | '/question-bank' | '/'
   id:
     | '__root__'
     | '/_app'
     | '/login'
     | '/signup'
-    | '/_app/analytics'
     | '/_app/question-bank'
     | '/_app/'
   fileRoutesById: FileRoutesById
@@ -120,13 +110,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/analytics': {
-      id: '/_app/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AppAnalyticsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/question-bank': {
       id: '/_app/question-bank'
       path: '/question-bank'
@@ -138,13 +121,11 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppAnalyticsRoute: typeof AppAnalyticsRoute
   AppQuestionBankRoute: typeof AppQuestionBankRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppAnalyticsRoute: AppAnalyticsRoute,
   AppQuestionBankRoute: AppQuestionBankRoute,
   AppIndexRoute: AppIndexRoute,
 }

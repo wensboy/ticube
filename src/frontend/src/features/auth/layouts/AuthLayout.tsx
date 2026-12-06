@@ -8,7 +8,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   const text = useText()
 
   return (
-    <div className="relative grid min-h-svh">
+    <div className="relative grid h-svh overflow-y-auto">
       <img
         src="/login-bg-light.jpg"
         alt=""

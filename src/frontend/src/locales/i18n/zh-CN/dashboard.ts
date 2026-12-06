@@ -2,7 +2,6 @@
 export const dashboard = {
   nav: {
     board: '看板',
-    analytics: '分析',
     questionBank: '题库',
     console: '控制台',
     command: '命令',

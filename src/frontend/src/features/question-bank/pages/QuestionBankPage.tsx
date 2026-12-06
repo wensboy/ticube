@@ -1,4 +1,11 @@
-import { ChartColumnIcon, FileStackIcon, InfoIcon, LibraryBigIcon, Settings2Icon } from 'lucide-react'
+import {
+  BookmarkIcon,
+  ChartColumnIcon,
+  FileStackIcon,
+  InfoIcon,
+  LibraryBigIcon,
+  Settings2Icon,
+} from 'lucide-react'
 import { useState } from 'react'
 import {
   Empty,
@@ -20,7 +27,7 @@ import { useText } from '@/locales'
 
 // QuestionBankTab names the panels the canvas can show. The set is the same for every bank, so the footer reads as
 // a fixed part of the canvas rather than something each bank brings along.
-type QuestionBankTab = 'meta' | 'qsources' | 'analysis' | 'config'
+type QuestionBankTab = 'meta' | 'qsources' | 'analysis' | 'collection' | 'config'
 
 // QuestionBankPage splits the page 1:2: the control panel on the left lists the shelf and owns its actions, the
 // canvas on the right shows the bank the panel has selected. Both headers are the same height and bottom aligned so
@@ -70,6 +77,21 @@ export function QuestionBankPage() {
             <TabsContent value="analysis" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <QuestionBankAnalysis bank={activeBank} />
             </TabsContent>
+            <TabsContent value="collection" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {/* Collection is per person, not per bank, so the panel opens on its own empty line rather than
+                  borrowing anything from the bank behind it. */}
+              <div className="flex h-full min-h-40 items-center justify-center p-6">
+                <Empty>
+                  <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                      <BookmarkIcon />
+                    </EmptyMedia>
+                    <EmptyTitle>{messages.collectionEmptyTitle}</EmptyTitle>
+                    <EmptyDescription>{messages.collectionEmptyDescription}</EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              </div>
+            </TabsContent>
             <TabsContent value="config" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <QuestionBankConfig key={activeBank.key} bank={activeBank} />
             </TabsContent>
@@ -100,6 +122,14 @@ export function QuestionBankPage() {
                     <ChartColumnIcon />
                   </TooltipTrigger>
                   <TooltipContent>{messages.tabAnalysis}</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={<TabsTrigger value="collection" aria-label={messages.tabCollection} />}
+                  >
+                    <BookmarkIcon />
+                  </TooltipTrigger>
+                  <TooltipContent>{messages.tabCollection}</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger

@@ -6,7 +6,6 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 // routeTitles maps a pathname to its dictionary key; the header never carries a literal title.
 const routeTitles = {
   '/': 'board',
-  '/analytics': 'analytics',
   '/question-bank': 'questionBank',
 } as const
 
