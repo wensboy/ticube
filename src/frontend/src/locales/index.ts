@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { account as accountEn } from './i18n/en-US/account'
 import { auth as authEn } from './i18n/en-US/auth'
+import { editor as editorEn } from './i18n/en-US/editor'
 import { common as commonEn } from './i18n/en-US/common'
 import { dashboard as dashboardEn } from './i18n/en-US/dashboard'
 import { help as helpEn } from './i18n/en-US/help'
@@ -9,6 +10,7 @@ import { questionBank as questionBankEn } from './i18n/en-US/question-bank'
 import { settings as settingsEn } from './i18n/en-US/settings'
 import { account as accountZh } from './i18n/zh-CN/account'
 import { auth as authZh } from './i18n/zh-CN/auth'
+import { editor as editorZh } from './i18n/zh-CN/editor'
 import { common as commonZh } from './i18n/zh-CN/common'
 import { consoleText as consoleEn } from './i18n/en-US/console'
 import { consoleText as consoleZh } from './i18n/zh-CN/console'
@@ -24,6 +26,7 @@ export const dictionaries = {
   'en-US': {
     account: accountEn,
     auth: authEn,
+    editor: editorEn,
     common: commonEn,
     console: consoleEn,
     dashboard: dashboardEn,
@@ -35,6 +38,7 @@ export const dictionaries = {
   'zh-CN': {
     account: accountZh,
     auth: authZh,
+    editor: editorZh,
     common: commonZh,
     console: consoleZh,
     dashboard: dashboardZh,

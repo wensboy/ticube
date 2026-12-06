@@ -1,0 +1,36 @@
+import { mergeAttributes, Node, ReactNodeViewRenderer } from '@tiptap/react'
+import { keepsAnswerBoundary } from '@/editor/nodes/shared/answerBoundary'
+import { ProgramAnswerView } from '@/editor/nodes/program/ProgramAnswerView'
+
+/**
+ * ProgramAnswer is the area a programming question is answered in.
+ *
+ * The content is still document blocks - a code block above all - so the answer is stored and edited with everything
+ * else rather than in a second editor with its own state.
+ */
+export const ProgramAnswer = Node.create({
+  name: 'programAnswer',
+  group: 'block',
+  content: 'block+',
+  defining: true,
+
+  parseHTML() {
+    return [{ tag: 'div[data-program-answer]' }]
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ['div', mergeAttributes(HTMLAttributes, { 'data-program-answer': '' }), 0]
+  },
+
+  addKeyboardShortcuts() {
+    // The frame is part of the question, not something the caret can delete on its way to the line above.
+    return { Backspace: keepsAnswerBoundary(['programAnswer']) }
+  },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(ProgramAnswerView)
+  },
+})
+
+/** programAnswerExtensions carries the single node a programming question needs. */
+export const programAnswerExtensions = [ProgramAnswer]
