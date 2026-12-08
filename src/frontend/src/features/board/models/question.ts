@@ -18,4 +18,9 @@ export type BoardQuestion = {
   prompt: string
   /** following is the options of a choice question, empty for a judgement. */
   following: string[]
+  /**
+   * remark is the question's own note: the explanation that belongs to the document - why a term is used this way,
+   * what a condition means. It is written with the question, not by the reader, so it is shown and not edited.
+   */
+  remark: string
 }

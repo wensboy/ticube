@@ -40,75 +40,88 @@ export function docFromReference(question: BoardQuestion): JSONContent {
       // 普通文本
       ...(base.content ?? []),
       rule,
+      // 静态链接: placed by the document, so it opens and nothing else
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'See the ' },
+          {
+            type: 'text',
+            text: 'specification',
+            marks: [{ type: 'link', attrs: { href: 'https://tiptap.dev/docs/editor', static: true } }],
+          },
+          { type: 'text', text: ' for the detail.' },
+        ],
+      },
+      rule,
       // 行内数学公式
       {
         type: 'paragraph',
         content: [
           { type: 'text', text: 'Inline: ' },
-          { type: 'inlineMath', attrs: { latex: 'O(n \\log n)' } },
+          { type: 'inlineMath', attrs: { latex: 'O(n \\log n)', static: true } },
           { type: 'text', text: ' reads inside the sentence, unlike the block below.' },
         ],
       },
       rule,
       // 块数学公式
-      { type: 'blockMath', attrs: { latex: '\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}' } },
+      {
+        type: 'blockMath',
+        attrs: { latex: '\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}', static: true },
+      },
       rule,
       // 左对齐图像: a block that starts at the left edge
       {
-        type: 'image',
+        type: 'staticImage',
         attrs: {
           src: '/logo.png',
           alt: 'ticube',
           title: null,
           width: 40,
-          align: 'left',
-          wrap: 'none',
-          caption: 'Figure 1. Left aligned, caption below',
+          layout: 'block-left',
+          caption: 'Figure 1. Block, left',
           captionPosition: 'below',
         },
       },
       rule,
       // 中对齐图像: caption above
       {
-        type: 'image',
+        type: 'staticImage',
         attrs: {
           src: '/logo.png',
           alt: 'ticube',
           title: null,
           width: 40,
-          align: 'center',
-          wrap: 'none',
-          caption: 'Figure 2. Centred, caption above',
+          layout: 'block-center',
+          caption: 'Figure 2. Block, centred, caption above',
           captionPosition: 'above',
         },
       },
       rule,
       // 右对齐图像: a block that ends at the right edge, not a float
       {
-        type: 'image',
+        type: 'staticImage',
         attrs: {
           src: '/logo.png',
           alt: 'ticube',
           title: null,
           width: 40,
-          align: 'right',
-          wrap: 'none',
-          caption: 'Figure 3. Right aligned, caption below',
+          layout: 'block-right',
+          caption: 'Figure 3. Block, right',
           captionPosition: 'below',
         },
       },
       rule,
       // 左图 + 右文本: the picture floats, the prose runs beside it
       {
-        type: 'image',
+        type: 'staticImage',
         attrs: {
           src: '/logo.png',
           alt: 'ticube',
           title: null,
           width: 30,
-          align: 'left',
-          wrap: 'left',
-          caption: 'Figure 4. Left, text on the right',
+          layout: 'float-left',
+          caption: 'Figure 4. Floats left, text on the right',
           captionPosition: 'below',
         },
       },
@@ -124,15 +137,14 @@ export function docFromReference(question: BoardQuestion): JSONContent {
       rule,
       // 右图 + 左文本
       {
-        type: 'image',
+        type: 'staticImage',
         attrs: {
           src: '/logo.png',
           alt: 'ticube',
           title: null,
           width: 30,
-          align: 'right',
-          wrap: 'right',
-          caption: 'Figure 5. Right, text on the left',
+          layout: 'float-right',
+          caption: 'Figure 5. Floats right, text on the left',
           captionPosition: 'below',
         },
       },

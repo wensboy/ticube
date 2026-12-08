@@ -18,6 +18,9 @@ export const board = {
     question: 'Question',
     following: 'Following',
   },
+  remark: 'Remark',
+  remarkEmpty: 'No remark for this question',
+
   modes: {
     arrowLeftRight: 'Wrap backwards only',
     arrowRightLeft: 'Wrap forwards only',

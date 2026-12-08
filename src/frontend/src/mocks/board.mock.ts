@@ -6,6 +6,8 @@ import type { BoardQuestion } from '@/features/board/models/question'
 export const boardQuestionsMock: BoardQuestion[] = [
   {
     id: 'QC-distributed-systems-consensus-000231',
+    remark:
+      'Raft commits a write only when a majority acknowledges it, so a five node cluster needs three. Losing two followers leaves exactly three, which is still a majority.',
     titype: 'single.choice',
     preceding:
       'Raft keeps a member list of five nodes. A write is committed once a majority acknowledges it, and the leader steps down when it cannot reach a majority within an election timeout.',
@@ -20,6 +22,8 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-databases-000118',
+    remark:
+      'Read committed forbids dirty reads but allows a row to change between two reads in the same transaction. Repeatable read fixes that by holding the snapshot for the whole transaction.',
     titype: 'multiple.choice',
     preceding:
       'A composite index is ordered by its leading column first; the second column is only sorted inside one value of the first.',
@@ -34,6 +38,8 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-algorithms-000042',
+    remark:
+      'The recurrence T(n) = 2T(n/2) + n is the merge sort case: each level costs n, and there are log n levels.',
     titype: 'single.choice',
     preceding: 'The graph is acyclic and every node declares what it depends on.',
     prompt:
@@ -47,6 +53,8 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-operating-systems-000377',
+    remark:
+      'A page fault while a page is already in memory but not mapped is a minor fault; it does not require disk access.',
     titype: 'judgement',
     preceding: 'The machine has no swap configured and the requested block is larger than free memory.',
     prompt:
@@ -55,6 +63,8 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-networking-000063',
+    remark:
+      'TCP congestion control halves the window on a timeout and on three duplicate acknowledgements, but the two recover at different speeds.',
     titype: 'multiple.choice',
     preceding: 'The path between the two hosts crosses a router whose link MTU is smaller than the sender local one.',
     prompt:
@@ -68,6 +78,8 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-web-platform-000205',
+    remark:
+      'A zero millisecond timer is queued as a task. Rendering happens after the current task and before the next one, so the callback still runs after the paint that was already scheduled.',
     titype: 'descriptive',
     preceding:
       'The task queue drains after the current script finishes, before the next frame is painted and before input is delivered.',
@@ -77,6 +89,8 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-security-000091',
+    remark:
+      'A nonce is only safe if it is never reused with the same key; a random 96 bit nonce is standard for AES-GCM.',
     titype: 'judgement',
     preceding: 'The attacker holds a copy of the table and knows the algorithm, but not the per row salt.',
     prompt:
@@ -85,6 +99,8 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-testing-000014',
+    remark:
+      'A property based test shrinks the failing input to the smallest case that still fails, which is what makes the counterexample readable.',
     titype: 'program',
     preceding: 'A property based test generates inputs from a stated property instead of listing examples.',
     prompt:

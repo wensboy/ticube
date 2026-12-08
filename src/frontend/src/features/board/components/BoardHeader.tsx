@@ -1,11 +1,5 @@
-import {
-  BookmarkIcon,
-  CircleCheckIcon,
-  CopyIcon,
-  FlagIcon,
-  LightbulbIcon,
-  RotateCcwIcon,
-} from 'lucide-react'
+import { BookmarkIcon, CircleCheckIcon, FlagIcon, LightbulbIcon, RotateCcwIcon } from 'lucide-react'
+import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -20,13 +14,11 @@ export function BoardHeader({
   question,
   marks,
   onMarksChange,
-  onCopy,
   onReset,
 }: {
   question: BoardQuestion
   marks: BoardMark[]
   onMarksChange: (marks: BoardMark[]) => void
-  onCopy: () => void
   /** onReset drops the edits made on this question and puts the fixture text back. */
   onReset: () => void
 }) {
@@ -46,21 +38,7 @@ export function BoardHeader({
       </Tooltip>
       <div className="flex min-w-0 items-center justify-end gap-1">
         <ButtonGroup>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={messages.actions.copy}
-                  onClick={onCopy}
-                />
-              }
-            >
-              <CopyIcon />
-            </TooltipTrigger>
-            <TooltipContent side="top">{messages.actions.copy}</TooltipContent>
-          </Tooltip>
+          <CopyButton value={question.id} label={messages.actions.copy} />
           <Tooltip>
             <TooltipTrigger
               render={

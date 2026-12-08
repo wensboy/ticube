@@ -136,7 +136,6 @@ export function BoardPage() {
         question={question}
         marks={marks}
         onMarksChange={setMarks}
-        onCopy={() => void navigator.clipboard.writeText(question.id)}
         onReset={resetQuestion}
       />
       <BoardBody panels={panels} question={question} docs={currentDocs} onDocChange={editDoc} />

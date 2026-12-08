@@ -1,18 +1,62 @@
-import type { JSONContent } from '@tiptap/react'
+import type { Editor, JSONContent } from '@tiptap/react'
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
+import {
+  ContainerSheet,
+  ContainerSheetBody,
+  ContainerSheetContent,
+} from '@/components/container-sheet'
+import { Button } from '@/components/ui/button'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
-import { RichTextEditor } from '@/editor'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { AnswerToolbar, RichTextEditor } from '@/editor'
 import type { PanelState, QuestionDocs } from '@/features/board/models/board'
 import type { BoardQuestion } from '@/features/board/models/question'
 import { useText } from '@/locales'
 
-// PanelBlock frames one of the three question blocks: a label that stays put, and the text under it that scrolls on
-// its own. Every block shares the same shape so the split reads as one surface.
-function PanelBlock({ title, children }: { title: string; children: ReactNode }) {
+// PanelBlock frames one of the three question blocks: a label that stays put, an optional row of controls, and the
+// text under them that scrolls on its own. Every block shares the same shape so the split reads as one surface.
+//
+// Controls live in this header rather than inside the document for a reason: anything inside the editing surface is
+// copied with the text, scrolls with it, and competes with the selection menu for the same strip of pixels.
+function PanelBlock({
+  title,
+  actions,
+  header,
+  bodyClassName,
+  onBodyElement,
+  children,
+}: {
+  title: string
+  /** actions sit at the right edge of the title row, from the right edge leftwards. */
+  actions?: ReactNode
+  /** header is the optional row of controls under the label: outside the scroll area, outside the document. */
+  header?: ReactNode
+  /** bodyClassName replaces the body's own scroll box, for a child that fills and scrolls itself. */
+  bodyClassName?: string
+  /** onBodyElement reports the body element, for a drawer that anchors to it. */
+  onBodyElement?: (element: HTMLDivElement | null) => void
+  children: ReactNode
+}) {
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-lg border border-dashed">
-      <p className="shrink-0 px-3 pt-2 text-xs text-muted-foreground">{title}</p>
-      <div className="min-h-0 flex-1 overflow-y-auto p-3 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="flex h-full min-h-0 flex-col">
+      {/* One header strip per panel: the label, and whatever controls belong to this block. The frame around all three
+          panels is drawn once, by the group that holds them - a border per panel would draw it three times. */}
+      <div className="shrink-0 border-b border-border">
+        <div className="flex h-8 items-center justify-between gap-2 px-3">
+          <p className="min-w-0 truncate text-xs text-muted-foreground">{title}</p>
+          {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
+        </div>
+        {header}
+      </div>
+      <div
+        ref={onBodyElement}
+        className={
+          bodyClassName ??
+          'min-h-0 flex-1 overflow-y-auto p-3 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+        }
+      >
         {children}
       </div>
     </div>
@@ -39,6 +83,16 @@ export function BoardBody({
 
   // Panel furniture is supplied here, so every editor strips its own frame.
   const frameClass = 'border-0 bg-transparent px-0 py-0'
+
+  // The following editor is needed by the header above it, which is the whole point of moving the controls out: the
+  // panel owns them, so it holds the instance.
+  const [followingEditor, setFollowingEditor] = useState<Editor | null>(null)
+  // The remark is a drawer of the following block, not a panel of its own: it takes the space it needs at the top of
+  // that block while it is open, and gives it back when it closes.
+  const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null)
+  const [remarkOpen, setRemarkOpen] = useState(false)
+  // Only a written answer has text controls; options and the judgement pair do not.
+  const written = docs.following.content?.[0]?.type === 'descriptiveAnswer'
 
   // 题参考 is the widest of the four areas - notes, marks and quotes - so it takes the reference preset.
   const preceding = (
@@ -69,14 +123,71 @@ export function BoardBody({
   // 下文 is the answer area, whatever the answer looks like: options, a judgement pair, an essay or a program. The
   // response preset carries every one of those nodes, which is why it is the only surface with the slash menu on here.
   const following = (
-    <PanelBlock title={messages.panels.following}>
-      <RichTextEditor
-        preset="response"
-        value={docs.following}
-        onChange={onDocChange('following')}
-        ariaLabel={messages.panels.following}
-        contentClassName={frameClass}
-      />
+    <PanelBlock
+      title={messages.panels.following}
+      actions={
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                aria-label={messages.remark}
+                aria-expanded={remarkOpen}
+                onClick={() => setRemarkOpen((current) => !current)}
+              />
+            }
+          >
+            {remarkOpen ? <ChevronUpIcon /> : <ChevronDownIcon />}
+          </TooltipTrigger>
+          <TooltipContent side="top">{messages.remark}</TooltipContent>
+        </Tooltip>
+      }
+      // The body is the same two parts for every answer kind: a toolbar, then the edit area. Options have no toolbar -
+      // they are already the answer - so only the written kinds draw one.
+      bodyClassName="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+      onBodyElement={setSheetHost}
+    >
+      {/* The drawer is anchored to this block: it opens over the top of the answer instead of beside it, so the note
+          and the writing never compete for the same space. */}
+      <ContainerSheet open={remarkOpen} onOpenChange={setRemarkOpen}>
+        <ContainerSheetContent container={sheetHost} side="top" className="p-0">
+          {/* No title and no controls: the remark is a resource of the question, read like a paragraph of it. */}
+          <ContainerSheetBody className="px-3 py-2">
+            {question.remark ? (
+              question.remark.split(/\n{2,}/).map((paragraph) => (
+                <p key={paragraph} className="text-sm text-muted-foreground">
+                  {paragraph}
+                </p>
+              ))
+            ) : (
+              <p className="text-sm text-muted-foreground">{messages.remarkEmpty}</p>
+            )}
+          </ContainerSheetBody>
+        </ContainerSheetContent>
+      </ContainerSheet>
+
+      {/* The bar is outside the document, which is what keeps it out of a select-all: no transaction can reach it. */}
+      {written && followingEditor ? <AnswerToolbar editor={followingEditor} /> : null}
+
+      <div
+        className={
+          written
+            ? 'min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            : // Options keep a gap from the frame: rows that touch the border read as a table, not as choices.
+              'min-h-0 flex-1 overflow-y-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+        }
+      >
+        <RichTextEditor
+          preset="response"
+          value={docs.following}
+          onChange={onDocChange('following')}
+          ariaLabel={messages.panels.following}
+          className="min-h-full"
+          contentClassName="min-h-full border-0 bg-transparent px-0 py-0 [&_.tiptap]:min-h-full"
+          onReady={setFollowingEditor}
+        />
+      </div>
     </PanelBlock>
   )
 
@@ -84,7 +195,7 @@ export function BoardBody({
   // it collapses to nothing and the left block takes the whole width.
   const rightColumn =
     panels.up || panels.bottom ? (
-      <ResizablePanelGroup orientation="vertical" className="h-full">
+      <ResizablePanelGroup orientation="vertical" className="h-full min-h-0">
         {panels.up ? (
           <ResizablePanel
             id="question"
@@ -92,7 +203,6 @@ export function BoardBody({
             minSize="20"
             collapsible
             collapsedSize={0}
-            className="pb-2"
           >
             {questionBlock}
           </ResizablePanel>
@@ -105,7 +215,6 @@ export function BoardBody({
             minSize="20"
             collapsible
             collapsedSize={0}
-            className="pt-2"
           >
             {following}
           </ResizablePanel>
@@ -118,7 +227,10 @@ export function BoardBody({
   }
 
   return (
-    <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0">
+    <ResizablePanelGroup
+      orientation="horizontal"
+      className="h-full min-h-0 overflow-hidden border border-border"
+    >
       {panels.left ? (
         <ResizablePanel
           id="preceding"
@@ -126,7 +238,6 @@ export function BoardBody({
           minSize="20"
           collapsible
           collapsedSize={0}
-          className="py-2 pr-2 pl-2"
         >
           {preceding}
         </ResizablePanel>
@@ -139,7 +250,6 @@ export function BoardBody({
           minSize="20"
           collapsible
           collapsedSize={0}
-          className="py-2 pr-2 pl-2"
         >
           {rightColumn}
         </ResizablePanel>
