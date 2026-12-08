@@ -13,12 +13,18 @@ export function ChoiceOptionRow({
   selected,
   selectLabel,
   onSelect,
+  shape = 'circle',
   children,
 }: {
   label: string
   selected: boolean
   selectLabel: string
   onSelect: () => void
+  /**
+   * shape is the mark's outline, and it is the one thing the question types disagree about at a glance: a circle says
+   * one answer, a square says several. It is a prop rather than a class so the caller states the meaning.
+   */
+  shape?: 'circle' | 'square'
   children: ReactNode
 }) {
   return (
@@ -34,7 +40,8 @@ export function ChoiceOptionRow({
         aria-label={selectLabel}
         aria-pressed={selected}
         className={cn(
-          'flex size-5 shrink-0 items-center justify-center rounded-full border text-[0.7rem] font-medium',
+          'flex size-5 shrink-0 items-center justify-center border text-[0.7rem] font-medium',
+          shape === 'square' ? 'rounded-[3px]' : 'rounded-full',
           selected
             ? 'border-primary bg-primary text-primary-foreground'
             : 'border-input text-muted-foreground',

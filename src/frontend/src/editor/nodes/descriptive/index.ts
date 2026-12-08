@@ -15,7 +15,9 @@ export const DescriptiveAnswer = Node.create({
   defining: true,
 
   parseHTML() {
-    return [{ tag: 'div[data-descriptive-answer]' }]
+    // A writing area is not made by pasting: a copy carries its own bar and its own frame, and pasting one back would
+    // put a second bar under the first. The document creates it; the clipboard cannot.
+    return []
   },
 
   renderHTML({ HTMLAttributes }) {
@@ -24,7 +26,8 @@ export const DescriptiveAnswer = Node.create({
 
   addKeyboardShortcuts() {
     // The frame is part of the question, not something the caret can delete on its way to the line above.
-    return { Backspace: keepsAnswerBoundary(['descriptiveAnswer']) }
+    const guard = keepsAnswerBoundary(['descriptiveAnswer'])
+    return { Backspace: guard, Delete: guard }
   },
 
   addNodeView() {

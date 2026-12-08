@@ -4,14 +4,16 @@ import type { NodeViewProps } from '@tiptap/react'
 /**
  * DescriptiveAnswerView is the writing area of an open question - short answer, calculation, a longer explanation.
  *
- * It adds nothing of its own: no frame, no heading, no toolbar. The only thing the area contributes is a bounded
- * height that scrolls, so a long derivation cannot push the panels below it out of the window. Everything else -
- * marks, inserted blocks, structure - comes from the document itself.
+ * It is content and nothing else. The toolbar that writes into it belongs to the panel above: a control that lives
+ * inside the editing surface is copied with the text, scrolls with it, and stacks against the selection menu. Outside
+ * it, the control is simply a row of the panel - fixed, uncopyable, and above the text by construction.
+ *
+ * The area also owns no scroll box. It grows with the answer; the panel scrolls.
  */
 export function DescriptiveAnswerView(_props: NodeViewProps) {
   return (
-    <NodeViewWrapper className="my-1 max-h-72 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-      <NodeViewContent className="min-h-24" />
+    <NodeViewWrapper className="my-0.5 flex flex-col">
+      <NodeViewContent className="min-h-24 px-2 py-1 text-sm caret-foreground outline-none" />
     </NodeViewWrapper>
   )
 }

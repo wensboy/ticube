@@ -1,5 +1,8 @@
 import { Highlight } from '@tiptap/extension-highlight'
 import { StarterKit } from '@tiptap/starter-kit'
+import { Color, FontSize, TextStyle } from '@tiptap/extension-text-style'
+import { TextAlign } from '@tiptap/extension-text-align'
+import { Link } from '@tiptap/extension-link'
 import type { Extensions } from '@tiptap/react'
 import { answerExtensions, contentExtensions } from '@/editor/nodes'
 
@@ -41,10 +44,11 @@ export function menusFor(preset: EditorPreset): PresetMenus {
  * objects to two editors is how cross talk starts.
  */
 export function extensionsFor(preset: EditorPreset): Extensions {
-  const prose = [
+  const prose: Extensions = [
     StarterKit.configure({
-      heading: { levels: [2, 3] },
-      // Links are inserted by the feature that needs them, not by default: a stray paste should not create one.
+      // The writing area offers the whole heading ladder; the other surfaces keep the two levels their copy uses.
+      heading: { levels: preset === 'response' ? [1, 2, 3, 4, 5, 6] : [2, 3] },
+      // The link mark is declared below with the attribute that separates the two kinds, so StarterKit's is off.
       link: false,
       // On the answer surface the document ends with the answer node. A trailing paragraph would leave a line
       // editable below the frame the answer is drawn in, which is exactly where the boundary should be.
@@ -53,9 +57,39 @@ export function extensionsFor(preset: EditorPreset): Extensions {
     Highlight.configure({ multicolor: true }),
   ]
 
+  /**
+   * A link is either placed by the document or written by the reader.
+   *
+   * `static` records which: a link in reference material or a stem is part of the question, so it opens and nothing
+   * else; a link the reader inserted can be edited and removed. Both are the same mark - the difference is a flag,
+   * not a second node - which keeps the document portable and the toolbar's link button unchanged.
+   */
+  const linkMark = Link.extend({
+    addAttributes() {
+      return {
+        ...this.parent?.(),
+        static: {
+          default: false,
+          parseHTML: (element) => element.getAttribute('data-static') === 'true',
+          renderHTML: (attributes) => (attributes.static ? { 'data-static': 'true' } : {}),
+        },
+      }
+    },
+  }).configure({
+    openOnClick: false,
+    autolink: false,
+    HTMLAttributes: { rel: 'noopener noreferrer' },
+  })
+
+  prose.push(linkMark)
+
   // Formulas, pictures and charts belong wherever prose is written. The answer surface additionally carries the
   // answer nodes: the choice lists, the judgement atom, and the two writing areas.
   const content = [...prose, ...contentExtensions]
 
-  return preset === 'response' ? [...content, ...answerExtensions] : content
+  // Size and colour are marks on the text, and the bubble menu offers them wherever prose is written, so every surface
+  // carries them. The writing area additionally brings its answer nodes.
+  const styled = [...content, TextStyle, Color, FontSize, TextAlign.configure({ types: ['heading', 'paragraph'] })]
+
+  return preset === 'response' ? [...styled, ...answerExtensions] : styled
 }

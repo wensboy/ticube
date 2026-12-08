@@ -18,6 +18,7 @@ export function MultipleChoiceItemView({ node, updateAttributes }: NodeViewProps
         label={String(node.attrs.label ?? '')}
         selected={Boolean(node.attrs.selected)}
         selectLabel={text.editor.selectOption}
+        shape="square"
         onSelect={() => updateAttributes({ selected: !node.attrs.selected })}
       >
         <NodeViewContent className="min-w-0 [&_p]:my-0" />

@@ -3,12 +3,14 @@ import {
   BoldIcon,
   HighlighterIcon,
   ItalicIcon,
+  LinkIcon,
   StrikethroughIcon,
   UnderlineIcon,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useEditorState } from '@tiptap/react'
+import { NodeSelection } from '@tiptap/pm/state'
 import { BubbleMenu } from '@tiptap/react/menus'
 import type { Editor } from '@tiptap/react'
 import { Button } from '@/components/ui/button'
@@ -27,6 +29,57 @@ const highlightColors = [
   { key: 'pink', value: 'rgba(244, 114, 182, 0.3)' },
   { key: 'orange', value: 'rgba(251, 146, 60, 0.32)' },
 ] as const
+
+// textColors are solid, unlike the highlights: this one paints the words, so it has to stay legible on its own.
+const textColors = [
+  { key: 'red', value: '#ef4444' },
+  { key: 'amber', value: '#f59e0b' },
+  { key: 'green', value: '#22c55e' },
+  { key: 'blue', value: '#3b82f6' },
+  { key: 'violet', value: '#8b5cf6' },
+] as const
+
+/**
+ * selectionColor answers the colour of every character in the selection, or nothing.
+ *
+ * The text colour rides on the textStyle mark, which font size also uses, so the mark being present is not enough: the
+ * colour attribute has to be there on all of it. Half a coloured selection is not "coloured", exactly like half an
+ * underlined one is not "underlined".
+ */
+function selectionColor(editor: Editor): string {
+  const { from, to, empty } = editor.state.selection
+  const type = editor.schema.marks.textStyle
+  if (!type) {
+    return ''
+  }
+  if (empty) {
+    return String(editor.getAttributes('textStyle').color ?? '')
+  }
+  let sawText = false
+  let covered = true
+  let color = ''
+  editor.state.doc.nodesBetween(from, to, (node, pos) => {
+    if (!node.isText) {
+      return
+    }
+    if (Math.min(pos + node.nodeSize, to) <= Math.max(pos, from)) {
+      return
+    }
+    sawText = true
+    const mark = type.isInSet(node.marks)
+    const value = String(mark?.attrs.color ?? '')
+    if (!value) {
+      covered = false
+      return
+    }
+    if (color && color !== value) {
+      covered = false
+      return
+    }
+    color = value
+  })
+  return sawText && covered ? color : ''
+}
 
 /**
  * selectionHasMark answers whether every character of the selection carries the mark.
@@ -63,14 +116,168 @@ function selectionHasMark(editor: Editor, markName: string): boolean {
 }
 
 /**
- * EditorBubbleMenu is the selection menu every area shares: the marks that apply to any prose, then whatever the
- * area injects.
+ * ColorFlyout is one colour control of the bar: a button, and a palette that unfolds above it on hover or focus.
  *
- * The highlighter carries its colour palette inline, revealed to the right of the button on hover or focus. A popup
- * would have to be anchored to the bubble, and the bubble is removed from the DOM the moment the editor loses focus -
- * which is exactly when the popup would be closing. Keeping the palette in the bubble's own subtree removes the
- * question: there is no second layer to position, and nothing outlives the bar it belongs to.
+ * The palette is a child of the bubble rather than a popup. A popup would have to be anchored to the bubble, and the
+ * bubble is removed from the DOM the moment the editor loses focus - which is exactly when the popup would be closing.
+ * Keeping the palette in the same subtree removes the question: there is no second layer to position, and nothing
+ * outlives the bar it belongs to.
  */
+function ColorFlyout({
+  label,
+  active,
+  trigger,
+  colors,
+  activeColor,
+  onPick,
+  onClear,
+  onToggle,
+  clearLabel,
+  round,
+}: {
+  label: string
+  active: boolean
+  trigger: ReactNode
+  colors: readonly { key: string; value: string }[]
+  activeColor?: string
+  onPick: (value: string) => void
+  onClear: () => void
+  /** onToggle is what a press on the button itself does: apply the armed colour, or take the paint off. */
+  onToggle: () => void
+  clearLabel: string
+  /** round marks the text colour swatches, which are paints rather than fills. */
+  round?: boolean
+}) {
+  const host = useRef<HTMLDivElement>(null)
+  const palette = useRef<HTMLDivElement>(null)
+  const [shift, setShift] = useState(0)
+  const [below, setBelow] = useState(false)
+
+  // The palette is centred on its button, which near a window edge would push half of it outside. Measuring on open -
+  // the box is laid out even while transparent - gives the amount to shift it back in, and flips it under the bar when
+  // there is no room above.
+  const fit = () => {
+    const hostElement = host.current
+    const paletteElement = palette.current
+    if (!hostElement || !paletteElement) {
+      return
+    }
+    const margin = 8
+    const box = hostElement.getBoundingClientRect()
+    const width = paletteElement.offsetWidth
+    const centered = box.left + box.width / 2 - width / 2
+    const clamped = Math.min(Math.max(centered, margin), Math.max(margin, window.innerWidth - width - margin))
+    setShift(clamped - centered)
+    setBelow(box.top - paletteElement.offsetHeight < margin)
+  }
+
+  return (
+    <div ref={host} className="group relative flex items-center" onMouseEnter={fit} onFocus={fit}>
+      <Button
+        type="button"
+        variant={active ? 'secondary' : 'ghost'}
+        size="icon-sm"
+        aria-label={label}
+        aria-pressed={active}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={onToggle}
+      >
+        {trigger}
+      </Button>
+      {/* opacity rather than visibility: a hidden box cannot take focus, and the palette has to be reachable by
+          keyboard. The bridge padding keeps the pointer inside while it travels to the swatches. */}
+      <div
+        ref={palette}
+        className={cn(
+          'pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100',
+          below ? 'top-full pt-1' : 'bottom-full pb-1',
+        )}
+        style={{ marginLeft: shift }}
+      >
+        <div className="flex items-center gap-1.5 rounded-lg border bg-popover p-2 shadow-md">
+          {colors.map((color) => (
+            <button
+              key={color.key}
+              type="button"
+              aria-label={color.key}
+              aria-pressed={activeColor === color.value}
+              className={cn(
+                'size-5 border transition-transform',
+                round ? 'rounded-full' : 'rounded-md',
+                activeColor === color.value
+                  ? 'border-foreground ring-1 ring-foreground'
+                  : 'border-border hover:scale-110',
+              )}
+              style={{ backgroundColor: color.value }}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => onPick(color.value)}
+            />
+          ))}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            aria-label={clearLabel}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={onClear}
+          >
+            <BanIcon />
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * EditorBubbleMenu is the selection menu every area shares: the marks that apply to any prose, the two paints, then
+ * whatever the area injects.
+ */
+/**
+ * shouldShowTextSelection decides whether the selection menu belongs on screen.
+ *
+ * It belongs to text. A picture, a formula and a chart are single nodes: selecting one produces a node selection,
+ * which has no marks to add or remove, so a bar over it can only offer actions that do not apply. Those nodes carry
+ * their own controls where they need them - the picture's alignment and zoom live in its own box.
+ *
+ * The rule also covers the case that used to happen with the dynamic picture: the node selection drew the picture's
+ * controls and the bar at the same time, two menus for one selection.
+ */
+const shouldShowTextSelection: NonNullable<ComponentProps<typeof BubbleMenu>['shouldShow']> = ({
+  editor,
+  element,
+  view,
+  state,
+}) => {
+  const { selection } = state
+  if (selection.empty || selection instanceof NodeSelection) {
+    return false
+  }
+  if (!view.hasFocus() && !element.contains(document.activeElement)) {
+    return false
+  }
+  // A selection that spans nothing but node boundaries has no text to mark.
+  return state.doc.textBetween(selection.from, selection.to, ' ').trim().length > 0
+}
+
+/**
+ * caretReference anchors the bar to the caret rather than to the selection.
+ *
+ * The default anchor is the selection's rectangle, which for a select-all starts at the top of the document - the bar
+ * then opens screens away from where the reader is. The caret end is always on screen and is the one position a reader
+ * connects to the bar, so the bar follows it. It may sit over the selected text; a selection that fills the surface
+ * leaves nowhere else to put it.
+ */
+function caretReference(editor: Editor) {
+  const { selection } = editor.state
+  const coords = editor.view.coordsAtPos(selection.head)
+  const rect = new DOMRect(coords.left, coords.top, 0, Math.max(coords.bottom - coords.top, 1))
+  return {
+    getBoundingClientRect: () => rect,
+    getClientRects: () => [rect],
+  }
+}
+
 export function EditorBubbleMenu({
   editor,
   actions,
@@ -83,49 +290,26 @@ export function EditorBubbleMenu({
   const messages = text.editor
   // The colour the highlighter applies on a plain click. Picking from the palette rewrites it, so the next click
   // repeats the last choice instead of always starting from yellow.
-  const [color, setColor] = useState<string>(highlightColors[0].value)
-
-  const paletteHost = useRef<HTMLDivElement>(null)
-  const paletteRef = useRef<HTMLDivElement>(null)
-  const [paletteShift, setPaletteShift] = useState(0)
-  const [paletteBelow, setPaletteBelow] = useState(false)
-
-  // The palette is centred on the highlighter, which near a window edge would push half of it outside. Measuring on
-  // open - the box is laid out even while transparent - gives the amount to shift it back in, and flips it under the
-  // bar when there is no room above.
-  const fitPalette = () => {
-    const host = paletteHost.current
-    const palette = paletteRef.current
-    if (!host || !palette) {
-      return
-    }
-    const margin = 8
-    const hostBox = host.getBoundingClientRect()
-    const width = palette.offsetWidth
-    const height = palette.offsetHeight
-    const centered = hostBox.left + hostBox.width / 2 - width / 2
-    const clamped = Math.min(Math.max(centered, margin), Math.max(margin, window.innerWidth - width - margin))
-    setPaletteShift(clamped - centered)
-    setPaletteBelow(hostBox.top - height < margin)
-  }
+  const [highlightColor, setHighlightColor] = useState<string>(highlightColors[0].value)
+  const [textColor, setTextColor] = useState<string>(textColors[0].value)
 
   // Subscribing through the hook is what makes the pressed states follow the selection: the component would
   // otherwise only re-render when its parent did.
   const state = useEditorState({
     editor,
-    selector: ({ editor: current }) => {
-      return {
-        bold: selectionHasMark(current, 'bold'),
-        italic: selectionHasMark(current, 'italic'),
-        underline: selectionHasMark(current, 'underline'),
-        strike: selectionHasMark(current, 'strike'),
-        highlight: selectionHasMark(current, 'highlight'),
-        // The swatch follows the same rule: a passage marked with two colours has no single colour to show.
-        highlightColor: selectionHasMark(current, 'highlight')
-          ? current.getAttributes('highlight').color
-          : undefined,
-      }
-    },
+    selector: ({ editor: current }) => ({
+      bold: selectionHasMark(current, 'bold'),
+      italic: selectionHasMark(current, 'italic'),
+      underline: selectionHasMark(current, 'underline'),
+      strike: selectionHasMark(current, 'strike'),
+      highlight: selectionHasMark(current, 'highlight'),
+      // The swatches follow the same rule: a passage marked with two colours has no single colour to show.
+      highlightColor: selectionHasMark(current, 'highlight')
+        ? String(current.getAttributes('highlight').color ?? '')
+        : '',
+      textColor: selectionColor(current),
+      link: current.isActive('link'),
+    }),
   })
 
   const marks = [
@@ -162,9 +346,13 @@ export function EditorBubbleMenu({
   return (
     <BubbleMenu
       editor={editor}
+      shouldShow={shouldShowTextSelection}
+      getReferencedVirtualElement={() => caretReference(editor)}
       // BubbleMenu only renders while the editor has focus, so a selection made then scrolled away does not leave a
       // bar floating over the page.
-      className="flex items-center gap-1 rounded-lg border bg-popover p-1 shadow-md"
+      // Above the writing area's sticky bar: the two can occupy the same strip when the selection is on the first
+      // line, and the menu is the one that must be on top.
+      className="z-50 flex items-center gap-1 rounded-lg border bg-popover p-1 shadow-md"
     >
       {marks.map((mark) => (
         <Button
@@ -180,78 +368,82 @@ export function EditorBubbleMenu({
           {mark.icon}
         </Button>
       ))}
-      {/* The palette hangs off the highlighter and unfolds on hover or keyboard focus. It is a child of the bar, not
-          a popup: no portal and no positioner, so there is no anchor that can be lost when the bar is removed. */}
-      <div
-        ref={paletteHost}
-        className="group relative flex items-center"
-        onMouseEnter={fitPalette}
-        onFocus={fitPalette}
+
+      {/* 文本颜色: a paint on the words themselves, so it sits left of the highlighter, which paints behind them. */}
+      <ColorFlyout
+        label={messages.textColor}
+        active={Boolean(state.textColor)}
+        round
+        trigger={
+          <span className="flex flex-col items-center leading-none">
+            <span className="text-[0.7rem] font-semibold">A</span>
+            <span
+              className="mt-0.5 h-0.5 w-3 rounded-full"
+              style={{ backgroundColor: state.textColor || 'currentColor' }}
+            />
+          </span>
+        }
+        colors={textColors}
+        activeColor={state.textColor}
+        onPick={(value) => {
+          setTextColor(value)
+          editor.chain().focus().setColor(value).run()
+        }}
+        onClear={() => editor.chain().focus().unsetColor().run()}
+        onToggle={() => {
+          const chain = editor.chain().focus()
+          if (state.textColor) {
+            chain.unsetColor().run()
+            return
+          }
+          chain.setColor(textColor).run()
+        }}
+        clearLabel={messages.textColorClear}
+      />
+
+      {/* A link is created here and edited below: pressing this turns the selection into a link, the link menu then
+          opens with the address field ready. Two controls for one job is what the toolbar used to duplicate. */}
+      <Button
+        type="button"
+        variant={state.link ? 'secondary' : 'ghost'}
+        size="icon-sm"
+        aria-label={messages.linkTool}
+        aria-pressed={state.link}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          if (state.link) {
+            editor.chain().focus().extendMarkRange('link').unsetLink().run()
+            return
+          }
+          editor.chain().focus().extendMarkRange('link').setLink({ href: '' }).run()
+        }}
       >
-        <Button
-          type="button"
-          variant={state.highlight ? 'secondary' : 'ghost'}
-          size="icon-sm"
-          aria-label={messages.highlight}
-          aria-pressed={state.highlight}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => {
-            const chain = editor.chain().focus()
-            if (state.highlight) {
-              chain.unsetHighlight().run()
-            } else {
-              chain.setHighlight({ color }).run()
-            }
-          }}
-        >
-          <HighlighterIcon />
-        </Button>
-        {/* opacity rather than visibility: a hidden box cannot take focus, and the palette has to be reachable by
-            keyboard. pb-1 is the bridge that keeps the pointer inside while it travels up to the swatches. */}
-        <div
-          ref={paletteRef}
-          className={cn(
-            'pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100',
-            // The bridge padding sits on the side the palette opens from, so the pointer has a path between the two.
-            paletteBelow ? 'top-full pt-1' : 'bottom-full pb-1',
-          )}
-          style={{ marginLeft: paletteShift }}
-        >
-          <div className="flex items-center gap-1.5 rounded-lg border bg-popover p-2 shadow-md">
-            {highlightColors.map((swatch) => (
-              <button
-                key={swatch.key}
-                type="button"
-                aria-label={swatch.key}
-                aria-pressed={state.highlightColor === swatch.value}
-                className={cn(
-                  'size-5 rounded-md border transition-transform',
-                  state.highlightColor === swatch.value
-                    ? 'border-foreground ring-1 ring-foreground'
-                    : 'border-border hover:scale-110',
-                )}
-                style={{ backgroundColor: swatch.value }}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={() => {
-                  // Picking a colour also arms the highlighter with it, so the next plain click repeats the choice.
-                  setColor(swatch.value)
-                  editor.chain().focus().setHighlight({ color: swatch.value }).run()
-                }}
-              />
-            ))}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              aria-label={messages.highlightClear}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => editor.chain().focus().unsetHighlight().run()}
-            >
-              <BanIcon />
-            </Button>
-          </div>
-        </div>
-      </div>
+        <LinkIcon />
+      </Button>
+
+      <ColorFlyout
+        label={messages.highlight}
+        active={state.highlight}
+        trigger={<HighlighterIcon />}
+        colors={highlightColors}
+        activeColor={state.highlightColor}
+        onPick={(value) => {
+          // Picking a colour also arms the highlighter with it, so the next plain press repeats the choice.
+          setHighlightColor(value)
+          editor.chain().focus().setHighlight({ color: value }).run()
+        }}
+        onClear={() => editor.chain().focus().unsetHighlight().run()}
+        onToggle={() => {
+          const chain = editor.chain().focus()
+          if (state.highlight) {
+            chain.unsetHighlight().run()
+            return
+          }
+          chain.setHighlight({ color: highlightColor }).run()
+        }}
+        clearLabel={messages.highlightClear}
+      />
+
       {actions ? (
         <>
           <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />

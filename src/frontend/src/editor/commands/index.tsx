@@ -1,5 +1,4 @@
 import {
-  BarChart3Icon,
   CodeXmlIcon,
   ImageIcon,
   ListIcon,
@@ -76,36 +75,33 @@ export function buildSlashCommands(labels: Dictionary['editor']['commands']): Sl
       run: (editor) => editor.chain().focus().toggleCodeBlock().run(),
     },
     {
-      key: 'math',
-      label: labels.math,
+      key: 'mathInline',
+      label: labels.mathInline,
       icon: <SigmaIcon />,
-      keywords: ['math', 'formula', 'latex', 'katex'],
-      // A formula needs its LaTeX from somewhere; until the insertion dialog exists the command drops a starter
+      keywords: ['math', 'formula', 'latex', 'katex', 'inline'],
+      // A formula needs its LaTeX from somewhere; until an insertion dialog exists the command drops a starter
       // expression, which is also the shortest way to see that the node renders.
       run: (editor) => editor.chain().focus().insertInlineMath({ latex: 'E = mc^2' }).run(),
+    },
+    {
+      key: 'mathBlock',
+      label: labels.mathBlock,
+      icon: <SigmaIcon />,
+      keywords: ['math', 'formula', 'latex', 'katex', 'block'],
+      run: (editor) =>
+        editor
+          .chain()
+          .focus()
+          .insertBlockMath({ latex: '\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}' })
+          .run(),
     },
     {
       key: 'image',
       label: labels.image,
       icon: <ImageIcon />,
-      keywords: ['image', 'picture', 'photo'],
-      run: (editor) =>
-        editor.chain().focus().setImage({ src: '/logo.png', alt: 'ticube' }).run(),
-    },
-    {
-      key: 'chart',
-      label: labels.chart,
-      icon: <BarChart3Icon />,
-      keywords: ['chart', 'plot', 'data'],
-      run: (editor) =>
-        editor
-          .chain()
-          .focus()
-          .insertContent({
-            type: 'dataChart',
-            attrs: { caption: '', values: [4, 7, 3, 8, 5] },
-          })
-          .run(),
+      keywords: ['image', 'picture', 'photo', 'upload'],
+      // The placeholder is what gets inserted: it asks for the file where the picture will stand.
+      run: (editor) => editor.chain().focus().insertContent({ type: 'imageUpload' }).run(),
     },
     {
       key: 'divider',

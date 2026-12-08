@@ -1,10 +1,11 @@
 import { EditorContent } from '@tiptap/react'
-import type { JSONContent } from '@tiptap/react'
-import { useMemo, useRef } from 'react'
+import type { Editor, JSONContent } from '@tiptap/react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { buildSlashCommands, type SlashCommand } from '@/editor/commands'
 import { useRichTextEditor, type RichTextValue } from '@/editor/core/useRichTextEditor'
 import { EditorBubbleMenu } from '@/editor/menus/EditorBubbleMenu'
+import { LinkMenu } from '@/editor/menus/LinkMenu'
 import { SlashMenu } from '@/editor/menus/SlashMenu'
 import { createSlashMenuExtension } from '@/editor/menus/slashExtension'
 import type { SlashKeyBridge } from '@/editor/menus/slashExtension'
@@ -17,8 +18,14 @@ import { useText } from '@/locales'
 const prose = [
   '[&_.tiptap]:min-h-24 [&_.tiptap]:outline-none',
   '[&_.tiptap_p]:my-1',
+  '[&_.tiptap_h1]:mt-3 [&_.tiptap_h1]:text-lg [&_.tiptap_h1]:font-semibold',
   '[&_.tiptap_h2]:mt-3 [&_.tiptap_h2]:text-base [&_.tiptap_h2]:font-semibold',
   '[&_.tiptap_h3]:mt-2 [&_.tiptap_h3]:font-semibold',
+  '[&_.tiptap_a]:text-primary [&_.tiptap_a]:underline [&_.tiptap_a]:underline-offset-2',
+  '[&_.tiptap_h4]:mt-2 [&_.tiptap_h4]:text-sm [&_.tiptap_h4]:font-semibold',
+  '[&_.tiptap_h5]:mt-2 [&_.tiptap_h5]:text-sm [&_.tiptap_h5]:font-medium',
+  '[&_.tiptap_h6]:mt-2 [&_.tiptap_h6]:text-xs [&_.tiptap_h6]:font-medium [&_.tiptap_h6]:uppercase [&_.tiptap_h6]:tracking-wide',
+  '[&_.tiptap_h1]:my-1 [&_.tiptap_h2]:my-1 [&_.tiptap_h3]:my-1 [&_.tiptap_h4]:my-1 [&_.tiptap_h5]:my-1 [&_.tiptap_h6]:my-1',
   '[&_.tiptap_ul]:my-1 [&_.tiptap_ul]:list-disc [&_.tiptap_ul]:pl-5',
   '[&_.tiptap_ol]:my-1 [&_.tiptap_ol]:list-decimal [&_.tiptap_ol]:pl-5',
   '[&_.tiptap_blockquote]:my-2 [&_.tiptap_blockquote]:border-l-2 [&_.tiptap_blockquote]:pl-3 [&_.tiptap_blockquote]:text-muted-foreground',
@@ -46,6 +53,8 @@ export type RichTextEditorProps = {
   className?: string
   /** contentClassName reaches the content box, for a host that supplies the frame itself. */
   contentClassName?: string
+  /** onReady hands the editor instance to the host, for controls that live outside the editing surface. */
+  onReady?: (editor: Editor | null) => void
 }
 
 /**
@@ -62,6 +71,7 @@ export function RichTextEditor({
   ariaLabel,
   className,
   contentClassName,
+  onReady,
 }: RichTextEditorProps) {
   const text = useText()
   const messages = text.editor
@@ -82,13 +92,31 @@ export function RichTextEditor({
     onChange,
   })
 
+  // The host gets the instance once it exists, and loses it when the surface goes away: a toolbar that outlives its
+  // editor would point at a destroyed state.
+  useEffect(() => {
+    onReady?.(editor ?? null)
+    return () => onReady?.(null)
+  }, [editor, onReady])
+
   const commands = useMemo(
     () => [...buildSlashCommands(messages.commands), ...(slashCommands ?? [])],
     [messages.commands, slashCommands],
   )
 
+  // A surface that fills its panel has empty space under the last line. A press there belongs to the editor, but
+  // ProseMirror would move the caret to the nearest position - usually the end of the document. Keeping the selection
+  // and only taking focus is what "click anywhere and carry on where you were" means.
+  const focusWithoutMoving = (event: React.MouseEvent) => {
+    if (event.target !== editor.view.dom) {
+      return
+    }
+    event.preventDefault()
+    editor.commands.focus()
+  }
+
   return (
-    <div className={cn('flex min-w-0 flex-col gap-2', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-2', className)} onMouseDown={focusWithoutMoving}>
       {/* Read only means no menus at all: a mark button that cannot write would be a lie, and the palette would
           offer blocks into a document nobody may change. */}
       {menus.bubble && editable ? (
@@ -99,6 +127,7 @@ export function RichTextEditor({
         aria-label={ariaLabel}
         className={cn('rounded-lg border border-input px-3 py-2 text-sm', prose, contentClassName)}
       />
+      {editable ? <LinkMenu editor={editor} /> : null}
       {menus.slash && editable ? (
         <SlashMenu editor={editor} bridge={bridge} commands={commands} />
       ) : null}

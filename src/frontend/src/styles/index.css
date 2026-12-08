@@ -202,3 +202,29 @@
 .ProseMirror :is(pre, table, hr) {
     clear: both;
 }
+
+/* The caret follows the text colour wherever the editor sits: a collapsed caret on a dark panel reads as an area that
+   cannot be edited, which is exactly the wrong signal. */
+.ProseMirror {
+    caret-color: currentColor;
+}
+
+/* An empty block has no line box, and Chromium paints the caret inside a line box: without this the first caret in an
+   empty answer is zero pixels tall, which reads as an area that cannot be typed into until a character exists. */
+.ProseMirror :is(p, h1, h2, h3, h4, h5, h6, li, blockquote):empty {
+    min-height: 1.25em;
+}
+
+/* The link the caret is inside: a background on the exact range, because the underline is what distinguishes a link
+   from body text and cannot also mark the selection. */
+.ProseMirror .link-active {
+    border-radius: 2px;
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
+/* An empty text block has no line box, and a caret is painted inside one: a zero-width inline box gives the caret
+   something to stand in, so an empty writing area shows where typing will go. */
+.ProseMirror :is(p, h1, h2, h3, h4, h5, h6, li, blockquote):empty::before {
+    content: '';
+    display: inline-block;
+}
