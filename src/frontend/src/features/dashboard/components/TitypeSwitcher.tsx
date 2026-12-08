@@ -7,6 +7,8 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
@@ -132,17 +134,30 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
                     <DropdownMenuLabel className="text-xs text-muted-foreground">
                       {labels.titypes}
                     </DropdownMenuLabel>
-                    {titypes.map((titype) => (
-                      <DropdownMenuItem
-                        key={titype.key}
-                        onClick={() => select(titype.key)}
-                        className="gap-2 p-2"
-                      >
-                        <TitypeMark icon={titype.icon} className="size-5" />
-                        <span className="flex-1 truncate">{titype.name}</span>
-                        {titype.shortcut ? <Kbd>{titype.shortcut}</Kbd> : null}
-                      </DropdownMenuItem>
-                    ))}
+                    {/* A radio group rather than plain items: the list is a choice of one, and the control has to say
+                        which one is in effect without a separate tick that can drift from the store. */}
+                    <DropdownMenuRadioGroup
+                      value={selectedKey ?? ''}
+                      onValueChange={(next) => {
+                        if (typeof next === 'string' && next) {
+                          select(next)
+                        }
+                      }}
+                    >
+                      {titypes.map((titype) => (
+                        <DropdownMenuRadioItem
+                          key={titype.key}
+                          value={titype.key}
+                          // pr-8 is the slot the radio indicator sits in; p-2 would take it back and the tick would
+                          // land on top of the keycap.
+                          className="gap-2 p-2 pr-8"
+                        >
+                          <TitypeMark icon={titype.icon} className="size-5" />
+                          <span className="flex-1 truncate">{titype.name}</span>
+                          {titype.shortcut ? <Kbd>{titype.shortcut}</Kbd> : null}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
                 </>

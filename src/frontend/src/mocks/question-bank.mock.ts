@@ -36,6 +36,9 @@ function buildChunks(total: number): QuestionChunk[] {
       index % 7 === 0
         ? `Question ${index + 1}: which of the listed statements still holds once the surrounding conditions are applied, and why?`
         : `Question ${index + 1}.`,
+    // Roughly a third of the shelf ends up collected, a fifth marked: enough of each to exercise both filters.
+    collected: index % 3 === 0,
+    marked: index % 5 === 0,
   }))
 }
 

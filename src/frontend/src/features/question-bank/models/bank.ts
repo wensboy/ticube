@@ -10,6 +10,10 @@ export type QuestionChunk = {
   id: string
   /** question is the prompt line the list shows. */
   question: string
+  /** collected is whether the question was saved into the collection. */
+  collected: boolean
+  /** marked is the practice mark, set while working through the bank. */
+  marked: boolean
 }
 
 /** QuestionSource is one parsed origin of the bank's questions. */
