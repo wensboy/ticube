@@ -7,7 +7,7 @@ import {
   StrikethroughIcon,
   UnderlineIcon,
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useEditorState } from '@tiptap/react'
 import { NodeSelection } from '@tiptap/pm/state'
@@ -261,21 +261,73 @@ const shouldShowTextSelection: NonNullable<ComponentProps<typeof BubbleMenu>['sh
 }
 
 /**
+ * scrollContainerOf finds the box that actually scrolls the editor.
+ *
+ * The bubble menu listens for scroll on the window by default, which is right for a page and wrong for a panel: the
+ * answer scrolls inside its own box, the window never moves, and the bar stays behind while the text travels.
+ */
+function scrollContainerOf(element: HTMLElement): HTMLElement | Window {
+  let node = element.parentElement
+  while (node) {
+    const overflow = getComputedStyle(node).overflowY
+    if (overflow === 'auto' || overflow === 'scroll') {
+      return node
+    }
+    node = node.parentElement
+  }
+  return window
+}
+
+/**
  * caretReference anchors the bar to the caret rather than to the selection.
  *
  * The default anchor is the selection's rectangle, which for a select-all starts at the top of the document - the bar
- * then opens screens away from where the reader is. The caret end is always on screen and is the one position a reader
- * connects to the bar, so the bar follows it. It may sit over the selected text; a selection that fills the surface
- * leaves nowhere else to put it.
+ * then opens screens away from where the reader is. The caret end is the position a reader connects to the bar, so the
+ * bar follows it.
+ *
+ * The point is then clamped into the part of the surface that is visible: a select-all in a long answer puts the caret
+ * at the end of the document, often far below the panel, and anchoring there would place the bar off screen.
  */
 function caretReference(editor: Editor) {
   const { selection } = editor.state
   const coords = editor.view.coordsAtPos(selection.head)
-  const rect = new DOMRect(coords.left, coords.top, 0, Math.max(coords.bottom - coords.top, 1))
+  const surface = editor.view.dom.getBoundingClientRect()
+  const margin = 8
+  const visibleTop = Math.max(surface.top, 0) + margin
+  const visibleBottom = Math.min(surface.bottom, window.innerHeight) - margin
+  const visibleLeft = Math.max(surface.left, 0) + margin
+  const visibleRight = Math.min(surface.right, window.innerWidth) - margin
+  const top = Math.min(Math.max(coords.top, visibleTop), Math.max(visibleTop, visibleBottom))
+  const left = Math.min(Math.max(coords.left, visibleLeft), Math.max(visibleLeft, visibleRight))
+  const rect = new DOMRect(left, top, 0, Math.max(coords.bottom - coords.top, 1))
   return {
     getBoundingClientRect: () => rect,
     getClientRects: () => [rect],
   }
+}
+
+/**
+ * selectionOutOfView answers whether the whole selection has been scrolled away from the box that shows it.
+ *
+ * A bar anchored to something nobody can see has nothing to point at - it either sits at a clamped edge, claiming a
+ * position the text does not occupy, or floats over whatever happens to be there. Hiding it is the honest answer; the
+ * selection itself is left alone, so scrolling back brings the bar back with it.
+ */
+function selectionOutOfView(editor: Editor): boolean {
+  const { selection } = editor.state
+  if (selection.empty) {
+    return false
+  }
+  const box = scrollContainerOf(editor.view.dom)
+  const visible =
+    box === window
+      ? { top: 0, bottom: window.innerHeight }
+      : (box as HTMLElement).getBoundingClientRect()
+  const start = editor.view.coordsAtPos(selection.from)
+  const end = editor.view.coordsAtPos(selection.to)
+  const top = Math.min(start.top, end.top)
+  const bottom = Math.max(start.bottom, end.bottom)
+  return bottom < visible.top || top > visible.bottom
 }
 
 export function EditorBubbleMenu({
@@ -292,6 +344,30 @@ export function EditorBubbleMenu({
   // repeats the last choice instead of always starting from yellow.
   const [highlightColor, setHighlightColor] = useState<string>(highlightColors[0].value)
   const [textColor, setTextColor] = useState<string>(textColors[0].value)
+  // Resolved after mount: the scrolling ancestor only exists once the editor is in the document.
+  const [scrollTarget, setScrollTarget] = useState<HTMLElement | Window>(window)
+
+  useEffect(() => {
+    setScrollTarget(scrollContainerOf(editor.view.dom))
+  }, [editor])
+
+  // The bar leaves the DOM entirely while the selection is out of view, rather than being hidden: the positioner
+  // writes its own inline visibility, and an unmounted bar cannot disagree with it.
+  const [escaped, setEscaped] = useState(false)
+
+  useEffect(() => {
+    const update = () => setEscaped(selectionOutOfView(editor))
+    const target = scrollTarget
+    update()
+    target.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    editor.on('selectionUpdate', update)
+    return () => {
+      target.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      editor.off('selectionUpdate', update)
+    }
+  }, [editor, scrollTarget])
 
   // Subscribing through the hook is what makes the pressed states follow the selection: the component would
   // otherwise only re-render when its parent did.
@@ -343,11 +419,22 @@ export function EditorBubbleMenu({
     },
   ]
 
+  if (escaped) {
+    return null
+  }
+
   return (
     <BubbleMenu
       editor={editor}
       shouldShow={shouldShowTextSelection}
       getReferencedVirtualElement={() => caretReference(editor)}
+      // The bar is mounted on the body, not inside the panel that holds the editor: the palette unfolds above the bar,
+      // and a panel with overflow-hidden would cut that half off.
+      appendTo={() => document.body}
+      // Follow the box that scrolls the answer, not the window: the window never moves here. hide closes the bar when
+      // the caret it points at has been scrolled out of that box, which is the only way it can be told apart from a
+      // bar that is simply mispositioned.
+      options={{ scrollTarget, hide: {} }}
       // BubbleMenu only renders while the editor has focus, so a selection made then scrolled away does not leave a
       // bar floating over the page.
       // Above the writing area's sticky bar: the two can occupy the same strip when the selection is on the first
