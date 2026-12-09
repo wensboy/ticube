@@ -145,7 +145,9 @@ export function AnswerToolbar({ editor, className }: { editor: Editor; className
         aria-label={messages.paragraphTool}
         aria-pressed={!state.heading}
         onMouseDown={(event) => event.preventDefault()}
-        onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()}
+        // setParagraph is the direct statement of what the button means. clearNodes decides the target type from the
+        // schema's default for the parent, which is not always the paragraph the reader is asking for.
+        onClick={() => editor.chain().focus().unsetAllMarks().setParagraph().run()}
       >
         <RemoveFormattingIcon />
       </Button>

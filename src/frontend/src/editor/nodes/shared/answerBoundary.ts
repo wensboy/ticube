@@ -153,7 +153,16 @@ export function keepsAnswerBoundary(nodeNames: string[]) {
       // The first position a caret can occupy inside the node is not the content boundary: the content is blocks, so
       // the caret sits one level further in than start(depth), once per level between the node and the caret.
       const firstCaret = $from.start(depth) + ($from.depth - depth)
-      return $from.pos === firstCaret
+      if ($from.pos !== firstCaret) {
+        return false
+      }
+      // At that position there is nothing left to delete, so the press is normally swallowed. A heading is the
+      // exception: the reader who typed "##" expects Backspace to give them a paragraph back, and swallowing it left
+      // the block stuck as a heading.
+      if ($from.parent.type.name !== 'paragraph') {
+        editor.chain().setParagraph().run()
+      }
+      return true
     }
     return false
   }
