@@ -112,6 +112,17 @@ export function keepsAnswerNode(nodeNames: string[]) {
 }
 
 /**
+ * selectsNothingOnEmpty blocks the select-all shortcut while the document holds no text.
+ *
+ * Select-all replaces the caret with a selection, and a selection paints nothing where a caret would: the empty block
+ * loses its placeholder mark with it, so the answer turns into a blank box that still accepts typing. There is nothing
+ * to select in the first place, so the press is simply dropped.
+ */
+export function selectsNothingOnEmpty() {
+  return ({ editor }: { editor: Editor }) => editor.state.doc.textContent.trim().length === 0
+}
+
+/**
  * keepsAnswerBoundary builds the key handlers that refuse to delete the answer node itself.
  *
  * Two presses would remove the frame and with it the writing area: Backspace with the caret at the very first position
@@ -141,7 +152,12 @@ export function keepsAnswerBoundary(nodeNames: string[]) {
 
       const { pos, node } = covered as { pos: number; node: ProseMirrorNode }
       const paragraph = state.schema.nodes.paragraph.create()
-      editor.view.dispatch(state.tr.replaceWith(pos + 1, pos + node.nodeSize - 1, paragraph))
+      const tr = state.tr.replaceWith(pos + 1, pos + node.nodeSize - 1, paragraph)
+      // The caret goes into the empty block it just produced: left where the select-all put it, it would sit outside
+      // the node and the answer would look like a box nothing can be typed into.
+      const caret = Math.min(pos + 2, tr.doc.content.size - 1)
+      tr.setSelection(TextSelection.create(tr.doc, caret))
+      editor.view.dispatch(tr)
       return true
     }
 

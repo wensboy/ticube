@@ -233,7 +233,7 @@
 /* The placeholder is inline text rather than a zero sized box: an empty block has no line box of its own, and a caret
    is painted inside one - this is what gives an empty answer a line to show a caret on. */
 .ProseMirror .is-empty::before {
-    content: attr(data-placeholder);
-    color: var(--muted-foreground);
+    /* Invisible on purpose: the character is there for the line box, not for the reader. */
+    content: '\200B';
     pointer-events: none;
 }

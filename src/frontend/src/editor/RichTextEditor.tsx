@@ -56,8 +56,6 @@ export type RichTextEditorProps = {
   contentClassName?: string
   /** onReady hands the editor instance to the host, for controls that live outside the editing surface. */
   onReady?: (editor: Editor | null) => void
-  /** placeholder is printed in the first empty block, and is what gives an empty answer a line to show a caret on. */
-  placeholder?: string
 }
 
 /**
@@ -75,7 +73,6 @@ export function RichTextEditor({
   className,
   contentClassName,
   onReady,
-  placeholder,
 }: RichTextEditorProps) {
   const text = useText()
   const messages = text.editor
@@ -85,13 +82,11 @@ export function RichTextEditor({
   const bridge = useRef<SlashKeyBridge | null>(null)
   const extensions = useMemo(() => {
     const list = menus.slash ? [createSlashMenuExtension(bridge)] : []
-    if (placeholder) {
-      // includeChildren reaches the blocks inside a node view: the answer's first paragraph is not the document's
-      // first child, and without it the placeholder never appears where the writing actually happens.
-      list.push(Placeholder.configure({ placeholder, includeChildren: true }))
-    }
+    // The empty-block mark, with no text: what is wanted is a line for the caret to stand on, not a hint to read.
+    // includeChildren reaches the blocks inside a node view, which is where the writing actually happens.
+    list.push(Placeholder.configure({ placeholder: '', includeChildren: true }))
     return list
-  }, [menus.slash, placeholder])
+  }, [menus.slash])
 
   const editor = useRichTextEditor({
     preset,

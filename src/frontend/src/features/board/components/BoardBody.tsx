@@ -183,7 +183,6 @@ export function BoardBody({
           value={docs.following}
           onChange={onDocChange('following')}
           ariaLabel={messages.panels.following}
-          placeholder={messages.answerPlaceholder}
           className="min-h-full"
           contentClassName="min-h-full border-0 bg-transparent px-0 py-0 [&_.tiptap]:min-h-full"
           onReady={setFollowingEditor}

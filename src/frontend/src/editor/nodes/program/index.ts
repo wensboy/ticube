@@ -1,5 +1,8 @@
 import { mergeAttributes, Node, ReactNodeViewRenderer } from '@tiptap/react'
-import { keepsAnswerBoundary } from '@/editor/nodes/shared/answerBoundary'
+import {
+  keepsAnswerBoundary,
+  selectsNothingOnEmpty,
+} from '@/editor/nodes/shared/answerBoundary'
 import { ProgramAnswerView } from '@/editor/nodes/program/ProgramAnswerView'
 
 /**
@@ -27,7 +30,7 @@ export const ProgramAnswer = Node.create({
   addKeyboardShortcuts() {
     // The frame is part of the question, not something the caret can delete on its way to the line above.
     const guard = keepsAnswerBoundary(['programAnswer'])
-    return { Backspace: guard, Delete: guard }
+    return { Backspace: guard, Delete: guard, 'Mod-a': selectsNothingOnEmpty() }
   },
 
   addNodeView() {

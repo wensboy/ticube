@@ -18,7 +18,6 @@ export const board = {
     question: '题目',
     following: '下文',
   },
-  answerPlaceholder: '在这里作答…',
   remark: '备注',
   remarkEmpty: '本题暂无备注',
   modes: {
