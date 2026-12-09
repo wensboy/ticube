@@ -1,3 +1,4 @@
+import { Placeholder } from '@tiptap/extension-placeholder'
 import { EditorContent } from '@tiptap/react'
 import type { Editor, JSONContent } from '@tiptap/react'
 import { useEffect, useMemo, useRef } from 'react'
@@ -55,6 +56,8 @@ export type RichTextEditorProps = {
   contentClassName?: string
   /** onReady hands the editor instance to the host, for controls that live outside the editing surface. */
   onReady?: (editor: Editor | null) => void
+  /** placeholder is printed in the first empty block, and is what gives an empty answer a line to show a caret on. */
+  placeholder?: string
 }
 
 /**
@@ -72,6 +75,7 @@ export function RichTextEditor({
   className,
   contentClassName,
   onReady,
+  placeholder,
 }: RichTextEditorProps) {
   const text = useText()
   const messages = text.editor
@@ -79,10 +83,15 @@ export function RichTextEditor({
 
   // The palette's keys are claimed inside ProseMirror, so the bridge has to exist before the editor is built.
   const bridge = useRef<SlashKeyBridge | null>(null)
-  const extensions = useMemo(
-    () => (menus.slash ? [createSlashMenuExtension(bridge)] : []),
-    [menus.slash],
-  )
+  const extensions = useMemo(() => {
+    const list = menus.slash ? [createSlashMenuExtension(bridge)] : []
+    if (placeholder) {
+      // includeChildren reaches the blocks inside a node view: the answer's first paragraph is not the document's
+      // first child, and without it the placeholder never appears where the writing actually happens.
+      list.push(Placeholder.configure({ placeholder, includeChildren: true }))
+    }
+    return list
+  }, [menus.slash, placeholder])
 
   const editor = useRichTextEditor({
     preset,

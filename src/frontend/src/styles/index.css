@@ -225,6 +225,15 @@
 /* An empty text block has no line box, and a caret is painted inside one: a zero-width inline box gives the caret
    something to stand in, so an empty writing area shows where typing will go. */
 .ProseMirror :is(p, h1, h2, h3, h4, h5, h6, li, blockquote):empty::before {
-    content: '';
-    display: inline-block;
+    /* A zero width space, not an empty box: an inline box with no content is zero high in Chromium, so the line box it
+       was meant to create never appeared and the caret stayed invisible. */
+    content: '\200B';
+}
+
+/* The placeholder is inline text rather than a zero sized box: an empty block has no line box of its own, and a caret
+   is painted inside one - this is what gives an empty answer a line to show a caret on. */
+.ProseMirror .is-empty::before {
+    content: attr(data-placeholder);
+    color: var(--muted-foreground);
+    pointer-events: none;
 }

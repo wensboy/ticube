@@ -18,6 +18,7 @@ export const board = {
     question: 'Question',
     following: 'Following',
   },
+  answerPlaceholder: 'Write your answer…',
   remark: 'Remark',
   remarkEmpty: 'No remark for this question',
 
