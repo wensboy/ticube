@@ -12,7 +12,7 @@ type Client interface {
 	// Logout drops the live mark and records the action.
 	Logout(auth AuthMetaDto) (StatusDto, error)
 	// Unregister removes the account, its profile rows and records the action.
-	Unregister(auth AuthMetaDto) (StatusDto, error)
+	Unregister(auth AuthMetaDto, input UnregisterInputDto) (StatusDto, error)
 	// Current reports the signed in state, restoring it from the history when the process restarted.
 	Current(auth AuthMetaDto) (StatusDto, error)
 }

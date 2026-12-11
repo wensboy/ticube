@@ -71,3 +71,11 @@ type LoginInputDto struct {
 	Account  string `json:"account"`
 	Password string `json:"password"`
 }
+
+// UnregisterInputDto carries the password that confirms a removal.
+//
+// The pair identifies which rows to remove; it does not prove the caller knows the secret. Removal cannot be undone,
+// so the password is checked against the stored hash before anything is written.
+type UnregisterInputDto struct {
+	Password string `json:"password"`
+}

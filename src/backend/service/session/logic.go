@@ -246,15 +246,33 @@ func (s *SessionService) Logout(auth serviceSession.AuthMetaDto) (serviceSession
 
 // Unregister removes the account and its profile rows, then records the action.
 //
+// The password is checked before anything is written: the pair names the rows to remove but says nothing about who
+// holds the secret, and a removal cannot be undone. A refusal leaves the session as it was, so the pair stays live
+// until the person tries again or signs out.
+//
 // A soft delete keeps the rows and stamps deleted_at so the history stays readable; a hard one removes them.
 // The session history itself is never removed: it is the record of what happened.
-func (s *SessionService) Unregister(auth serviceSession.AuthMetaDto) (serviceSession.StatusDto, error) {
+func (s *SessionService) Unregister(auth serviceSession.AuthMetaDto, input serviceSession.UnregisterInputDto) (serviceSession.StatusDto, error) {
 	store := s.db()
 	if store == nil {
 		return serviceSession.StatusDto{}, interError.Retrieve(serviceSession.ErrKeyNotAuthenticated)
 	}
 	if auth.UID == "" || auth.Account == "" {
 		return serviceSession.StatusDto{}, interError.Retrieve(serviceSession.ErrKeyNotAuthenticated)
+	}
+	if input.Password == "" {
+		return serviceSession.StatusDto{}, interError.Retrieve(interError.ErrCodeInvalidParam)
+	}
+
+	account, err := s.findAccountByUID(store, auth.UID, auth.Account)
+	if err != nil {
+		return serviceSession.StatusDto{}, err
+	}
+	if account == nil {
+		return serviceSession.StatusDto{}, interError.Retrieve(serviceSession.ErrKeyNotAuthenticated)
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(account.Password), []byte(input.Password)); err != nil {
+		return serviceSession.StatusDto{}, interError.Retrieve(serviceSession.ErrKeyCredentials)
 	}
 
 	s.mu.RLock()
@@ -263,7 +281,6 @@ func (s *SessionService) Unregister(auth serviceSession.AuthMetaDto) (serviceSes
 
 	s.unmark()
 
-	var err error
 	if softDelete {
 		err = s.removeAccount(store, auth.UID, now())
 	} else {
