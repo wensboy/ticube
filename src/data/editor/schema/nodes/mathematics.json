@@ -1,5 +1,5 @@
 {
-    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/mathematics, which extends the official @tiptap/extension-mathematics nodes with one attribute and a React node view. Both nodes store LaTeX; KaTeX turns it into a drawing at render time.",
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/richtext/nodes/mathematics, which extends the official @tiptap/extension-mathematics nodes with one attribute and a React node view. Both nodes store LaTeX; KaTeX turns it into a drawing at render time.",
     "nodes": {
         "inlineMath": {
             "group": "inline",
@@ -16,9 +16,16 @@
                 }
             },
             "parseDOM": [
-                { "tag": "span[data-type=\"inline-math\"]" }
+                {
+                    "tag": "span[data-type=\"inline-math\"]"
+                }
             ],
-            "toDOM": ["span", { "data-type": "inline-math" }]
+            "toDOM": [
+                "span",
+                {
+                    "data-type": "inline-math"
+                }
+            ]
         },
         "blockMath": {
             "group": "block",
@@ -34,9 +41,16 @@
                 }
             },
             "parseDOM": [
-                { "tag": "div[data-type=\"block-math\"]" }
+                {
+                    "tag": "div[data-type=\"block-math\"]"
+                }
             ],
-            "toDOM": ["div", { "data-type": "block-math" }]
+            "toDOM": [
+                "div",
+                {
+                    "data-type": "block-math"
+                }
+            ]
         }
     }
 }

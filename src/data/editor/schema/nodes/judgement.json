@@ -1,5 +1,5 @@
 {
-    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/judgement. A judgement question is a single choice with two fixed answers, so it is modelled the way the other choice families are: a list of items whose attributes are structural only. Whether an answer is the correct one is business data and has no place in the document that draws the options.",
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/richtext/nodes/judgement. A judgement question is a single choice with two fixed answers, so it is modelled the way the other choice families are: a list of items whose attributes are structural only. Whether an answer is the correct one is business data and has no place in the document that draws the options.",
     "nodes": {
         "judgementList": {
             "group": "block",

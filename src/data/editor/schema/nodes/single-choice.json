@@ -1,5 +1,5 @@
 {
-    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/single-choice, which declares these nodes with Node.create and renders them through a React node view. toDOM is recorded as the array the renderHTML function returns.",
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/richtext/nodes/single-choice, which declares these nodes with Node.create and renders them through a React node view. toDOM is recorded as the array the renderHTML function returns.",
     "nodes": {
         "singleChoiceList": {
             "group": "block",

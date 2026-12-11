@@ -1,4 +1,0 @@
-// Bars are the fixed rows that sit above an editing area. They are components, not extensions: a bar writes marks and
-// nodes through the editor it is given, and a node view decides whether to mount one.
-
-export { AnswerToolbar } from '@/editor/bars/AnswerToolbar'

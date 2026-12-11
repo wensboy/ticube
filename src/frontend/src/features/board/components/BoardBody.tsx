@@ -10,7 +10,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { AnswerToolbar, RichTextEditor } from '@/editor'
+import { AnswerToolbar, RichTextEditor } from '@/editor/richtext'
 import type { PanelState, QuestionDocs } from '@/features/board/models/board'
 import type { BoardQuestion } from '@/features/board/models/question'
 import { useText } from '@/locales'

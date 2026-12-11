@@ -1,5 +1,5 @@
 {
-    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/multiple-choice. The only difference from the single choice family is the meaning of selected: here several items may carry it.",
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/richtext/nodes/multiple-choice. The only difference from the single choice family is the meaning of selected: here several items may carry it.",
     "nodes": {
         "multipleChoiceList": {
             "group": "block",

@@ -1,31 +1,57 @@
 {
-    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/image. Two picture kinds and the placeholder one of them is inserted as: staticImage is placed by the document, dynamicImage by the writer, imageUpload holds the place until a file has been read.",
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/richtext/nodes/image. Two picture kinds and the placeholder one of them is inserted as: staticImage is placed by the document, dynamicImage by the writer, imageUpload holds the place until a file has been read.",
     "nodes": {
         "staticImage": {
             "group": "block",
             "selectable": false,
             "draggable": false,
             "attrs": {
-                "src": { "default": null },
-                "alt": { "default": null },
-                "title": { "default": null },
-                "height": { "default": null },
+                "src": {
+                    "default": null
+                },
+                "alt": {
+                    "default": null
+                },
+                "title": {
+                    "default": null
+                },
+                "height": {
+                    "default": null
+                },
                 "width": {
                     "default": 40,
                     "description": "Share of the column the picture takes, in percent. The height follows, so the picture never distorts."
                 },
                 "layout": {
                     "default": "block-center",
-                    "values": ["block-left", "block-center", "block-right", "float-left", "float-right"],
+                    "values": [
+                        "block-left",
+                        "block-center",
+                        "block-right",
+                        "float-left",
+                        "float-right"
+                    ],
                     "description": "block-* gives the figure lines of its own; float-left puts it left with the prose on its right, float-right the other way round."
                 },
-                "caption": { "default": "" },
-                "captionPosition": { "default": "below", "values": ["above", "below"] }
+                "caption": {
+                    "default": ""
+                },
+                "captionPosition": {
+                    "default": "below",
+                    "values": [
+                        "above",
+                        "below"
+                    ]
+                }
             },
             "parseDOM": [
-                { "tag": "img[src]" }
+                {
+                    "tag": "img[src]"
+                }
             ],
-            "toDOM": ["img"],
+            "toDOM": [
+                "img"
+            ],
             "notes": "Not selectable and not draggable: a press on it cannot turn it into an editable object."
         },
         "dynamicImage": {
@@ -33,25 +59,50 @@
             "selectable": true,
             "draggable": true,
             "attrs": {
-                "src": { "default": null },
-                "alt": { "default": null },
-                "title": { "default": null },
-                "height": { "default": null },
+                "src": {
+                    "default": null
+                },
+                "alt": {
+                    "default": null
+                },
+                "title": {
+                    "default": null
+                },
+                "height": {
+                    "default": null
+                },
                 "width": {
                     "default": 60,
                     "description": "Share of the column, in percent. The picture's own controls clamp it between 20 and 100."
                 },
                 "align": {
                     "default": "center",
-                    "values": ["left", "center", "right", "stretch"]
+                    "values": [
+                        "left",
+                        "center",
+                        "right",
+                        "stretch"
+                    ]
                 },
-                "caption": { "default": "" },
-                "captionPosition": { "default": "below", "values": ["above", "below"] }
+                "caption": {
+                    "default": ""
+                },
+                "captionPosition": {
+                    "default": "below",
+                    "values": [
+                        "above",
+                        "below"
+                    ]
+                }
             },
             "parseDOM": [
-                { "tag": "img[src]" }
+                {
+                    "tag": "img[src]"
+                }
             ],
-            "toDOM": ["img"]
+            "toDOM": [
+                "img"
+            ]
         },
         "imageUpload": {
             "group": "block",
@@ -59,9 +110,16 @@
             "selectable": true,
             "attrs": {},
             "parseDOM": [
-                { "tag": "div[data-image-upload]" }
+                {
+                    "tag": "div[data-image-upload]"
+                }
             ],
-            "toDOM": ["div", { "data-image-upload": "" }],
+            "toDOM": [
+                "div",
+                {
+                    "data-image-upload": ""
+                }
+            ],
             "notes": "Holds no data: once the file has been read it is replaced in place by a dynamicImage."
         }
     }

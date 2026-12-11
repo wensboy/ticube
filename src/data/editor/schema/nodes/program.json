@@ -1,5 +1,5 @@
 {
-    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/program. The writing area for code: same shape as the open answer, and the code block inside brings the monospace face.",
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/richtext/nodes/program. The writing area for code: same shape as the open answer, and the code block inside brings the monospace face.",
     "nodes": {
         "programAnswer": {
             "group": "block",
@@ -7,7 +7,13 @@
             "defining": true,
             "parseDOM": [],
             "parseDOMNote": "Nothing is parsed into this node, for the same reason as the open answer: the frame belongs to the document, not to the clipboard.",
-            "toDOM": ["div", { "data-program-answer": "" }, 0]
+            "toDOM": [
+                "div",
+                {
+                    "data-program-answer": ""
+                },
+                0
+            ]
         }
     }
 }

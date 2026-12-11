@@ -1,5 +1,5 @@
 {
-    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/chart. The node stores the series, not the drawing: the chart re-renders with the page, and a reader can take the numbers back out of the document.",
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/richtext/nodes/chart. The node stores the series, not the drawing: the chart re-renders with the page, and a reader can take the numbers back out of the document.",
     "nodes": {
         "dataChart": {
             "group": "block",
@@ -13,18 +13,34 @@
                 },
                 "kind": {
                     "default": "bar",
-                    "values": ["bar", "line"]
+                    "values": [
+                        "bar",
+                        "line"
+                    ]
                 },
-                "caption": { "default": "" },
+                "caption": {
+                    "default": ""
+                },
                 "align": {
                     "default": "center",
-                    "values": ["left", "center", "right"]
+                    "values": [
+                        "left",
+                        "center",
+                        "right"
+                    ]
                 }
             },
             "parseDOM": [
-                { "tag": "div[data-chart]" }
+                {
+                    "tag": "div[data-chart]"
+                }
             ],
-            "toDOM": ["div", { "data-chart": "" }]
+            "toDOM": [
+                "div",
+                {
+                    "data-chart": ""
+                }
+            ]
         }
     }
 }
