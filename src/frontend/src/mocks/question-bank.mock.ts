@@ -29,6 +29,12 @@ const titypes = ['single.choice', 'multiple.choice', 'fill', 'descriptive', 'pro
 
 // buildChunks generates the parsed blocks of one source. Ids follow the manifest's QC-001 shape, and every seventh
 // prompt runs long so the row has something to truncate.
+/** practisedAt spreads the practice dates over a few weeks, newest first, so the sort has something to reorder. */
+function practisedAt(index: number): string {
+  const base = Date.UTC(2026, 11, 9, 18, 30, 0)
+  return new Date(base - index * 7_200_000 - (index % 5) * 60_000).toISOString()
+}
+
 function buildChunks(total: number): QuestionChunk[] {
   return Array.from({ length: total }, (_, index) => ({
     id: `QC-${String(index + 1).padStart(3, '0')}`,
@@ -39,6 +45,9 @@ function buildChunks(total: number): QuestionChunk[] {
     // Roughly a third of the shelf ends up collected, a fifth marked: enough of each to exercise both filters.
     collected: index % 3 === 0,
     marked: index % 5 === 0,
+    // Every seventh question has never been answered, so the '-' state is on screen next to real timestamps.
+    lastPracticed: index % 7 === 6 ? null : practisedAt(index),
+    practiceCount: index % 7 === 6 ? 0 : 1 + ((index * 3) % 9),
   }))
 }
 

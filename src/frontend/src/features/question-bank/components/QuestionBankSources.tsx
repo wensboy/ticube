@@ -51,12 +51,51 @@ import { useText } from '@/locales'
 type ChunkMarks = { collected: boolean; marked: boolean }
 
 /** ColumnKey names a column of the chunk table. */
-type ColumnKey = 'id' | 'question' | 'collected' | 'marked' | 'action'
+type ColumnKey =
+  | 'id'
+  | 'question'
+  | 'lastPracticed'
+  | 'practiceCount'
+  | 'collected'
+  | 'marked'
+  | 'action'
+
+/** SortKey names a column that sorts. */
+type SortKey = 'id' | 'lastPracticed' | 'practiceCount'
+
+type SortState = { key: SortKey; direction: 'none' | 'asc' | 'desc' }
+
+/** nextSort advances one column through its three states; picking another column starts that one over. */
+function nextSort(current: SortState, key: SortKey): SortState {
+  if (current.key !== key) {
+    return { key, direction: 'asc' }
+  }
+  return { key, direction: sortCycle[current.direction] }
+}
+
+/** practisedAtLabel prints the timestamp the table shows, or the dash that means it was never answered. */
+function practisedAtLabel(value: string | null): string {
+  if (!value) {
+    return '-'
+  }
+  const date = new Date(value)
+  const pad = (part: number) => String(part).padStart(2, '0')
+  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+}
 
 const sortCycle = { none: 'asc', asc: 'desc', desc: 'none' } as const
 const filterCycle = { all: 'true', true: 'false', false: 'all' } as const
 
-const hideableColumns: ColumnKey[] = ['question', 'collected', 'marked', 'action']
+const hideableColumns: ColumnKey[] = [
+  'question',
+  'lastPracticed',
+  'practiceCount',
+  'collected',
+  'marked',
+  'action',
+]
 
 /**
  * chunkTableStyles caps the height of the table's own container and turns it into the scrolling box.
@@ -178,7 +217,7 @@ function ChunkTable({
   const text = useText()
   const messages = text.questionBank
 
-  const [sort, setSort] = useState<'none' | 'asc' | 'desc'>('none')
+  const [sort, setSort] = useState<SortState>({ key: 'id', direction: 'none' })
   const [collectedFilter, setCollectedFilter] = useState<'all' | 'true' | 'false'>('all')
   const [markedFilter, setMarkedFilter] = useState<'all' | 'true' | 'false'>('all')
   const [hidden, setHidden] = useState<ColumnKey[]>([])
@@ -192,6 +231,8 @@ function ChunkTable({
         chunk,
         id: chunk.id,
         question: chunk.question,
+        lastPracticed: chunk.lastPracticed,
+        practiceCount: chunk.practiceCount,
         ...(marks[`${source.key}:${chunk.id}`] ?? {
           collected: chunk.collected,
           marked: chunk.marked,
@@ -204,14 +245,35 @@ function ChunkTable({
     .filter((row) => (collectedFilter === 'all' ? true : String(row.collected) === collectedFilter))
     .filter((row) => (markedFilter === 'all' ? true : String(row.marked) === markedFilter))
 
+  const compare = (left: (typeof rows)[number], right: (typeof rows)[number]) => {
+    if (sort.key === 'id') {
+      return left.id.localeCompare(right.id)
+    }
+    if (sort.key === 'practiceCount') {
+      return left.practiceCount - right.practiceCount
+    }
+    // Never answered sorts before any date, which is what the dash reads as.
+    return (left.lastPracticed ?? '').localeCompare(right.lastPracticed ?? '')
+  }
+
   const ordered =
-    sort === 'none'
+    sort.direction === 'none'
       ? filtered
       : [...filtered].sort((left, right) =>
-          sort === 'asc' ? left.id.localeCompare(right.id) : right.id.localeCompare(left.id),
+          sort.direction === 'asc' ? compare(left, right) : compare(right, left),
         )
 
-  const columns = (['id', 'question', 'collected', 'marked', 'action'] as ColumnKey[]).filter(
+  const columns = (
+    [
+      'id',
+      'question',
+      'lastPracticed',
+      'practiceCount',
+      'collected',
+      'marked',
+      'action',
+    ] as ColumnKey[]
+  ).filter(
     (column) => column === 'id' || !hidden.includes(column),
   )
 
@@ -234,16 +296,24 @@ function ChunkTable({
                   key={column}
                   className={cn(
                     column === 'id' && 'w-24',
+                    column === 'lastPracticed' && 'w-40',
+                    column === 'practiceCount' && 'w-28 text-center',
                     column === 'collected' && 'w-24 text-center',
                     column === 'marked' && 'w-24 text-center',
                     column === 'action' && 'w-12',
                   )}
                 >
-                  {column === 'id' ? (
+                  {column === 'id' || column === 'lastPracticed' || column === 'practiceCount' ? (
                     <SortHeader
-                      label={messages.columnId}
-                      state={sort}
-                      onCycle={() => setSort((current) => sortCycle[current])}
+                      label={
+                        column === 'id'
+                          ? messages.columnId
+                          : column === 'lastPracticed'
+                            ? messages.columnLastPracticed
+                            : messages.columnCountPracticed
+                      }
+                      state={sort.key === column ? sort.direction : 'none'}
+                      onCycle={() => setSort((current) => nextSort(current, column))}
                     />
                   ) : null}
                   {column === 'question' ? messages.columnQuestion : null}
@@ -299,6 +369,16 @@ function ChunkTable({
                         </TooltipTrigger>
                         <TooltipContent>{row.question}</TooltipContent>
                       </Tooltip>
+                    </TableCell>
+                  ) : null}
+                  {columns.includes('lastPracticed') ? (
+                    <TableCell className="text-xs text-muted-foreground tabular-nums">
+                      {practisedAtLabel(row.lastPracticed)}
+                    </TableCell>
+                  ) : null}
+                  {columns.includes('practiceCount') ? (
+                    <TableCell className="text-center text-xs tabular-nums">
+                      {row.practiceCount}
                     </TableCell>
                   ) : null}
                   {columns.includes('collected') ? (
@@ -405,6 +485,12 @@ function columnLabel(
 ): string {
   if (column === 'question') {
     return messages.columnQuestion
+  }
+  if (column === 'lastPracticed') {
+    return messages.columnLastPracticed
+  }
+  if (column === 'practiceCount') {
+    return messages.columnCountPracticed
   }
   if (column === 'collected') {
     return messages.columnCollected

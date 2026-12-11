@@ -72,6 +72,8 @@ export const questionBank = {
   analysisAverageLabel: 'Average pass rate',
   columnId: 'id',
   columnQuestion: 'question',
+  columnLastPracticed: 'Last practiced',
+  columnCountPracticed: 'Times practiced',
   columnCollected: 'collected',
   columnMarked: 'marked',
   columnAction: 'action',

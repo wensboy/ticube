@@ -14,6 +14,10 @@ export type QuestionChunk = {
   collected: boolean
   /** marked is the practice mark, set while working through the bank. */
   marked: boolean
+  /** lastPracticed is when the question was last answered, or null while it has never been. */
+  lastPracticed: string | null
+  /** practiceCount is how many times it has been answered; zero is a value, not a missing one. */
+  practiceCount: number
 }
 
 /** QuestionSource is one parsed origin of the bank's questions. */

@@ -72,6 +72,8 @@ export const questionBank = {
   analysisAverageLabel: '平均通过率',
   columnId: 'id',
   columnQuestion: '题目',
+  columnLastPracticed: '上次刷题',
+  columnCountPracticed: '刷题次数',
   columnCollected: '收藏',
   columnMarked: '标记',
   columnAction: '操作',
