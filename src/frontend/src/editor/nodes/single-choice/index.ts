@@ -35,6 +35,28 @@ export const SingleChoiceItem = Node.create({
         parseHTML: (element) => element.getAttribute('data-label') ?? 'A',
         renderHTML: (attributes) => ({ 'data-label': attributes.label }),
       },
+      /**
+       * annotatable says whether the option's own text may be selected and marked up. A choice usually carries prose
+       * worth emphasising; a judgement carries a bare True or False, where a highlight would only be noise.
+       */
+      annotatable: {
+        default: true,
+        parseHTML: (element) => element.getAttribute('data-annotatable') !== 'false',
+        renderHTML: (attributes) => ({
+          'data-annotatable': String(attributes.annotatable !== false),
+        }),
+      },
+      /**
+       * verdict is how the option is drawn once the answer has been checked: correct, wrong, or one the reader missed.
+       * It is a display attribute - the key itself stays in the business layer, and a document that has never been
+       * checked carries null.
+       */
+      verdict: {
+        default: null,
+        parseHTML: (element) => element.getAttribute('data-verdict') ?? null,
+        renderHTML: (attributes) =>
+          attributes.verdict ? { 'data-verdict': String(attributes.verdict) } : {},
+      },
       selected: {
         default: false,
         parseHTML: (element) => element.hasAttribute('data-selected'),

@@ -33,6 +33,7 @@ export function SingleChoiceItemView({ node, editor, getPos }: NodeViewProps) {
       <ChoiceOptionRow
         label={String(node.attrs.label ?? '')}
         selected={Boolean(node.attrs.selected)}
+        verdict={(node.attrs.verdict as 'correct' | 'wrong' | 'missing' | null) ?? null}
         selectLabel={text.editor.selectOption}
         onSelect={select}
       >

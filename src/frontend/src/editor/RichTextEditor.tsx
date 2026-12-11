@@ -56,6 +56,11 @@ export type RichTextEditorProps = {
   contentClassName?: string
   /** onReady hands the editor instance to the host, for controls that live outside the editing surface. */
   onReady?: (editor: Editor | null) => void
+  /**
+   * annotatable mounts the selection menu on a surface nobody may type in. An answer is read, not written, but a reader
+   * marking a phrase in it is the whole point of putting it beside the question.
+   */
+  annotatable?: boolean
 }
 
 /**
@@ -73,6 +78,7 @@ export function RichTextEditor({
   className,
   contentClassName,
   onReady,
+  annotatable = false,
 }: RichTextEditorProps) {
   const text = useText()
   const messages = text.editor
@@ -123,7 +129,7 @@ export function RichTextEditor({
     <div className={cn('flex min-w-0 flex-col gap-2', className)} onMouseDown={focusWithoutMoving}>
       {/* Read only means no menus at all: a mark button that cannot write would be a lie, and the palette would
           offer blocks into a document nobody may change. */}
-      {menus.bubble && editable ? (
+      {menus.bubble && (editable || annotatable) ? (
         <EditorBubbleMenu editor={editor} actions={bubbleActions} />
       ) : null}
       <EditorContent

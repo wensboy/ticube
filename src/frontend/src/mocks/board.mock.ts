@@ -6,6 +6,7 @@ import type { BoardQuestion } from '@/features/board/models/question'
 export const boardQuestionsMock: BoardQuestion[] = [
   {
     id: 'QC-distributed-systems-consensus-000231',
+    answer: [0],
     remark:
       'Raft commits a write only when a majority acknowledges it, so a five node cluster needs three. Losing two followers leaves exactly three, which is still a majority.',
     titype: 'single.choice',
@@ -22,6 +23,7 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-databases-000118',
+    answer: [0, 2],
     remark:
       'Read committed forbids dirty reads but allows a row to change between two reads in the same transaction. Repeatable read fixes that by holding the snapshot for the whole transaction.',
     titype: 'multiple.choice',
@@ -38,6 +40,7 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-algorithms-000042',
+    answer: [1],
     remark:
       'The recurrence T(n) = 2T(n/2) + n is the merge sort case: each level costs n, and there are log n levels.',
     titype: 'single.choice',
@@ -53,6 +56,7 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-operating-systems-000377',
+    answer: [1],
     remark:
       'A page fault while a page is already in memory but not mapped is a minor fault; it does not require disk access.',
     titype: 'judgement',
@@ -63,6 +67,7 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-networking-000063',
+    answer: [1, 3],
     remark:
       'TCP congestion control halves the window on a timeout and on three duplicate acknowledgements, but the two recover at different speeds.',
     titype: 'multiple.choice',
@@ -78,6 +83,7 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-web-platform-000205',
+    answer: [],
     remark:
       'A zero millisecond timer is queued as a task. Rendering happens after the current task and before the next one, so the callback still runs after the paint that was already scheduled.',
     titype: 'descriptive',
@@ -89,6 +95,7 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-security-000091',
+    answer: [0],
     remark:
       'A nonce is only safe if it is never reused with the same key; a random 96 bit nonce is standard for AES-GCM.',
     titype: 'judgement',
@@ -99,6 +106,7 @@ export const boardQuestionsMock: BoardQuestion[] = [
   },
   {
     id: 'QC-testing-000014',
+    answer: [],
     remark:
       'A property based test shrinks the failing input to the smallest case that still fails, which is what makes the counterexample readable.',
     titype: 'program',

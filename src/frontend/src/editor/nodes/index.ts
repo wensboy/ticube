@@ -12,16 +12,16 @@
 
 import { keepsAnswerNode } from '@/editor/nodes/shared/answerBoundary'
 import { chartExtensions } from '@/editor/nodes/chart'
-import { judgementChoiceExtensions } from '@/editor/nodes/judgement'
+import { judgementExtensions } from '@/editor/nodes/judgement'
 import { imageExtensions } from '@/editor/nodes/image'
 import { mathematicsExtensions } from '@/editor/nodes/mathematics'
 import { multipleChoiceExtensions } from '@/editor/nodes/multiple-choice'
-import { descriptiveAnswerExtensions } from '@/editor/nodes/descriptive'
+import { descriptiveExtensions } from '@/editor/nodes/descriptive'
 import { programAnswerExtensions } from '@/editor/nodes/program'
 import { singleChoiceExtensions } from '@/editor/nodes/single-choice'
 
 export { chartExtensions, DataChart } from '@/editor/nodes/chart'
-export { DescriptiveAnswer, descriptiveAnswerExtensions } from '@/editor/nodes/descriptive'
+export { DescriptiveInput, descriptiveExtensions } from '@/editor/nodes/descriptive'
 export {
   DynamicImage,
   ImageUpload,
@@ -29,7 +29,7 @@ export {
   imageExtensions,
   type StaticImageLayout,
 } from '@/editor/nodes/image'
-export { JudgementChoice, judgementChoiceExtensions } from '@/editor/nodes/judgement'
+export { JudgementItem, JudgementList, judgementExtensions } from '@/editor/nodes/judgement'
 export { BlockMathematics, InlineMathematics, mathematicsExtensions } from '@/editor/nodes/mathematics'
 export {
   MultipleChoiceItem,
@@ -41,14 +41,14 @@ export { ChoiceOptionRow } from '@/editor/nodes/shared/ChoiceOptionRow'
 export { SingleChoiceItem, SingleChoiceList, singleChoiceExtensions } from '@/editor/nodes/single-choice'
 
 /** AnswerGuard keeps the answer node in the document, whatever the edit was. */
-export const AnswerGuard = keepsAnswerNode(['descriptiveAnswer', 'programAnswer'])
+export const AnswerGuard = keepsAnswerNode(['descriptiveInput', 'programAnswer'])
 
 /** answerExtensions is every node the answer surface can hold. */
 export const answerExtensions = [
   ...singleChoiceExtensions,
   ...multipleChoiceExtensions,
-  ...judgementChoiceExtensions,
-  ...descriptiveAnswerExtensions,
+  ...judgementExtensions,
+  ...descriptiveExtensions,
   ...programAnswerExtensions,
   AnswerGuard,
 ]

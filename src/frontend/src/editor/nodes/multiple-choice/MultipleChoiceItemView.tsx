@@ -17,6 +17,7 @@ export function MultipleChoiceItemView({ node, updateAttributes }: NodeViewProps
       <ChoiceOptionRow
         label={String(node.attrs.label ?? '')}
         selected={Boolean(node.attrs.selected)}
+        verdict={(node.attrs.verdict as 'correct' | 'wrong' | 'missing' | null) ?? null}
         selectLabel={text.editor.selectOption}
         shape="square"
         onSelect={() => updateAttributes({ selected: !node.attrs.selected })}

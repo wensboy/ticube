@@ -71,12 +71,18 @@ export function BoardBody({
   question,
   docs,
   onDocChange,
+  showAnswer,
+  answerDoc,
 }: {
   panels: PanelState
   question: BoardQuestion
   /** docs are the three rich text parts; the board owns them, the editors write into them. */
   docs: Required<QuestionDocs>
   onDocChange: (key: keyof QuestionDocs) => (doc: JSONContent) => void
+  /** showAnswer opens the answer panel beside the reference material, splitting that column in two. */
+  showAnswer?: boolean
+  /** answerDoc is the answer the question supplies, rendered by the same editor as everything else. */
+  answerDoc?: JSONContent
 }) {
   const text = useText()
   const messages = text.board
@@ -92,7 +98,7 @@ export function BoardBody({
   const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null)
   const [remarkOpen, setRemarkOpen] = useState(false)
   // Only a written answer has text controls; options and the judgement pair do not.
-  const written = docs.following.content?.[0]?.type === 'descriptiveAnswer'
+  const written = docs.following.content?.[0]?.type === 'descriptiveInput'
 
   // 题参考 is the widest of the four areas - notes, marks and quotes - so it takes the reference preset.
   const preceding = (
@@ -106,6 +112,38 @@ export function BoardBody({
       />
     </PanelBlock>
   )
+
+  // The answer is read, not written: the editor is not editable, but its selection menu still mounts so a phrase can
+  // be marked while the answer is compared with the working.
+  const answer = answerDoc ? (
+    <PanelBlock title={messages.panels.answer}>
+      <RichTextEditor
+        preset="answer"
+        value={answerDoc}
+        editable={false}
+        annotatable
+        ariaLabel={messages.panels.answer}
+        contentClassName={frameClass}
+      />
+    </PanelBlock>
+  ) : null
+
+  // Opening the answer splits the reference column evenly: the two are read together, so neither may take the space
+  // of the other.
+  const leftColumn =
+    showAnswer && answer ? (
+      <ResizablePanelGroup orientation="vertical" className="h-full min-h-0">
+        <ResizablePanel id="preceding" defaultSize="50" minSize="20">
+          {preceding}
+        </ResizablePanel>
+        <ResizableHandle />
+        <ResizablePanel id="answer" defaultSize="50" minSize="20">
+          {answer}
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    ) : (
+      preceding
+    )
 
   // 题干 marks up its own phrasing, so the bubble menu is enough and block insertion stays off.
   const questionBlock = (
@@ -239,7 +277,7 @@ export function BoardBody({
           collapsible
           collapsedSize={0}
         >
-          {preceding}
+          {leftColumn}
         </ResizablePanel>
       ) : null}
       {panels.left && rightColumn ? <ResizableHandle /> : null}

@@ -193,6 +193,70 @@ export function docFromReference(question: BoardQuestion): JSONContent {
 }
 
 /**
+ * docFromAnswer is the answer the question supplies, shown in the answer panel when the reader asks for it.
+ *
+ * A written answer is not a copy of the reader's work: it is the text the question was built around, so it is a
+ * document of its own - paragraphs, a formula, a figure - rendered by the same editor as everything else.
+ */
+export function docFromAnswer(question: BoardQuestion): JSONContent {
+  if (question.titype === 'program') {
+    return {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'text',
+              text: 'The task queue drains between the current task and the next frame, so a timer with no delay still runs after the paint that was already scheduled:',
+            },
+          ],
+        },
+        {
+          type: 'codeBlock',
+          attrs: { language: 'javascript' },
+          content: [
+            {
+              type: 'text',
+              text: 'setTimeout(() => render(state), 0)\n// render runs after the frame that is already scheduled',
+            },
+          ],
+        },
+      ],
+    }
+  }
+
+  return {
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'The work is queued as a task, and tasks run to completion before the browser paints. A zero millisecond timer therefore does not run "now"; it runs once the current task has finished and the frame it belongs to has been drawn.',
+          },
+        ],
+      },
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'The cost of a lookup is ' },
+          { type: 'inlineMath', attrs: { latex: 'O(1)', static: true } },
+          { type: 'text', text: ' on average, and the whole pass is ' },
+          { type: 'inlineMath', attrs: { latex: 'O(n \\log n)', static: true } },
+          { type: 'text', text: ' once the queue is drained in order.' },
+        ],
+      },
+      {
+        type: 'blockMath',
+        attrs: { latex: '\\sum_{i=1}^{n} \\log i = \\Theta(n \\log n)', static: true },
+      },
+    ],
+  }
+}
+
+/**
  * docFromFollowing builds the 下文 document for a question, and the shape depends on its type: a list of editable
  * options for the two choice kinds, a bare answer node for a judgement.
  *
@@ -202,13 +266,27 @@ export function docFromReference(question: BoardQuestion): JSONContent {
  */
 export function docFromFollowing(question: BoardQuestion): JSONContent {
   if (question.titype === 'judgement') {
-    return { type: 'doc', content: [{ type: 'judgementChoice', attrs: { answer: null } }] }
+    // Two answers, both unmarked: which one is correct is business data, so the document only holds the options the
+    // reader sees.
+    return {
+      type: 'doc',
+      content: [
+        {
+          type: 'judgementList',
+          content: ['True', 'False'].map((answer, index) => ({
+            type: 'judgementItem',
+            attrs: { label: String.fromCharCode(65 + index), selected: false },
+            content: [{ type: 'paragraph', content: [{ type: 'text', text: answer }] }],
+          })),
+        },
+      ],
+    }
   }
 
   if (question.titype === 'descriptive') {
     return {
       type: 'doc',
-      content: [{ type: 'descriptiveAnswer', content: [{ type: 'paragraph' }] }],
+      content: [{ type: 'descriptiveInput', content: [{ type: 'paragraph' }] }],
     }
   }
 

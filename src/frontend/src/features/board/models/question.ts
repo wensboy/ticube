@@ -19,6 +19,11 @@ export type BoardQuestion = {
   /** following is the options of a choice question, empty for a judgement. */
   following: string[]
   /**
+   * answer is the key: the indices of the options that count as correct. It is business data and never reaches the
+   * document - what the document carries is the verdict each option is drawn with.
+   */
+  answer: number[]
+  /**
    * remark is the question's own note: the explanation that belongs to the document - why a term is used this way,
    * what a condition means. It is written with the question, not by the reader, so it is shown and not edited.
    */

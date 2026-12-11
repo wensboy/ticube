@@ -1,4 +1,11 @@
-import { BookmarkIcon, CircleCheckIcon, FlagIcon, LightbulbIcon, RotateCcwIcon } from 'lucide-react'
+import {
+  BookmarkIcon,
+  CircleCheckIcon,
+  CircleFadingCheckIcon,
+  FlagIcon,
+  LightbulbIcon,
+  RotateCcwIcon,
+} from 'lucide-react'
 import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup } from '@/components/ui/button-group'
@@ -15,12 +22,26 @@ export function BoardHeader({
   marks,
   onMarksChange,
   onReset,
+  onVerify,
+  canVerify,
+  verified,
 }: {
   question: BoardQuestion
   marks: BoardMark[]
   onMarksChange: (marks: BoardMark[]) => void
   /** onReset drops the edits made on this question and puts the fixture text back. */
   onReset: () => void
+  /**
+   * onVerify checks the answer the first time, and shows or hides it afterwards. A second check would only compare the
+   * reader with a key they have already seen, so the button changes job rather than repeating itself.
+   */
+  onVerify: () => void
+  canVerify: boolean
+  /**
+   * verified says which document the answer area is drawn from: the checked one, or the reader's own. The icon states
+   * it, because that is the whole difference the button makes.
+   */
+  verified: boolean
 }) {
   const text = useText()
   const messages = text.board
@@ -67,12 +88,21 @@ export function BoardHeader({
           <Tooltip>
             <TooltipTrigger
               render={
-                <Button variant="ghost" size="icon-sm" aria-label={messages.actions.verify} />
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={verified ? messages.actions.verified : messages.actions.verify}
+                  aria-pressed={verified}
+                  disabled={!canVerify}
+                  onClick={onVerify}
+                />
               }
             >
-              <CircleCheckIcon />
+              {verified ? <CircleCheckIcon /> : <CircleFadingCheckIcon />}
             </TooltipTrigger>
-            <TooltipContent side="top">{messages.actions.verify}</TooltipContent>
+            <TooltipContent side="top">
+              {verified ? messages.actions.verified : messages.actions.verify}
+            </TooltipContent>
           </Tooltip>
         </ButtonGroup>
         <ToggleGroup

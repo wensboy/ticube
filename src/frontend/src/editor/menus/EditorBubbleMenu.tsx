@@ -13,6 +13,7 @@ import { useEditorState } from '@tiptap/react'
 import { NodeSelection } from '@tiptap/pm/state'
 import { BubbleMenu } from '@tiptap/react/menus'
 import type { Editor } from '@tiptap/react'
+import type { EditorState } from '@tiptap/pm/state'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useText } from '@/locales'
@@ -243,6 +244,22 @@ function ColorFlyout({
  * The rule also covers the case that used to happen with the dynamic picture: the node selection drew the picture's
  * controls and the bar at the same time, two menus for one selection.
  */
+/**
+ * insideUnannotatable answers whether the selection sits in a node the document marked as not to be annotated.
+ *
+ * A judgement option holds a bare True or False; a bar over it can only offer marks nobody wants there. The flag lives
+ * on the node, so the decision belongs to the document rather than to a list of node names kept in the menu.
+ */
+function insideUnannotatable(state: EditorState): boolean {
+  const { $from } = state.selection
+  for (let depth = $from.depth; depth > 0; depth -= 1) {
+    if ($from.node(depth).attrs.annotatable === false) {
+      return true
+    }
+  }
+  return false
+}
+
 const shouldShowTextSelection: NonNullable<ComponentProps<typeof BubbleMenu>['shouldShow']> = ({
   editor,
   element,
@@ -253,7 +270,12 @@ const shouldShowTextSelection: NonNullable<ComponentProps<typeof BubbleMenu>['sh
   if (selection.empty || selection instanceof NodeSelection) {
     return false
   }
-  if (!view.hasFocus() && !element.contains(document.activeElement)) {
+  if (insideUnannotatable(state)) {
+    return false
+  }
+  // A read-only surface never takes focus, but its text can still be selected and marked - which is the whole point of
+  // an answer that is read rather than written.
+  if (editor.isEditable && !view.hasFocus() && !element.contains(document.activeElement)) {
     return false
   }
   // A selection that spans nothing but node boundaries has no text to mark.
