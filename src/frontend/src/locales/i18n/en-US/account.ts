@@ -51,11 +51,12 @@ export const account = {
     actionSignDown: 'Sign down',
     onlineTitle: 'Online analytics',
     onlineYear: 'Year',
-    onlineCellLabel: '{{date}}: online {{value}} minutes',
-    onlineHeatmapLabel: 'Online time in {{year}}',
+    onlineCellLabel: '{{date}}: {{value}} sign ins',
+    onlineHeatmapLabel: 'Sign ins in {{year}}',
+    onlineTotal: '{{value}} sign ins in {{year}}',
     legendLess: 'Less',
     legendMore: 'More',
-    onlineTooltip: (date: string, minutes: number) => `${date}: ${minutes} minutes`,
+    onlineTooltip: (date: string, count: number) => `${date} ${count} sign ins`,
   },
   advanced: {
     dangersTitle: 'Dangers',
@@ -86,5 +87,7 @@ export const account = {
     passwordRequired: 'Enter the password',
     passwordRejected: 'The password is incorrect',
     passwordMismatch: 'The two passwords do not match.',
+    loadFailed: 'Could not read the account records.',
+    saveFailed: 'Could not save. Please try again.',
   },
 }

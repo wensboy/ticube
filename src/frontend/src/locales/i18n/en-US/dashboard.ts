@@ -31,8 +31,6 @@ export const dashboard = {
     },
   },
   user: {
-    name: 'lightpc user',
-    email: 'user@lightpc.local',
     account: 'Account',
     notifications: 'Notifications',
     logout: 'Log out',

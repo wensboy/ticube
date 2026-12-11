@@ -51,11 +51,12 @@ export const account = {
     actionSignDown: '注销',
     onlineTitle: '在线分析',
     onlineYear: '年份',
-    onlineCellLabel: '{{date}}: 在线 {{value}} 分钟',
-    onlineHeatmapLabel: '{{year}} 年在线时长',
+    onlineCellLabel: '{{date}}: 登录 {{value}} 次',
+    onlineHeatmapLabel: '{{year}} 年登录次数',
+    onlineTotal: '{{year}} 年共登录 {{value}} 次',
     legendLess: '少',
     legendMore: '多',
-    onlineTooltip: (date: string, minutes: number) => `${date}: ${minutes} 分钟`,
+    onlineTooltip: (date: string, count: number) => `${date} ${count} 次登录`,
   },
   advanced: {
     dangersTitle: '危险操作',
@@ -86,5 +87,7 @@ export const account = {
     passwordRequired: '请输入密码',
     passwordRejected: '密码不正确',
     passwordMismatch: '两次输入的密码不一致.',
+    loadFailed: '无法读取账户记录.',
+    saveFailed: '保存失败, 请稍后重试.',
   },
 }

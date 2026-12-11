@@ -33,7 +33,10 @@ export const auth = {
   },
   errors: {
     invalidAccount: 'Enter a valid account format.',
+    nameRequired: 'Enter a username.',
     shortPassword: 'Password must be at least 8 characters long.',
+    confirmRequired: 'Confirm the password.',
+    passwordMismatch: 'The two passwords do not match.',
     invalidCredentials: 'Invalid email or password.',
     notConnected: 'Auth is not connected to the backend yet.',
     loginFailed: 'Login failed.',

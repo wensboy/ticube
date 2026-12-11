@@ -1,5 +1,5 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import {
@@ -10,35 +10,34 @@ import {
   FieldLabel,
   FieldSeparator,
 } from '@/components/ui/field'
-import { reportError } from '@/features/notifications/libs/reportError'
 import { Input } from '@/components/ui/input'
+import { useFieldHints } from '@/features/auth/hooks/useFieldHints'
 import { AuthLayout } from '@/features/auth/layouts/AuthLayout'
+import { reportError } from '@/features/notifications/libs/reportError'
 import { useText } from '@/locales'
+import { signupSchema, type SignupInput } from '@/services/auth'
 import { sessionService } from '@/services/session'
 
-type SignupValues = {
-  name: string
-  email: string
-  password: string
-  confirm: string
-}
-
-// SignupPage creates the account, which also signs it in: the backend answers with the same status a login
-// does, so the screen only has to store the token and navigate.
+// SignupPage creates the account. The fields validate on submit, so the screen stays quiet until the person asks for
+// an account, and each hint sits under the field that failed.
 export function SignupPage() {
   const text = useText()
   const navigate = useNavigate()
-  // Only the form's own check lands here; a refused call goes to the notice centre instead.
-  const [message, setMessage] = useState('')
-  const { register, handleSubmit } = useForm<SignupValues>({
+  const { register, handleSubmit, formState, watch } = useForm<SignupInput>({
+    resolver: zodResolver(signupSchema()),
     defaultValues: { name: '', email: '', password: '', confirm: '' },
+    mode: 'onSubmit',
   })
+  const isHintHidden = useFieldHints(watch, formState.submitCount)
+
+  // Each hint is read once here so the message under a field is the only thing that reports what is wrong: the label
+  // and the box keep their ordinary colours while it is shown.
+  const nameError = isHintHidden('name') ? undefined : formState.errors.name
+  const emailError = isHintHidden('email') ? undefined : formState.errors.email
+  const passwordError = isHintHidden('password') ? undefined : formState.errors.password
+  const confirmError = isHintHidden('confirm') ? undefined : formState.errors.confirm
 
   const onSubmit = handleSubmit(async (values) => {
-    if (values.password !== values.confirm) {
-      setMessage(text.auth.errors.shortPassword)
-      return
-    }
     try {
       // Registration only creates the account. The person is sent to the sign in form and enters the password there,
       // so nothing is written locally and the shell stays locked until a real sign in succeeds.
@@ -71,8 +70,9 @@ export function SignupPage() {
               placeholder={text.auth.signup.namePlaceholder}
               autoComplete="name"
               className="bg-background"
-              {...register('name', { required: true })}
+              {...register('name')}
             />
+            <FieldError errors={[nameError]} />
           </Field>
           <Field>
             <FieldLabel htmlFor="email">{text.auth.signup.accountLabel}</FieldLabel>
@@ -82,9 +82,10 @@ export function SignupPage() {
               placeholder={text.auth.signup.accountPlaceholder}
               autoComplete="email"
               className="bg-background"
-              {...register('email', { required: true })}
+              {...register('email')}
             />
             <FieldDescription>{text.auth.signup.accountHint}</FieldDescription>
+            <FieldError errors={[emailError]} />
           </Field>
           <Field>
             <FieldLabel htmlFor="password">{text.auth.signup.passwordLabel}</FieldLabel>
@@ -93,9 +94,10 @@ export function SignupPage() {
               type="password"
               autoComplete="new-password"
               className="bg-background"
-              {...register('password', { required: true, minLength: 8 })}
+              {...register('password')}
             />
             <FieldDescription>{text.auth.signup.passwordHint}</FieldDescription>
+            <FieldError errors={[passwordError]} />
           </Field>
           <Field>
             <FieldLabel htmlFor="confirm-password">{text.auth.signup.confirmLabel}</FieldLabel>
@@ -104,13 +106,15 @@ export function SignupPage() {
               type="password"
               autoComplete="new-password"
               className="bg-background"
-              {...register('confirm', { required: true, minLength: 8 })}
+              {...register('confirm')}
             />
             <FieldDescription>{text.auth.signup.confirmHint}</FieldDescription>
+            <FieldError errors={[confirmError]} />
           </Field>
           <Field>
-            {message ? <FieldError>{message}</FieldError> : null}
-          <Button type="submit">{text.auth.signup.submit}</Button>
+            <Button type="submit" disabled={formState.isSubmitting}>
+              {text.auth.signup.submit}
+            </Button>
           </Field>
           <FieldSeparator>{text.auth.signup.separator}</FieldSeparator>
           <Field>

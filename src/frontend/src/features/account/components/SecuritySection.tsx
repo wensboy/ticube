@@ -9,17 +9,43 @@ import { Label } from '@/components/ui/label'
 import { Toggle } from '@/components/ui/toggle'
 import { SettingGroupCard } from '@/features/account/layouts/SettingGroupCard'
 import { securitySchema, type SecurityValues } from '@/features/account/models/schema'
+import { readAuth } from '@/features/auth/libs/session'
 import { useText } from '@/locales'
+import { userService } from '@/services/biz/user'
 
-// SecuritySection collects the current password and its replacement. Validation runs on blur, so the
-// mismatch between the new password and its confirmation shows up as soon as the field is left.
+// SecuritySection collects the current password and its replacement. Validation runs on blur, so the mismatch
+// between the new password and its confirmation shows up as soon as the field is left, and leaving the edit mode
+// is what sends the change.
+//
+// A rejection is reported on the current password field: the local schema already guarantees length and match, so
+// the one failure the form can fix is the stored password not matching the one typed here.
 export function SecuritySection() {
   const text = useText()
+  const rejected = text.account.errors.passwordRejected
   const [editMode, setEditMode] = useState(false)
-  const { register, formState, reset } = useForm<SecurityValues>({
+  const { register, formState, reset, handleSubmit, setError, clearErrors } = useForm<SecurityValues>({
     resolver: zodResolver(securitySchema),
     defaultValues: { oldPassword: '', newPassword: '', checkPassword: '' },
     mode: 'onBlur',
+  })
+
+  const submit = handleSubmit(async (values) => {
+    clearErrors()
+    const auth = readAuth()
+    if (!auth) {
+      setError('oldPassword', { message: rejected })
+      return
+    }
+    try {
+      await userService.changePassword(auth, {
+        oldPassword: values.oldPassword,
+        newPassword: values.newPassword,
+      })
+      reset()
+      setEditMode(false)
+    } catch {
+      setError('oldPassword', { message: rejected })
+    }
   })
 
   return (
@@ -31,7 +57,10 @@ export function SecuritySection() {
           size="icon-sm"
           aria-label={text.account.clear}
           disabled={!editMode}
-          onClick={() => reset()}
+          onClick={() => {
+            clearErrors()
+            reset()
+          }}
         >
           <EraserIcon />
         </Button>
@@ -40,7 +69,13 @@ export function SecuritySection() {
         <Toggle
           size="sm"
           pressed={editMode}
-          onPressedChange={setEditMode}
+          onPressedChange={(next) => {
+            if (next) {
+              setEditMode(true)
+              return
+            }
+            void submit()
+          }}
           aria-label={text.account.editMode}
         >
           <PencilIcon />

@@ -41,8 +41,8 @@ export interface SessionService {
   login(input: SessionLoginInputDto): Promise<SessionStatusDto>
   /** logout drops the live mark on the backend. */
   logout(auth: AuthMeta): Promise<SessionStatusDto>
-  /** unregister removes the account of the given pair. */
-  unregister(auth: AuthMeta): Promise<SessionStatusDto>
+  /** unregister removes the account of the given pair after checking the password. */
+  unregister(auth: AuthMeta, password: string): Promise<SessionStatusDto>
   /** current reports the state, restoring it from the history after a restart. */
   current(auth: AuthMeta): Promise<SessionStatusDto>
 }
@@ -78,8 +78,8 @@ export const sessionService: SessionService = {
     return parseStatus(await SessionBinding.Logout(auth))
   },
 
-  async unregister(auth) {
-    return parseStatus(await SessionBinding.Unregister(auth))
+  async unregister(auth, password) {
+    return parseStatus(await SessionBinding.Unregister(auth, { password }))
   },
 
   async current(auth) {

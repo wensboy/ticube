@@ -2,13 +2,17 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useText } from '@/locales'
 
-// AuthLayout stacks two layers: the artwork covers the whole window, and the form floats above it on
-// the left half inside a translucent card so the image stays visible behind the content.
+// AuthLayout stacks two layers: the artwork covers the window, and the form floats above it on the left half inside a
+// translucent card so the image stays visible behind the content.
+//
+// The artwork is sized to the window, not to the content: the scrollbar belongs to the inner column, so the picture
+// keeps covering the viewport at any scroll offset. Letting the whole page scroll would size the image to the first
+// screenful only, and scrolling past it would leave the content on a bare surface.
 export function AuthLayout({ children }: { children: ReactNode }) {
   const text = useText()
 
   return (
-    <div className="relative grid h-svh overflow-y-auto">
+    <div className="relative h-svh overflow-hidden">
       <img
         src="/login-bg-light.jpg"
         alt=""
@@ -19,7 +23,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         alt=""
         className="absolute inset-0 hidden size-full object-cover dark:block"
       />
-      <div className="relative z-10 flex flex-col gap-4 p-6 md:p-10">
+      <div className="relative z-10 flex h-full flex-col gap-4 overflow-y-auto p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link to="/" className="flex items-center gap-2 font-medium">
             <img src="/logo.png" alt="" className="size-6" />

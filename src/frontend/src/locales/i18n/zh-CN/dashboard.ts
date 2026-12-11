@@ -32,7 +32,6 @@ export const dashboard = {
   },
   user: {
     name: 'lightpc 用户',
-    email: 'user@lightpc.local',
     account: '账户',
     notifications: '通知',
     logout: '退出登录',

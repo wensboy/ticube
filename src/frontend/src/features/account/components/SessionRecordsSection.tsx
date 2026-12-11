@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Select,
   SelectContent,
@@ -16,27 +16,53 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { SettingGroupCard } from '@/features/account/layouts/SettingGroupCard'
-import type { SessionAction } from '@/features/account/models/session'
+import { readAuth } from '@/features/auth/libs/session'
 import { useText } from '@/locales'
-import { loadSessionRecords } from '@/mocks'
+import { userService, type UserSessionAction, type UserSessionRecordDto } from '@/services/biz/user'
 
 // limitOptions is the window the table can show. The history holds far more rows than any of them.
 const limitOptions = [5, 10, 15, 20, 25] as const
 
-// SessionRecordsSection lists the account's sign in history. The rows arrive newest first from the backend, and
-// the select only decides how many of them the card shows.
+// SessionRecordsSection lists the account's session history. The rows arrive newest first from the backend and the
+// select decides how many of them are asked for, so the table never holds more than it shows.
 export function SessionRecordsSection() {
   const text = useText()
   const messages = text.account.actions
-  const [records] = useState(loadSessionRecords)
+  const loadFailed = text.account.errors.loadFailed
+  const [records, setRecords] = useState<UserSessionRecordDto[]>([])
   const [limit, setLimit] = useState<number>(limitOptions[0])
+  const [cardError, setCardError] = useState('')
 
-  const rows = useMemo(
-    () => [...records].sort((left, right) => right.id - left.id).slice(0, limit),
-    [records, limit],
-  )
+  useEffect(() => {
+    const auth = readAuth()
+    if (!auth) {
+      setRecords([])
+      return
+    }
 
-  const actionLabels: Record<SessionAction, string> = {
+    // A select change starts a new read while the previous one may still be in flight, so the answer of the older
+    // call is dropped instead of overwriting the rows of the limit currently shown.
+    let current = true
+    userService
+      .sessionRecords(auth, limit)
+      .then((next) => {
+        if (current) {
+          setRecords(next)
+          setCardError('')
+        }
+      })
+      .catch(() => {
+        if (current) {
+          setRecords([])
+          setCardError(loadFailed)
+        }
+      })
+    return () => {
+      current = false
+    }
+  }, [limit, loadFailed])
+
+  const actionLabels: Record<UserSessionAction, string> = {
     sign_in: messages.actionSignIn,
     sign_out: messages.actionSignOut,
     sign_up: messages.actionSignUp,
@@ -88,14 +114,14 @@ export function SessionRecordsSection() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {rows.length === 0 ? (
+            {records.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={3} className="text-muted-foreground">
-                  {messages.sessionEmpty}
+                  {cardError || messages.sessionEmpty}
                 </TableCell>
               </TableRow>
             ) : (
-              rows.map((record) => (
+              records.map((record) => (
                 <TableRow key={record.id}>
                   <TableCell>{record.id}</TableCell>
                   <TableCell>{actionLabels[record.action]}</TableCell>

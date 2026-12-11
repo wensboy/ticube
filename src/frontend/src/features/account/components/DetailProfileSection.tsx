@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { EraserIcon, PencilIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
@@ -27,8 +27,8 @@ import {
   maxSignatureLength,
   type DetailProfileValues,
 } from '@/features/account/models/schema'
+import { useProfileStore } from '@/features/account/stores/profile'
 import { useText } from '@/locales'
-import { loadAccountDetailProfile } from '@/mocks'
 
 // genderValues mirrors the check constraint on user_profiles.gender, including the empty default.
 const genderValues = ['', 'male', 'female', 'other'] as const
@@ -48,15 +48,39 @@ const emptyValues: DetailProfileValues = {
 export function DetailProfileSection() {
   const text = useText()
   const messages = text.account.detailProfile
+  const loadFailed = text.account.errors.loadFailed
+  const saveFailed = text.account.errors.saveFailed
+  const profile = useProfileStore((state) => state.profile)
+  const load = useProfileStore((state) => state.load)
+  const save = useProfileStore((state) => state.save)
   const [editMode, setEditMode] = useState(false)
-  const { register, control, formState, reset } = useForm<DetailProfileValues>({
-    resolver: zodResolver(detailProfileSchema),
-    defaultValues: loadAccountDetailProfile(),
-    mode: 'onBlur',
-  })
+  const [cardError, setCardError] = useState('')
+  const { register, control, formState, reset, handleSubmit, clearErrors } =
+    useForm<DetailProfileValues>({
+      resolver: zodResolver(detailProfileSchema),
+      defaultValues: emptyValues,
+      mode: 'onBlur',
+    })
 
   // The signature counter reads the live value, so the cap is visible while typing rather than on submit.
   const signatureLength = useWatch({ control, name: 'signature' })?.length ?? 0
+
+  useEffect(() => {
+    load().catch(() => setCardError(loadFailed))
+  }, [load, loadFailed])
+
+  useEffect(() => {
+    if (!profile) {
+      return
+    }
+    reset({
+      nickname: profile.nickname,
+      phone: profile.phone,
+      email: profile.email,
+      gender: profile.gender,
+      signature: profile.signature,
+    })
+  }, [profile, reset])
 
   const genderLabels: Record<(typeof genderValues)[number], string> = {
     '': messages.genderUnknown,
@@ -64,6 +88,22 @@ export function DetailProfileSection() {
     female: messages.genderFemale,
     other: messages.genderOther,
   }
+
+  const handleClear = () => {
+    clearErrors()
+    setCardError('')
+    reset(emptyValues)
+  }
+
+  const submit = handleSubmit(async (values) => {
+    setCardError('')
+    try {
+      await save(values)
+      setEditMode(false)
+    } catch {
+      setCardError(saveFailed)
+    }
+  })
 
   return (
     <SettingGroupCard
@@ -74,7 +114,7 @@ export function DetailProfileSection() {
           size="icon-sm"
           aria-label={text.account.clear}
           disabled={!editMode}
-          onClick={() => reset(emptyValues)}
+          onClick={handleClear}
         >
           <EraserIcon />
         </Button>
@@ -83,7 +123,14 @@ export function DetailProfileSection() {
         <Toggle
           size="sm"
           pressed={editMode}
-          onPressedChange={setEditMode}
+          onPressedChange={(next) => {
+            setCardError('')
+            if (next) {
+              setEditMode(true)
+              return
+            }
+            void submit()
+          }}
           aria-label={text.account.editMode}
         >
           <PencilIcon />
@@ -181,6 +228,7 @@ export function DetailProfileSection() {
           </InputGroup>
           <FieldError errors={[formState.errors.signature]} />
         </div>
+        <FieldError>{cardError}</FieldError>
       </div>
     </SettingGroupCard>
   )

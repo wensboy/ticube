@@ -13,12 +13,17 @@ import {
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { deleteAccountSchema, type DeleteAccountValues } from '@/features/account/models/schema'
-import { useLogout } from '@/features/auth/hooks/useLogout'
+import { useDismissSession } from '@/features/auth/hooks/useDismissSession'
+import { readAuth } from '@/features/auth/libs/session'
 import { useText } from '@/locales'
-import { deleteAccount } from '@/mocks'
+import { sessionService } from '@/services/session'
 
-// DeleteAccountDialog asks for the password before the account goes. The password is the whole confirmation: an
-// account cannot be removed by a click alone.
+// DeleteAccountDialog asks for the password before the account goes. The password is the whole confirmation: the
+// session service checks it against the stored hash, then stamps the account and its profile rows (or drops them
+// when the document asks for a hard delete) and records the action.
+//
+// The dialog dismisses the session locally after the removal. The call already released the live pair, so a sign out
+// would be a second action for an account that no longer exists.
 export function DeleteAccountDialog({
   open,
   onOpenChange,
@@ -28,7 +33,8 @@ export function DeleteAccountDialog({
 }) {
   const text = useText()
   const messages = text.account.advanced
-  const logout = useLogout()
+  const rejected = text.account.errors.passwordRejected
+  const dismiss = useDismissSession()
   const { register, handleSubmit, reset, setError, formState } = useForm<DeleteAccountValues>({
     resolver: zodResolver(deleteAccountSchema),
     defaultValues: { password: '' },
@@ -36,21 +42,21 @@ export function DeleteAccountDialog({
   })
 
   const submit = handleSubmit(async (values) => {
-    let accepted = false
-    try {
-      accepted = deleteAccount(values.password)
-    } catch {
-      // A build without the endpoint cannot confirm anything, so it reports the same rejection as a wrong password
-      // instead of closing on an unverified click.
-      accepted = false
+    const auth = readAuth()
+    if (!auth) {
+      setError('password', { message: rejected })
+      return
     }
-    if (!accepted) {
-      setError('password', { message: text.account.errors.passwordRejected })
+    try {
+      await sessionService.unregister(auth, values.password)
+    } catch {
+      // A wrong password and a backend that cannot reach its tables read the same to the person retrying, so both
+      // are reported on the field they typed into.
+      setError('password', { message: rejected })
       return
     }
     onOpenChange(false)
-    // The account is gone, so is its session: logging out is what carries the interface back to the login page.
-    await logout()
+    await dismiss()
   })
 
   return (

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useForm } from 'react-hook-form'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { avatarOrDefault } from '@/features/account/libs/avatar'
 import { Button } from '@/components/ui/button'
 import { FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -11,56 +12,83 @@ import { Label } from '@/components/ui/label'
 import { Toggle } from '@/components/ui/toggle'
 import { SettingGroupCard } from '@/features/account/layouts/SettingGroupCard'
 import { profileSchema, type ProfileValues } from '@/features/account/models/schema'
+import { useProfileStore } from '@/features/account/stores/profile'
 import { useText } from '@/locales'
-import { loadAccountAvatar, loadAccountProfile } from '@/mocks'
 
-// ProfileSection pairs the identity fields on the left with the avatar on the right. The card header
-// switches the section between read only and editable, and the clear action empties the editable fields
-// while keeping the immutable uid untouched.
+// ProfileSection pairs the identity fields on the left with the avatar on the right. The card header switches the
+// section between read only and editable, and leaving the mode is what saves: the design has no separate submit, so
+// the toggle is the commit.
+//
+// uid and account stay read only in both modes. The account is the second half of the pair the front end stored, so
+// renaming it here would leave that pair pointing at no row.
 export function ProfileSection() {
   const text = useText()
+  const messages = text.account.profile
+  const loadFailed = text.account.errors.loadFailed
+  const saveFailed = text.account.errors.saveFailed
+  const profile = useProfileStore((state) => state.profile)
+  const load = useProfileStore((state) => state.load)
+  const save = useProfileStore((state) => state.save)
   const [editMode, setEditMode] = useState(false)
-  const [avatar, setAvatar] = useState(loadAccountAvatar)
-  const previewRef = useRef<string | null>(null)
+  const [avatar, setAvatar] = useState('')
+  const [cardError, setCardError] = useState('')
   const fileRef = useRef<HTMLInputElement | null>(null)
 
-  const { register, formState, getValues, reset } = useForm<ProfileValues>({
+  const { register, formState, getValues, reset, handleSubmit, clearErrors } = useForm<ProfileValues>({
     resolver: zodResolver(profileSchema),
-    defaultValues: loadAccountProfile(),
+    defaultValues: { uid: '', uname: '', uaccount: '' },
     mode: 'onBlur',
   })
 
-  // Release the last object URL when the section unmounts or a new preview replaces it.
-  useEffect(
-    () => () => {
-      if (previewRef.current) {
-        URL.revokeObjectURL(previewRef.current)
-      }
-    },
-    [],
-  )
+  useEffect(() => {
+    load().catch(() => setCardError(loadFailed))
+  }, [load, loadFailed])
+
+  // The rows arrive after the first render, so the form is filled once they are here. A save writes them back into
+  // the store, which re-fills the same values and leaves whatever is being typed alone.
+  useEffect(() => {
+    if (!profile) {
+      return
+    }
+    reset({ uid: profile.uid, uname: profile.uname, uaccount: profile.account })
+    setAvatar(profile.avatar)
+  }, [profile, reset])
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) {
       return
     }
-    if (previewRef.current) {
-      URL.revokeObjectURL(previewRef.current)
+    // The avatar column holds text, so the picked image is read as a data URL: the saved row then renders on its own
+    // without a second file the interface would have to keep track of.
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAvatar(reader.result)
+      }
     }
-    const next = URL.createObjectURL(file)
-    previewRef.current = next
-    setAvatar(next)
+    reader.readAsDataURL(file)
   }
 
   const handleClear = () => {
-    // uid identifies the account, so a clear keeps it and only empties the editable fields.
-    reset({ uid: getValues('uid'), uname: '', uaccount: '' })
+    clearErrors()
+    setCardError('')
+    reset({ uid: getValues('uid'), uname: '', uaccount: getValues('uaccount') })
   }
+
+  const submit = handleSubmit(async (values) => {
+    setCardError('')
+    try {
+      await save({ uname: values.uname, avatar })
+      setEditMode(false)
+    } catch {
+      setCardError(saveFailed)
+    }
+  })
 
   return (
     <SettingGroupCard
-      title={text.account.profile.groupTitle}
+      title={messages.groupTitle}
       actions={
         <Button
           variant="ghost"
@@ -76,7 +104,14 @@ export function ProfileSection() {
         <Toggle
           size="sm"
           pressed={editMode}
-          onPressedChange={setEditMode}
+          onPressedChange={(next) => {
+            setCardError('')
+            if (next) {
+              setEditMode(true)
+              return
+            }
+            void submit()
+          }}
           aria-label={text.account.editMode}
         >
           <PencilIcon />
@@ -86,49 +121,48 @@ export function ProfileSection() {
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <div className="flex flex-1 flex-col gap-3">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="uid">{text.account.profile.uidLabel}</Label>
+            <Label htmlFor="uid">{messages.uidLabel}</Label>
             <Input
               id="uid"
-              placeholder={text.account.profile.uidPlaceholder}
-              disabled={!editMode}
+              placeholder={messages.uidPlaceholder}
+              disabled
               {...register('uid')}
             />
             <FieldError errors={[formState.errors.uid]} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="uname">{text.account.profile.nameLabel}</Label>
+            <Label htmlFor="uname">{messages.nameLabel}</Label>
             <Input
               id="uname"
-              placeholder={text.account.profile.namePlaceholder}
+              placeholder={messages.namePlaceholder}
               disabled={!editMode}
               {...register('uname')}
             />
             <FieldError errors={[formState.errors.uname]} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="uaccount">{text.account.profile.accountLabel}</Label>
+            <Label htmlFor="uaccount">{messages.accountLabel}</Label>
             <Input
               id="uaccount"
-              placeholder={text.account.profile.accountPlaceholder}
-              disabled={!editMode}
+              placeholder={messages.accountPlaceholder}
+              disabled
               {...register('uaccount')}
             />
             <FieldError errors={[formState.errors.uaccount]} />
           </div>
+          <FieldError>{cardError}</FieldError>
         </div>
         <div className="flex shrink-0 flex-col items-center gap-2">
           <button
             type="button"
-            aria-label={text.account.profile.avatarLabel}
+            aria-label={messages.avatarLabel}
             disabled={!editMode}
             className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60"
             onClick={() => fileRef.current?.click()}
           >
             <Avatar className="size-28">
-              <AvatarImage src={avatar} alt={text.account.profile.avatarLabel} />
-              <AvatarFallback className="text-xl">
-                {text.account.profile.avatarFallback}
-              </AvatarFallback>
+              <AvatarImage src={avatarOrDefault(avatar)} alt={messages.avatarLabel} />
+              <AvatarFallback className="text-xl">{messages.avatarFallback}</AvatarFallback>
             </Avatar>
           </button>
           <input
@@ -138,9 +172,7 @@ export function ProfileSection() {
             className="hidden"
             onChange={handleFileChange}
           />
-          <p className="max-w-32 text-center text-xs text-muted-foreground">
-            {text.account.profile.avatarHint}
-          </p>
+          <p className="max-w-32 text-center text-xs text-muted-foreground">{messages.avatarHint}</p>
         </div>
       </div>
     </SettingGroupCard>

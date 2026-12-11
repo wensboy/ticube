@@ -19,7 +19,7 @@ export type SessionState = {
   login: (input: SessionLoginInputDto) => Promise<boolean>
   register: (input: SessionRegisterInputDto) => Promise<boolean>
   logout: () => Promise<void>
-  unregister: () => Promise<void>
+  unregister: (password: string) => Promise<void>
 }
 
 const signedOut: SessionStatusDto = {
@@ -125,14 +125,14 @@ export function useSession(): SessionState {
     setStatus(signedOut)
   }, [pairOf])
 
-  const unregister = useCallback(async () => {
+  const unregister = useCallback(async (password: string) => {
     const auth = pairOf()
     if (!auth) {
       setError('not signed in')
       return
     }
     try {
-      await sessionService.unregister(auth)
+      await sessionService.unregister(auth, password)
       clearAuth()
       setStatus(signedOut)
     } catch (cause: unknown) {

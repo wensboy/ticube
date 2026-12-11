@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Sidebar,
   SidebarContent,
@@ -6,6 +6,8 @@ import {
   SidebarHeader,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { avatarOrDefault } from '@/features/account/libs/avatar'
+import { useProfileStore } from '@/features/account/stores/profile'
 import { useLogout } from '@/features/auth/hooks/useLogout'
 import { NavContextMenu, type NavToggleGroup } from '@/features/dashboard/components/NavContextMenu'
 import { NavMain } from '@/features/dashboard/components/NavMain'
@@ -38,10 +40,20 @@ export function AppSidebar() {
 
   const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set())
 
+  // The menu shows the signed in account, so it reads the same rows the account dialog edits. The avatar falls back to
+  // the picture every new account is drawn with: the column is empty until one is uploaded.
+  const profile = useProfileStore((state) => state.profile)
+  const loadProfile = useProfileStore((state) => state.load)
+
+  useEffect(() => {
+    // The shell is drawn before the rows arrive, and a failed read only means the menu keeps its empty state.
+    loadProfile().catch(() => undefined)
+  }, [loadProfile])
+
   const user = {
-    name: text.dashboard.user.name,
-    email: text.dashboard.user.email,
-    avatar: '/avatar-moty.png',
+    name: profile?.uname ?? '',
+    email: profile?.account ?? '',
+    avatar: avatarOrDefault(profile?.avatar),
   }
 
   const primary = useMemo(() => buildPrimaryNav(text), [text])

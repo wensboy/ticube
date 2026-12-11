@@ -12,6 +12,7 @@ import {
   FieldSeparator,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { useFieldHints } from '@/features/auth/hooks/useFieldHints'
 import { AuthLayout } from '@/features/auth/layouts/AuthLayout'
 import { writeAuth } from '@/features/auth/libs/session'
 import { useText } from '@/locales'
@@ -19,13 +20,21 @@ import { sessionService } from '@/services/session'
 import { loginSchema, type LoginInput } from '@/services/auth'
 
 // LoginPage validates with Zod through React Hook Form and hands the payload to the auth service.
+//
+// The form is quiet until it is submitted: pressing sign in is what asks for the fields, and each hint then sits
+// under the field that failed. Clearing a field removes its hint again, so a box being filled is not nagged.
 export function LoginPage() {
   const text = useText()
   const navigate = useNavigate()
-  const { register, handleSubmit, formState } = useForm<LoginInput>({
+  const { register, handleSubmit, formState, watch } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema()),
     defaultValues: { email: '', password: '' },
+    mode: 'onSubmit',
   })
+  const isHintHidden = useFieldHints(watch, formState.submitCount)
+
+  const emailError = isHintHidden('email') ? undefined : formState.errors.email
+  const passwordError = isHintHidden('password') ? undefined : formState.errors.password
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -57,7 +66,7 @@ export function LoginPage() {
               className="bg-background"
               {...register('email')}
             />
-            <FieldError errors={[formState.errors.email]} />
+            <FieldError errors={[emailError]} />
           </Field>
           <Field>
             <div className="flex items-center">
@@ -73,7 +82,7 @@ export function LoginPage() {
               className="bg-background"
               {...register('password')}
             />
-            <FieldError errors={[formState.errors.password]} />
+            <FieldError errors={[passwordError]} />
           </Field>
           <Field>
             <Button type="submit" disabled={formState.isSubmitting}>

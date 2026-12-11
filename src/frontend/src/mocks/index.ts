@@ -1,66 +1,17 @@
-import type { DetailProfileValues, ProfileValues } from '@/features/account/models/schema'
-import type { OnlineDay, SessionRecord } from '@/features/account/models/session'
 import type { QuestionBankAnalysis } from '@/features/question-bank/models/analysis'
 import type { QuestionBank } from '@/features/question-bank/models/bank'
 import type { BoardQuestion } from '@/features/board/models/question'
 import type { TitypeDto, TitypeInput } from '@/services/titype'
-import {
-  accountAvatarMock,
-  accountDetailProfileMock,
-  accountPasswordMock,
-  accountProfileMock,
-} from './account.mock'
 import { questionBankAnalysisMock } from './analysis.mock'
 import { questionBanksMock } from './question-bank.mock'
-import { onlineDaysMock, sessionRecordsMock } from './session.mock'
 import { boardQuestionsMock } from './board.mock'
 import { createTitypeMock, listTitypesMock, removeTitypeMock, updateTitypeMock } from './titype.mock'
 
 // mocksEnabled is resolved once at startup; the switch never leaks into business components.
 const mocksEnabled = import.meta.env.VITE_ENABLE_MOCK === 'true'
 
-// There is no auth mock: the session service talks to the database the store already opened, so a mock would
-// only hide a broken migration.
-
-// loadAccountProfile returns the profile form defaults.
-export function loadAccountProfile(): ProfileValues {
-  if (mocksEnabled) {
-    return accountProfileMock
-  }
-  return { uid: '', uname: '', uaccount: '' }
-}
-
-// loadAccountDetailProfile returns the detail profile form defaults.
-export function loadAccountDetailProfile(): DetailProfileValues {
-  if (mocksEnabled) {
-    return accountDetailProfileMock
-  }
-  return { nickname: '', phone: '', email: '', gender: '', signature: '' }
-}
-
-// loadAccountAvatar returns the avatar shown before the user picks a file.
-export function loadAccountAvatar(): string {
-  return mocksEnabled ? accountAvatarMock : ''
-}
-
-// loadSessionRecords returns the sign in history, newest first.
-export function loadSessionRecords(): SessionRecord[] {
-  return mocksEnabled ? sessionRecordsMock : []
-}
-
-// loadOnlineDays returns one online entry per day of the requested year.
-export function loadOnlineDays(year: number): OnlineDay[] {
-  return mocksEnabled ? onlineDaysMock(year) : []
-}
-
-// deleteAccount answers whether the password matches, which is the check the real endpoint performs before it
-// removes the row.
-export function deleteAccount(password: string): boolean {
-  if (!mocksEnabled) {
-    throw new Error('account deletion is not wired to the backend yet')
-  }
-  return password === accountPasswordMock
-}
+// There is no account or session mock: both talk to the database the store already opened, so a mock would only
+// hide a broken migration.
 
 // loadQuestionBanks returns the shelf the question bank page lists.
 export function loadQuestionBanks(): QuestionBank[] {

@@ -33,7 +33,10 @@ export const auth = {
   },
   errors: {
     invalidAccount: '请输入有效的邮箱地址.',
+    nameRequired: '请输入用户名.',
     shortPassword: '密码至少需要 8 个字符.',
+    confirmRequired: '请再次输入密码.',
+    passwordMismatch: '两次输入的密码不一致.',
     invalidCredentials: '邮箱或密码错误.',
     notConnected: '认证服务尚未接入后端.',
     loginFailed: '登录失败.',
