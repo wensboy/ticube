@@ -8,4 +8,5 @@ const (
 	GroupLog         = "service::log"
 	GroupNotice      = "service::notice"
 	GroupPerformance = "service::performance"
+	GroupUser        = "service::biz::user"
 )

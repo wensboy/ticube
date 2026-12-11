@@ -26,7 +26,7 @@ func SetupConfig(eCtx domainContext.EmbedContext) *config.Config {
 		},
 		Fs: eCtx["/data"],
 	})
-	envSource := config.NewEnvSource().WithPrefix("LIGHTPC_")
+	envSource := config.NewEnvSource().WithPrefix("TICUBE_")
 	envSource.Export(domainContext.FsContext{
 		Paths: []string{
 			"data/.env",

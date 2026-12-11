@@ -3,6 +3,7 @@ package ui
 import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	domainRuntime "github.com/wensboy/lightpc/backend/domain/runtime"
+	serviceUserImpl "github.com/wensboy/lightpc/backend/service/biz/user"
 	serviceGreetImpl "github.com/wensboy/lightpc/backend/service/greet"
 	serviceHelpImpl "github.com/wensboy/lightpc/backend/service/help"
 	serviceLogImpl "github.com/wensboy/lightpc/backend/service/log"
@@ -14,6 +15,7 @@ import (
 
 // RegisterService builds the services the UI talks to and exposes them to the front end.
 func RegisterService(sr *domainRuntime.ServiceRuntime) application.Options {
+	// lightpc internal services
 	greetService := serviceGreetImpl.NewGreetService()
 	settingService := serviceSettingImpl.NewSettingService()
 	helpService := serviceHelpImpl.NewHelpService()
@@ -21,7 +23,9 @@ func RegisterService(sr *domainRuntime.ServiceRuntime) application.Options {
 	logService := serviceLogImpl.NewLogService()
 	noticeService := serviceNoticeImpl.NewNoticeService()
 	performanceService := servicePerformanceImpl.NewPerformanceService()
-	sr.Register(greetService, settingService, helpService, sessionService, logService, noticeService, performanceService)
+	// ticube biz services
+	userService := serviceUserImpl.NewUserService()
+	sr.Register(greetService, settingService, helpService, sessionService, logService, noticeService, performanceService, userService)
 	return application.Options{
 		Services: []application.Service{
 			application.NewService(greetService),
@@ -31,6 +35,7 @@ func RegisterService(sr *domainRuntime.ServiceRuntime) application.Options {
 			application.NewService(logService),
 			application.NewService(noticeService),
 			application.NewService(performanceService),
+			application.NewService(userService),
 		},
 	}
 }
