@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://lightpc.local/schema/extension.schema.json",
   "title": "LightPC settings meta-schema",
-  "description": "Documents the renderer keywords a setting schema may use. Editors map setting.schema.json to this file, so x-drived and x-options are completed and documented instead of being reported as unknown properties. The standard keywords stay unrestricted on purpose, otherwise every type, properties or required would be flagged.",
+  "description": "Documents the renderer keywords a setting schema may use. Editors map setting.schema.json to this file, so every extension is completed and documented instead of being reported as an unknown property. The standard keywords stay unrestricted on purpose, otherwise every type, properties or required would be flagged.",
   "$vocabulary": {
     "https://json-schema.org/draft/2020-12/vocab/core": true,
     "https://json-schema.org/draft/2020-12/vocab/applicator": true,
@@ -101,6 +101,33 @@
         "engine"
       ],
       "description": "Which bus a change is announced on. Only the settings under advanced belong to the engine bus: they drive a parameter another engine re-reads while running. Everything outside advanced, including the log floor and the notification duration, is a service setting and travels on the service bus."
+    },
+    "x-i18n-description": {
+      "$ref": "#/$defs/i18nText",
+      "description": "Localised replacements for description. The renderer shows the entry of the active locale and falls back to description when the map does not carry that locale."
+    },
+    "x-invalid-hint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Message shown while the stored value violates this node. It replaces the shared default, so a field explains its own rule instead of repeating a generic one."
+    },
+    "x-i18n-invalid-hint": {
+      "$ref": "#/$defs/i18nText",
+      "description": "Localised replacements for x-invalid-hint. The renderer shows the entry of the active locale and falls back to x-invalid-hint when the map does not carry that locale."
+    }
+  },
+  "$defs": {
+    "i18nText": {
+      "type": "object",
+      "description": "Text keyed by locale id, using the ids general.availableLanguages carries, such as \"zh-CN\". A locale the map omits falls back to the plain keyword it translates.",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   }
 }

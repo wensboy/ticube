@@ -31,6 +31,13 @@
         "mode": {
           "type": "string",
           "description": "Color mode requested by the user.",
+          "x-i18n-description": {
+            "zh-CN": "用户请求的配色模式."
+          },
+          "x-invalid-hint": "Color mode must be light, dark or system.",
+          "x-i18n-invalid-hint": {
+            "zh-CN": "颜色模式只能是 light、dark 或 system."
+          },
           "enum": [
             "light",
             "dark",
@@ -40,6 +47,13 @@
         "radius": {
           "$ref": "#/$defs/size",
           "description": "Corner radius applied to surfaces.",
+          "x-i18n-description": {
+            "zh-CN": "应用在界面表面上的圆角半径."
+          },
+          "x-invalid-hint": "Write the corner radius as a number and a unit, such as 8 px.",
+          "x-i18n-invalid-hint": {
+            "zh-CN": "圆角需写成数字加单位, 例如 8 px."
+          },
           "x-units": "length",
           "x-number": "^\\d+(\\.\\d+)?"
         },
@@ -55,6 +69,9 @@
             "default": {
               "type": "string",
               "description": "Name of the palette used when nothing else is chosen.",
+              "x-i18n-description": {
+                "zh-CN": "未另行指定时使用的配色方案名称."
+              },
               "minLength": 1,
               "x-options": {
                 "from": "palettes",
@@ -119,6 +136,9 @@
             "default": {
               "type": "string",
               "description": "Family used when nothing else is chosen. While useSystem is off the options are the bundled families; while it is on they come from the system font list.",
+              "x-i18n-description": {
+                "zh-CN": "未另行指定时使用的字体. 关闭 useSystem 时选项为内置字体, 打开后来自系统字体列表."
+              },
               "minLength": 1,
               "x-options": {
                 "from": "builtin"
@@ -131,12 +151,22 @@
             "size": {
               "$ref": "#/$defs/size",
               "description": "Base font size.",
+              "x-i18n-description": {
+                "zh-CN": "基础字号."
+              },
+              "x-invalid-hint": "Write the font size as a number and a unit, such as 14 px.",
+              "x-i18n-invalid-hint": {
+                "zh-CN": "字号需写成数字加单位, 例如 14 px."
+              },
               "x-units": "length",
               "x-number": "^\\d+(\\.\\d+)?"
             },
             "useSystem": {
               "type": "boolean",
-              "description": "Include the fonts installed on the machine in the picker."
+              "description": "Include the fonts installed on the machine in the picker.",
+              "x-i18n-description": {
+                "zh-CN": "在选择列表中包含本机已安装的字体."
+              }
             },
             "builtin": {
               "type": "array",
@@ -166,6 +196,13 @@
         "language": {
           "type": "string",
           "description": "Interface language.",
+          "x-i18n-description": {
+            "zh-CN": "界面语言."
+          },
+          "x-invalid-hint": "Pick a language listed in availableLanguages.",
+          "x-i18n-invalid-hint": {
+            "zh-CN": "语言需从 availableLanguages 中选择."
+          },
           "minLength": 1,
           "x-options": {
             "from": "availableLanguages",
@@ -211,6 +248,13 @@
             "level": {
               "type": "string",
               "description": "Lowest level the panel keeps. Every level at or above it is included, so \"warn\" shows warnings and errors.",
+              "x-i18n-description": {
+                "zh-CN": "面板保留的最低级别. 该级别及以上的记录都会显示, 所以 \"warn\" 同时包含警告与错误."
+              },
+              "x-invalid-hint": "Pick a level listed in availableLevels.",
+              "x-i18n-invalid-hint": {
+                "zh-CN": "日志级别需从 availableLevels 中选择."
+              },
               "minLength": 1,
               "x-options": {
                 "from": "availableLevels"
@@ -228,6 +272,13 @@
             "refreshInterval": {
               "type": "string",
               "description": "How often the rendered log is refreshed, written as \"<number> <unit>\" such as \"1 s\". The unit is chosen from the time set.",
+              "x-i18n-description": {
+                "zh-CN": "渲染日志的刷新频率, 写作 \"<数字> <单位>\", 例如 \"1 s\". 单位取自时间集合."
+              },
+              "x-invalid-hint": "Write the interval as a number and a unit, such as 1 s.",
+              "x-i18n-invalid-hint": {
+                "zh-CN": "刷新间隔需写成数字加单位, 例如 1 s."
+              },
               "pattern": "^\\s*[0-9]+(\\.[0-9]+)?\\s*[a-zA-Z]*\\s*$",
               "x-units": [
                 "ms",
@@ -240,7 +291,10 @@
             },
             "autoScroll": {
               "type": "boolean",
-              "description": "Keep the view anchored to the newest record as it arrives."
+              "description": "Keep the view anchored to the newest record as it arrives.",
+              "x-i18n-description": {
+                "zh-CN": "新记录到达时保持视图停留在最新一条."
+              }
             }
           }
         },
@@ -259,22 +313,46 @@
           "properties": {
             "doNotDisturb": {
               "type": "boolean",
-              "description": "Silences the toast without touching what the engine records. Switching it on hides the popup while every notice keeps landing in the notification centre."
+              "description": "Silences the toast without touching what the engine records. Switching it on hides the popup while every notice keeps landing in the notification centre.",
+              "x-i18n-description": {
+                "zh-CN": "只静音弹窗, 不影响引擎记录的内容. 打开后弹窗不再出现, 每条通知仍会进入通知中心."
+              }
             },
             "history": {
               "type": "integer",
               "minimum": 1,
-              "description": "How many notices the notification centre shows. The backend keeps the left edge: once the ring holds more than this, the oldest ids fall out of the answer and clearing rewrites the edge."
+              "description": "How many notices the notification centre shows. The backend keeps the left edge: once the ring holds more than this, the oldest ids fall out of the answer and clearing rewrites the edge.",
+              "x-i18n-description": {
+                "zh-CN": "通知中心显示的条数. 后端保留最左侧的一批: 环形缓冲超过该条数后, 最旧的 id 不再出现在返回结果中, 清空时会重写该边界."
+              },
+              "x-invalid-hint": "The history length must be an integer of at least 1.",
+              "x-i18n-invalid-hint": {
+                "zh-CN": "历史条数需为不小于 1 的整数."
+              }
             },
             "fold": {
               "type": "integer",
               "minimum": 1,
-              "description": "How many notices a single toast may stack before the rest collapse into a count. It is a display cap, not a record cap: the ones that did not fit are still in the centre."
+              "description": "How many notices a single toast may stack before the rest collapse into a count. It is a display cap, not a record cap: the ones that did not fit are still in the centre.",
+              "x-i18n-description": {
+                "zh-CN": "单个弹窗最多堆叠几条通知, 其余折叠为计数. 这是显示上限而非记录上限: 未展开的通知仍在通知中心."
+              },
+              "x-invalid-hint": "The fold count must be an integer of at least 1.",
+              "x-i18n-invalid-hint": {
+                "zh-CN": "折叠条数需为不小于 1 的整数."
+              }
             },
             "duration": {
               "type": "string",
               "pattern": "^\\s*[0-9]+(\\.[0-9]+)?\\s*[a-zA-Z]*\\s*$",
               "description": "How long one toast stays on screen, written as \"<number> <unit>\" such as \"5 s\". The unit is chosen from the second, minute and hour, because a popup that stays for less than a second is not readable and one that stays for a day is forgotten.",
+              "x-i18n-description": {
+                "zh-CN": "单个弹窗在屏幕上停留的时长, 写作 \"<数字> <单位>\", 例如 \"5 s\". 单位可选秒、分、时, 因为不足一秒的弹窗看不清, 停留一天的弹窗会被遗忘."
+              },
+              "x-invalid-hint": "Write the duration as a number and a unit, such as 5 s.",
+              "x-i18n-invalid-hint": {
+                "zh-CN": "停留时长需写成数字加单位, 例如 5 s."
+              },
               "x-units": [
                 "s",
                 "m",
@@ -286,6 +364,13 @@
               "type": "string",
               "minLength": 1,
               "description": "Where a toast appears. The options come from the sibling availablePositions array.",
+              "x-i18n-description": {
+                "zh-CN": "弹窗出现的位置. 选项来自同级 availablePositions 数组."
+              },
+              "x-invalid-hint": "Pick a position listed in availablePositions.",
+              "x-i18n-invalid-hint": {
+                "zh-CN": "位置需从 availablePositions 中选择."
+              },
               "x-options": {
                 "from": "availablePositions"
               }
@@ -312,6 +397,13 @@
             "refreshInterval": {
               "type": "string",
               "description": "How often the panel re-reads the group it shows, written as \"<number> <unit>\" such as \"1 s\". The collectors sample on their own schedule; this only decides how often the interface takes their view.",
+              "x-i18n-description": {
+                "zh-CN": "面板重新读取所显示分组的频率, 写作 \"<数字> <单位>\", 例如 \"1 s\". 采集器按自己的节奏采样, 这里只决定界面多久取一次它的视图."
+              },
+              "x-invalid-hint": "Write the interval as a number and a unit, such as 1 s.",
+              "x-i18n-invalid-hint": {
+                "zh-CN": "刷新间隔需写成数字加单位, 例如 1 s."
+              },
               "pattern": "^\\s*[0-9]+(\\.[0-9]+)?\\s*[a-zA-Z]*\\s*$",
               "x-units": [
                 "s",

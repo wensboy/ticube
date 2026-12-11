@@ -32,7 +32,7 @@ export function SettingField({ field, control }: SettingFieldProps) {
           <p className="text-xs text-muted-foreground">{field.description}</p>
         ) : null}
         {field.invalid ? (
-          <p className="text-xs text-destructive">{text.settings.invalidValue}</p>
+          <p className="text-xs text-destructive">{field.invalidHint ?? text.settings.invalidValue}</p>
         ) : null}
       </div>
       {control}

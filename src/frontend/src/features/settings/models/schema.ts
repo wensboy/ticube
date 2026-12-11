@@ -29,6 +29,12 @@ export type JsonSchemaNode = {
 
   /** Swaps the option source while a sibling boolean is enabled. */
   'x-options-when'?: { key: string; from: string }
+  /** Description per locale id; a locale the map omits falls back to description. */
+  'x-i18n-description'?: Record<string, string>
+  /** Message shown while the stored value violates this node, replacing the shared default. */
+  'x-invalid-hint'?: string
+  /** Invalid hint per locale id; a locale the map omits falls back to x-invalid-hint. */
+  'x-i18n-invalid-hint'?: Record<string, string>
 }
 
 // SettingControl is the control a leaf field renders as.
@@ -58,6 +64,8 @@ export type SettingField = {
   pattern?: string
   /** True when the stored value violated the schema and the shown value is a fallback. */
   invalid: boolean
+  /** Message to show while invalid, when the schema declares one for this field. */
+  invalidHint?: string
 }
 
 // SettingGroup is one top level section of the document, rendered as a page on the left rail.
@@ -164,6 +172,14 @@ function unitsOf(node: JsonSchemaNode, root: JsonSchemaNode): string[] | undefin
   return Array.isArray(units) && units.length > 0 ? units : undefined
 }
 
+// textFor picks the entry of the active locale, falling back to what the node declares for every locale.
+//
+// The schema travels from the backend untouched, so a translation is just another key on the node: the renderer is the
+// only place that knows which locale is on screen, which keeps the document free of a choice it cannot make.
+function textFor(localised: Record<string, string> | undefined, locale: string, fallback?: string): string | undefined {
+  return localised?.[locale] ?? fallback
+}
+
 // titleOf drops the group segment and returns the rest as segments, so appearence.theme.default renders
 // as "theme" chevron "default" while a direct child keeps its own name.
 function titleOf(segments: string[]): string[] {
@@ -246,6 +262,7 @@ export function buildGroups(
   defaults: Record<string, unknown> = {},
   edited: ReadonlySet<string> = new Set(),
   systemFonts: string[] = [],
+  locale = 'en-US',
 ): SettingGroup[] {
   const groups: SettingGroup[] = []
 
@@ -256,7 +273,8 @@ export function buildGroups(
       continue
     }
     const fields: SettingField[] = []
-    collectFields(node, schema, defaults, edited, systemFonts, [key], value as Record<string, unknown>, fields)
+    const groupValues = value as Record<string, unknown>
+    collectFields(node, schema, defaults, edited, systemFonts, locale, [key], groupValues, fields)
     if (fields.length === 0) {
       continue
     }
@@ -279,6 +297,7 @@ function collectFields(
   defaults: Record<string, unknown>,
   edited: ReadonlySet<string>,
   systemFonts: string[],
+  locale: string,
   segments: string[],
   values: Record<string, unknown>,
   out: SettingField[],
@@ -289,7 +308,8 @@ function collectFields(
     const path = [...segments, key]
 
     if (child.properties && typeof value === 'object' && value !== null && !Array.isArray(value)) {
-      collectFields(child, root, defaults, edited, systemFonts, path, value as Record<string, unknown>, out)
+      const branchValues = value as Record<string, unknown>
+      collectFields(child, root, defaults, edited, systemFonts, locale, path, branchValues, out)
       continue
     }
     // Arrays (palettes, font lists) are edited by dedicated components later on.
@@ -320,7 +340,8 @@ function collectFields(
     out.push({
       path: dotted,
       title: titleOf(path),
-      description: child.description,
+      description: textFor(child['x-i18n-description'], locale, child.description),
+      invalidHint: textFor(child['x-i18n-invalid-hint'], locale, child['x-invalid-hint']),
       control,
       value: accepted,
       options,

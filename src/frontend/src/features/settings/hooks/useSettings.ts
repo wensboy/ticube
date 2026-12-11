@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { applyAllSettingEffects, applySettingEffect } from '@/features/settings/libs/effects'
 import { buildGroups, setAt, type SettingGroup, type SettingValue } from '@/features/settings/models/schema'
 import { settingService, type SettingDocument } from '@/services/setting'
+import { useLocale } from '@/locales'
 
 export type SettingsState = {
   groups: SettingGroup[]
@@ -26,6 +27,8 @@ export function useSettings(active = true): SettingsState {
   // Fields the user touched are excluded from the default fallback until the document is reloaded.
   const edited = useRef(new Set<string>())
   const [error, setError] = useState<string | null>(null)
+  // The schema describes itself in every locale it carries, so the labels are rebuilt when the interface switches.
+  const locale = useLocale()
 
   useEffect(() => {
     if (!active) {
@@ -66,9 +69,9 @@ export function useSettings(active = true): SettingsState {
   const groups = useMemo(
     () =>
       document
-        ? buildGroups(document.schema, values, document.defaults, edited.current, document.systemFonts)
+        ? buildGroups(document.schema, values, document.defaults, edited.current, document.systemFonts, locale)
         : [],
-    [document, values],
+    [document, values, locale],
   )
 
   // A redisplayed value that breaks the schema is pushed into the runtime layer once, so the next flush
