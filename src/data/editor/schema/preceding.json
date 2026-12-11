@@ -1,0 +1,150 @@
+{
+    "$comment": "What the preceding surface may hold: the reference material a question is read against. Built-in prose - paragraphs, headings, lists, quotes, code blocks, rules and their marks - is allowed and is not repeated here; the nodes below are the ones this surface adds to it. The definitions are copied verbatim from nodes/, so a document written against this file is written against the same schema the editor builds. Menus: the selection menu only. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
+    "nodes": {
+        "inlineMath": {
+            "group": "inline",
+            "inline": true,
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "True for a formula the document places: it renders and takes no press. Inserted formulas stay editable."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "span[data-type=\"inline-math\"]"
+                }
+            ],
+            "toDOM": [
+                "span",
+                {
+                    "data-type": "inline-math"
+                }
+            ]
+        },
+        "blockMath": {
+            "group": "block",
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "Same meaning as on the inline node."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-type=\"block-math\"]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-type": "block-math"
+                }
+            ]
+        },
+        "staticImage": {
+            "group": "block",
+            "selectable": false,
+            "draggable": false,
+            "attrs": {
+                "src": {
+                    "default": null
+                },
+                "alt": {
+                    "default": null
+                },
+                "title": {
+                    "default": null
+                },
+                "height": {
+                    "default": null
+                },
+                "width": {
+                    "default": 40,
+                    "description": "Share of the column the picture takes, in percent. The height follows, so the picture never distorts."
+                },
+                "layout": {
+                    "default": "block-center",
+                    "values": [
+                        "block-left",
+                        "block-center",
+                        "block-right",
+                        "float-left",
+                        "float-right"
+                    ],
+                    "description": "block-* gives the figure lines of its own; float-left puts it left with the prose on its right, float-right the other way round."
+                },
+                "caption": {
+                    "default": ""
+                },
+                "captionPosition": {
+                    "default": "below",
+                    "values": [
+                        "above",
+                        "below"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "img[src]"
+                }
+            ],
+            "toDOM": [
+                "img"
+            ],
+            "notes": "Not selectable and not draggable: a press on it cannot turn it into an editable object."
+        },
+        "dataChart": {
+            "group": "block",
+            "atom": true,
+            "selectable": true,
+            "attrs": {
+                "values": {
+                    "default": [],
+                    "type": "number[]",
+                    "description": "The series the drawing is derived from."
+                },
+                "kind": {
+                    "default": "bar",
+                    "values": [
+                        "bar",
+                        "line"
+                    ]
+                },
+                "caption": {
+                    "default": ""
+                },
+                "align": {
+                    "default": "center",
+                    "values": [
+                        "left",
+                        "center",
+                        "right"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-chart]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-chart": ""
+                }
+            ]
+        }
+    }
+}

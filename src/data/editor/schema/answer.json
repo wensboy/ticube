@@ -1,0 +1,150 @@
+{
+    "$comment": "What the answer surface may hold, and how an answer is shown. Two forms: inline, for the choice families, where the options themselves carry the result as border tones - correct in green, a wrong pick in red, the current pick in blue - because the options already are the answer; and panel, for everything written, where the answer is a document of its own read beside the question, opened by the verify button in the board header and sharing the height of the preceding block. The panel body is not editable but is annotatable, so a reader may mark a phrase while comparing it with the working. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/. Menus: the selection menu only.",
+    "nodes": {
+        "inlineMath": {
+            "group": "inline",
+            "inline": true,
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "True for a formula the document places: it renders and takes no press. Inserted formulas stay editable."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "span[data-type=\"inline-math\"]"
+                }
+            ],
+            "toDOM": [
+                "span",
+                {
+                    "data-type": "inline-math"
+                }
+            ]
+        },
+        "blockMath": {
+            "group": "block",
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "Same meaning as on the inline node."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-type=\"block-math\"]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-type": "block-math"
+                }
+            ]
+        },
+        "staticImage": {
+            "group": "block",
+            "selectable": false,
+            "draggable": false,
+            "attrs": {
+                "src": {
+                    "default": null
+                },
+                "alt": {
+                    "default": null
+                },
+                "title": {
+                    "default": null
+                },
+                "height": {
+                    "default": null
+                },
+                "width": {
+                    "default": 40,
+                    "description": "Share of the column the picture takes, in percent. The height follows, so the picture never distorts."
+                },
+                "layout": {
+                    "default": "block-center",
+                    "values": [
+                        "block-left",
+                        "block-center",
+                        "block-right",
+                        "float-left",
+                        "float-right"
+                    ],
+                    "description": "block-* gives the figure lines of its own; float-left puts it left with the prose on its right, float-right the other way round."
+                },
+                "caption": {
+                    "default": ""
+                },
+                "captionPosition": {
+                    "default": "below",
+                    "values": [
+                        "above",
+                        "below"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "img[src]"
+                }
+            ],
+            "toDOM": [
+                "img"
+            ],
+            "notes": "Not selectable and not draggable: a press on it cannot turn it into an editable object."
+        },
+        "dataChart": {
+            "group": "block",
+            "atom": true,
+            "selectable": true,
+            "attrs": {
+                "values": {
+                    "default": [],
+                    "type": "number[]",
+                    "description": "The series the drawing is derived from."
+                },
+                "kind": {
+                    "default": "bar",
+                    "values": [
+                        "bar",
+                        "line"
+                    ]
+                },
+                "caption": {
+                    "default": ""
+                },
+                "align": {
+                    "default": "center",
+                    "values": [
+                        "left",
+                        "center",
+                        "right"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-chart]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-chart": ""
+                }
+            ]
+        }
+    }
+}

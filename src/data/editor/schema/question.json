@@ -1,0 +1,56 @@
+{
+    "$comment": "What the question surface may hold: the stem, and nothing that would turn it into an answer. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/. Menus: the selection menu only. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
+    "nodes": {
+        "inlineMath": {
+            "group": "inline",
+            "inline": true,
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "True for a formula the document places: it renders and takes no press. Inserted formulas stay editable."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "span[data-type=\"inline-math\"]"
+                }
+            ],
+            "toDOM": [
+                "span",
+                {
+                    "data-type": "inline-math"
+                }
+            ]
+        },
+        "blockMath": {
+            "group": "block",
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "Same meaning as on the inline node."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-type=\"block-math\"]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-type": "block-math"
+                }
+            ]
+        }
+    }
+}

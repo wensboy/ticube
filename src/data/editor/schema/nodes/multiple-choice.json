@@ -1,0 +1,61 @@
+{
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/multiple-choice. The only difference from the single choice family is the meaning of selected: here several items may carry it.",
+    "nodes": {
+        "multipleChoiceList": {
+            "group": "block",
+            "content": "multipleChoiceItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-multiple-choice-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-multiple-choice-list": ""
+                },
+                0
+            ]
+        },
+        "multipleChoiceItem": {
+            "content": "paragraph",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": true,
+                    "description": "Whether the option's own text may be selected and marked up. A choice usually carries prose worth emphasising."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "Independent of its siblings: several options may carry true."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-multiple-choice-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-multiple-choice-item": ""
+                },
+                0
+            ]
+        }
+    }
+}

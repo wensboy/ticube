@@ -1,0 +1,61 @@
+{
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/single-choice, which declares these nodes with Node.create and renders them through a React node view. toDOM is recorded as the array the renderHTML function returns.",
+    "nodes": {
+        "singleChoiceList": {
+            "group": "block",
+            "content": "singleChoiceItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-single-choice-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-single-choice-list": ""
+                },
+                0
+            ]
+        },
+        "singleChoiceItem": {
+            "content": "paragraph",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": true,
+                    "description": "Whether the option's own text may be selected and marked up. A choice usually carries prose worth emphasising."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "At most one item in a list carries true: a press clears the others in the same transaction."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-single-choice-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-single-choice-item": ""
+                },
+                0
+            ]
+        }
+    }
+}

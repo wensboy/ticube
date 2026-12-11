@@ -1,0 +1,61 @@
+{
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/judgement. A judgement question is a single choice with two fixed answers, so it is modelled the way the other choice families are: a list of items whose attributes are structural only. Whether an answer is the correct one is business data and has no place in the document that draws the options.",
+    "nodes": {
+        "judgementList": {
+            "group": "block",
+            "content": "judgementItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-judgement-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-judgement-list": ""
+                },
+                0
+            ]
+        },
+        "judgementItem": {
+            "content": "paragraph",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": false,
+                    "description": "Off for this family: the option holds a bare True or False, so there is nothing in it worth highlighting. The flag is the same one, so the behaviour is decided by the document rather than by the node type."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "At most one item in a list carries true: a press clears the other answer in the same transaction. It records the reader's choice, not the correct answer."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-judgement-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-judgement-item": ""
+                },
+                0
+            ]
+        }
+    }
+}

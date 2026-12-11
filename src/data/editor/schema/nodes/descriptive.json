@@ -1,0 +1,13 @@
+{
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/descriptive. The area an open question is answered in: ordinary blocks inside, so the caret, undo and the selection menu work in it exactly as they do anywhere else.",
+    "nodes": {
+        "descriptiveInput": {
+            "group": "block",
+            "content": "block+",
+            "defining": true,
+            "parseDOM": [],
+            "parseDOMNote": "Nothing is parsed into this node. A copy carries the frame and the toolbar, and pasting one back would put a second bar under the first; the document creates the node, the clipboard cannot.",
+            "toDOM": ["div", { "data-descriptive-input": "" }, 0]
+        }
+    }
+}

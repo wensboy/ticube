@@ -1,0 +1,42 @@
+{
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/nodes/mathematics, which extends the official @tiptap/extension-mathematics nodes with one attribute and a React node view. Both nodes store LaTeX; KaTeX turns it into a drawing at render time.",
+    "nodes": {
+        "inlineMath": {
+            "group": "inline",
+            "inline": true,
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "True for a formula the document places: it renders and takes no press. Inserted formulas stay editable."
+                }
+            },
+            "parseDOM": [
+                { "tag": "span[data-type=\"inline-math\"]" }
+            ],
+            "toDOM": ["span", { "data-type": "inline-math" }]
+        },
+        "blockMath": {
+            "group": "block",
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "Same meaning as on the inline node."
+                }
+            },
+            "parseDOM": [
+                { "tag": "div[data-type=\"block-math\"]" }
+            ],
+            "toDOM": ["div", { "data-type": "block-math" }]
+        }
+    }
+}

@@ -1,0 +1,414 @@
+{
+    "$comment": "What the following surface may hold: the answer area itself. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/, and this is the only surface that carries the answer nodes. Menus: the selection menu only. Two rules hold for the whole document: exactly one answer node, and no block beside it - its view draws the frame and the toolbar the answer is written in, so an edit that would remove it, or a paste that would add a second, is refused. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
+    "nodes": {
+        "singleChoiceList": {
+            "group": "block",
+            "content": "singleChoiceItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-single-choice-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-single-choice-list": ""
+                },
+                0
+            ]
+        },
+        "singleChoiceItem": {
+            "content": "paragraph",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": true,
+                    "description": "Whether the option's own text may be selected and marked up. A choice usually carries prose worth emphasising."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "At most one item in a list carries true: a press clears the others in the same transaction."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-single-choice-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-single-choice-item": ""
+                },
+                0
+            ]
+        },
+        "multipleChoiceList": {
+            "group": "block",
+            "content": "multipleChoiceItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-multiple-choice-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-multiple-choice-list": ""
+                },
+                0
+            ]
+        },
+        "multipleChoiceItem": {
+            "content": "paragraph",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": true,
+                    "description": "Whether the option's own text may be selected and marked up. A choice usually carries prose worth emphasising."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "Independent of its siblings: several options may carry true."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-multiple-choice-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-multiple-choice-item": ""
+                },
+                0
+            ]
+        },
+        "judgementList": {
+            "group": "block",
+            "content": "judgementItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-judgement-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-judgement-list": ""
+                },
+                0
+            ]
+        },
+        "judgementItem": {
+            "content": "paragraph",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": false,
+                    "description": "Off for this family: the option holds a bare True or False, so there is nothing in it worth highlighting. The flag is the same one, so the behaviour is decided by the document rather than by the node type."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "At most one item in a list carries true: a press clears the other answer in the same transaction. It records the reader's choice, not the correct answer."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-judgement-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-judgement-item": ""
+                },
+                0
+            ]
+        },
+        "descriptiveInput": {
+            "group": "block",
+            "content": "block+",
+            "defining": true,
+            "parseDOM": [],
+            "parseDOMNote": "Nothing is parsed into this node. A copy carries the frame and the toolbar, and pasting one back would put a second bar under the first; the document creates the node, the clipboard cannot.",
+            "toDOM": [
+                "div",
+                {
+                    "data-descriptive-input": ""
+                },
+                0
+            ]
+        },
+        "programAnswer": {
+            "group": "block",
+            "content": "block+",
+            "defining": true,
+            "parseDOM": [],
+            "parseDOMNote": "Nothing is parsed into this node, for the same reason as the open answer: the frame belongs to the document, not to the clipboard.",
+            "toDOM": [
+                "div",
+                {
+                    "data-program-answer": ""
+                },
+                0
+            ]
+        },
+        "inlineMath": {
+            "group": "inline",
+            "inline": true,
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "True for a formula the document places: it renders and takes no press. Inserted formulas stay editable."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "span[data-type=\"inline-math\"]"
+                }
+            ],
+            "toDOM": [
+                "span",
+                {
+                    "data-type": "inline-math"
+                }
+            ]
+        },
+        "blockMath": {
+            "group": "block",
+            "atom": true,
+            "attrs": {
+                "latex": {
+                    "default": null,
+                    "description": "The formula source."
+                },
+                "static": {
+                    "default": false,
+                    "description": "Same meaning as on the inline node."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-type=\"block-math\"]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-type": "block-math"
+                }
+            ]
+        },
+        "staticImage": {
+            "group": "block",
+            "selectable": false,
+            "draggable": false,
+            "attrs": {
+                "src": {
+                    "default": null
+                },
+                "alt": {
+                    "default": null
+                },
+                "title": {
+                    "default": null
+                },
+                "height": {
+                    "default": null
+                },
+                "width": {
+                    "default": 40,
+                    "description": "Share of the column the picture takes, in percent. The height follows, so the picture never distorts."
+                },
+                "layout": {
+                    "default": "block-center",
+                    "values": [
+                        "block-left",
+                        "block-center",
+                        "block-right",
+                        "float-left",
+                        "float-right"
+                    ],
+                    "description": "block-* gives the figure lines of its own; float-left puts it left with the prose on its right, float-right the other way round."
+                },
+                "caption": {
+                    "default": ""
+                },
+                "captionPosition": {
+                    "default": "below",
+                    "values": [
+                        "above",
+                        "below"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "img[src]"
+                }
+            ],
+            "toDOM": [
+                "img"
+            ],
+            "notes": "Not selectable and not draggable: a press on it cannot turn it into an editable object."
+        },
+        "dynamicImage": {
+            "group": "block",
+            "selectable": true,
+            "draggable": true,
+            "attrs": {
+                "src": {
+                    "default": null
+                },
+                "alt": {
+                    "default": null
+                },
+                "title": {
+                    "default": null
+                },
+                "height": {
+                    "default": null
+                },
+                "width": {
+                    "default": 60,
+                    "description": "Share of the column, in percent. The picture's own controls clamp it between 20 and 100."
+                },
+                "align": {
+                    "default": "center",
+                    "values": [
+                        "left",
+                        "center",
+                        "right",
+                        "stretch"
+                    ]
+                },
+                "caption": {
+                    "default": ""
+                },
+                "captionPosition": {
+                    "default": "below",
+                    "values": [
+                        "above",
+                        "below"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "img[src]"
+                }
+            ],
+            "toDOM": [
+                "img"
+            ]
+        },
+        "imageUpload": {
+            "group": "block",
+            "atom": true,
+            "selectable": true,
+            "attrs": {},
+            "parseDOM": [
+                {
+                    "tag": "div[data-image-upload]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-image-upload": ""
+                }
+            ],
+            "notes": "Holds no data: once the file has been read it is replaced in place by a dynamicImage."
+        },
+        "dataChart": {
+            "group": "block",
+            "atom": true,
+            "selectable": true,
+            "attrs": {
+                "values": {
+                    "default": [],
+                    "type": "number[]",
+                    "description": "The series the drawing is derived from."
+                },
+                "kind": {
+                    "default": "bar",
+                    "values": [
+                        "bar",
+                        "line"
+                    ]
+                },
+                "caption": {
+                    "default": ""
+                },
+                "align": {
+                    "default": "center",
+                    "values": [
+                        "left",
+                        "center",
+                        "right"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-chart]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-chart": ""
+                }
+            ]
+        }
+    }
+}
