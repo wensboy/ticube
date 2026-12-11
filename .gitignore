@@ -6,3 +6,4 @@
 test/
 *.db
 !skills-lock.json
+example/
