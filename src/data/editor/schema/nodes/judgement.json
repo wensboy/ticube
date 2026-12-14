@@ -19,7 +19,7 @@
             ]
         },
         "judgementItem": {
-            "content": "paragraph",
+            "content": "block+",
             "defining": true,
             "attrs": {
                 "label": {
@@ -55,7 +55,8 @@
                     "data-judgement-item": ""
                 },
                 0
-            ]
+            ],
+            "notes": "An option is a block container, not a single line: a choice may offer a formula, a picture, or the same sentence in two languages, and every one of those is a block."
         }
     }
 }

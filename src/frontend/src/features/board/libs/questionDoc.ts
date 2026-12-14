@@ -40,6 +40,32 @@ export function docFromReference(question: BoardQuestion): JSONContent {
       // 普通文本
       ...(base.content ?? []),
       rule,
+      // 双语文段落: one group, one paragraph per language, and the reader's language decides which one is drawn
+      {
+        type: 'i18nGroup',
+        content: [
+          {
+            type: 'i18nParagraph',
+            attrs: { lang: 'en-US' },
+            content: [
+              {
+                type: 'text',
+                text: 'A translation lives in the document, not in the interface: this paragraph is written twice, and the reader is shown the one their language asks for.',
+              },
+            ],
+          },
+          {
+            type: 'i18nParagraph',
+            attrs: { lang: 'zh-CN' },
+            content: [
+              {
+                type: 'text',
+                text: '译文保存在文档里, 而不是界面里: 这一段写了两遍, 读者看到的是自己语言的那一遍.',
+              },
+            ],
+          },
+        ],
+      },
       // 静态链接: placed by the document, so it opens and nothing else
       {
         type: 'paragraph',
@@ -264,6 +290,62 @@ export function docFromAnswer(question: BoardQuestion): JSONContent {
  * attribute of the item and the text as its content. Parsing it here keeps the mock readable and the document
  * structural.
  */
+/**
+ * optionTranslations stands in for the translations the question bank carries for its options.
+ *
+ * The document holds one paragraph per language, so an option reads in the language the panel was set to - and the
+ * verdict colours follow the same row, which is what makes checking an answer testable in either language.
+ */
+const optionTranslations: Record<string, string> = {
+  'The remaining three nodes can still elect a leader and accept writes.':
+    '剩余三个节点仍能选出 leader 并接受写入.',
+  'No leader can be elected until one follower returns.':
+    '在一个 follower 恢复之前无法选出 leader.',
+  'The leader keeps accepting writes but cannot commit them.':
+    'leader 仍接受写入, 但无法提交.',
+  'The cluster splits into two independent leaders.':
+    '集群分裂成两个各自独立的 leader.',
+  'The index stores only the leading column.':
+    '该索引只存储首列.',
+  'The index is ordered by a first, so b is unordered across different a values.':
+    '索引先按 a 排序, 因此在不同的 a 值之间 b 是无序的.',
+  'The planner refuses to use an index without a primary key.':
+    '没有主键时, 查询规划器拒绝使用索引.',
+  'Both queries use the index; the second one is simply slower.':
+    '两个查询都用到了索引, 只是第二个更慢.',
+  'Breadth first search from any node.':
+    '从任意节点开始的广度优先搜索.',
+  'Depth first search with a post order reverse.':
+    '深度优先搜索, 取后序的逆序.',
+  'Dijkstra with unit weights.':
+    '把权重都当作 1 的 Dijkstra.',
+  'Union find over all edges.':
+    '对所有边做并查集.',
+  'The sender fragments, the router reassembles.':
+    '发送端分片, 路由器重组.',
+  'The router fragments, the receiver reassembles.':
+    '路由器分片, 接收端重组.',
+  'Only the sender ever fragments and reassembles.':
+    '只有发送端既分片又重组.',
+  'Fragmentation is forbidden in IPv6 and the packet is dropped silently.':
+    'IPv6 禁止分片, 数据包被静默丢弃.',
+  True: '正确',
+  False: '错误',
+}
+
+/** optionBlock is one option's text, written once per language. */
+function optionBlock(text: string): JSONContent {
+  const en = { type: 'i18nParagraph', attrs: { lang: 'en-US' }, content: [{ type: 'text', text }] }
+  const translated = optionTranslations[text]
+  if (!translated) {
+    return { type: 'i18nGroup', content: [en] }
+  }
+  return {
+    type: 'i18nGroup',
+    content: [en, { type: 'i18nParagraph', attrs: { lang: 'zh-CN' }, content: [{ type: 'text', text: translated }] }],
+  }
+}
+
 export function docFromFollowing(question: BoardQuestion): JSONContent {
   if (question.titype === 'judgement') {
     // Two answers, both unmarked: which one is correct is business data, so the document only holds the options the
@@ -276,7 +358,7 @@ export function docFromFollowing(question: BoardQuestion): JSONContent {
           content: ['True', 'False'].map((answer, index) => ({
             type: 'judgementItem',
             attrs: { label: String.fromCharCode(65 + index), selected: false },
-            content: [{ type: 'paragraph', content: [{ type: 'text', text: answer }] }],
+            content: [optionBlock(answer)],
           })),
         },
       ],
@@ -318,12 +400,7 @@ export function docFromFollowing(question: BoardQuestion): JSONContent {
               label: match?.[1] ?? String.fromCharCode(65 + index),
               selected: false,
             },
-            content: [
-              {
-                type: 'paragraph',
-                content: [{ type: 'text', text: match?.[2] ?? option }],
-              },
-            ],
+            content: [optionBlock(match?.[2] ?? option)],
           }
         }),
       },

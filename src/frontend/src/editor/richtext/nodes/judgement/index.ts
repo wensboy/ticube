@@ -32,7 +32,7 @@ export const JudgementList = Node.create({
  */
 export const JudgementItem = Node.create({
   name: 'judgementItem',
-  content: 'paragraph',
+  content: 'block+',
   defining: true,
 
   addAttributes() {

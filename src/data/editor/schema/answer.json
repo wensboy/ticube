@@ -1,6 +1,177 @@
 {
-    "$comment": "What the answer surface may hold, and how an answer is shown. Two forms: inline, for the choice families, where the options themselves carry the result as border tones - correct in green, a wrong pick in red, the current pick in blue - because the options already are the answer; and panel, for everything written, where the answer is a document of its own read beside the question, opened by the verify button in the board header and sharing the height of the preceding block. The panel body is not editable but is annotatable, so a reader may mark a phrase while comparing it with the working. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/. Menus: the selection menu only.",
+    "$comment": "What the answer surface may hold, and how an answer is shown. Two forms. A choice question is answered in the same list the reader worked in, so its answer is recorded as that list with the verdict written onto each option: green for what the key counts as right, red for a pick outside it, amber for a right option the reader did not pick - which is why the choice families appear here. A written answer is a document of its own, read beside the question in a panel opened by the verify button, and that panel carries prose, formulas, figures and charts. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/. Menus: the selection menu only.",
     "nodes": {
+        "singleChoiceList": {
+            "group": "block",
+            "content": "singleChoiceItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-single-choice-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-single-choice-list": ""
+                },
+                0
+            ]
+        },
+        "singleChoiceItem": {
+            "content": "block+",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": true,
+                    "description": "Whether the option's own text may be selected and marked up. A choice usually carries prose worth emphasising."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "At most one item in a list carries true: a press clears the others in the same transaction."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-single-choice-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-single-choice-item": ""
+                },
+                0
+            ],
+            "notes": "An option is a block container, not a single line: a choice may offer a formula, a picture, or the same sentence in two languages, and every one of those is a block."
+        },
+        "multipleChoiceList": {
+            "group": "block",
+            "content": "multipleChoiceItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-multiple-choice-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-multiple-choice-list": ""
+                },
+                0
+            ]
+        },
+        "multipleChoiceItem": {
+            "content": "block+",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": true,
+                    "description": "Whether the option's own text may be selected and marked up. A choice usually carries prose worth emphasising."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "Independent of its siblings: several options may carry true."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-multiple-choice-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-multiple-choice-item": ""
+                },
+                0
+            ],
+            "notes": "An option is a block container, not a single line: a choice may offer a formula, a picture, or the same sentence in two languages, and every one of those is a block."
+        },
+        "judgementList": {
+            "group": "block",
+            "content": "judgementItem+",
+            "defining": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-judgement-list]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-judgement-list": ""
+                },
+                0
+            ]
+        },
+        "judgementItem": {
+            "content": "block+",
+            "defining": true,
+            "attrs": {
+                "label": {
+                    "default": "A"
+                },
+                "annotatable": {
+                    "default": false,
+                    "description": "Off for this family: the option holds a bare True or False, so there is nothing in it worth highlighting. The flag is the same one, so the behaviour is decided by the document rather than by the node type."
+                },
+                "verdict": {
+                    "default": null,
+                    "values": [
+                        "correct",
+                        "wrong",
+                        "missing",
+                        null
+                    ],
+                    "description": "How the option is drawn once the answer has been checked. It is a display attribute: the key stays in the business layer, and a document that has never been checked carries null."
+                },
+                "selected": {
+                    "default": false,
+                    "description": "At most one item in a list carries true: a press clears the other answer in the same transaction. It records the reader's choice, not the correct answer."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "div[data-judgement-item]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-judgement-item": ""
+                },
+                0
+            ],
+            "notes": "An option is a block container, not a single line: a choice may offer a formula, a picture, or the same sentence in two languages, and every one of those is a block."
+        },
         "inlineMath": {
             "group": "inline",
             "inline": true,
@@ -145,6 +316,73 @@
                     "data-chart": ""
                 }
             ]
+        },
+        "i18nGroup": {
+            "group": "block",
+            "content": "i18nParagraph+",
+            "defining": true,
+            "isolating": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-i18n-group]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-i18n-group": ""
+                },
+                0
+            ],
+            "notes": "A group of paragraphs, one per language. ProseMirror forbids one content expression from mixing block and inline types, so a group of spans cannot be the same node: the mixed language case is handled inside the paragraph instead, whose content is text or I18nText spans."
+        },
+        "i18nParagraph": {
+            "group": "block",
+            "content": "(text | i18nText)*",
+            "defining": true,
+            "attrs": {
+                "lang": {
+                    "default": "",
+                    "description": "The language this paragraph is written in, as a BCP 47 tag such as en-US or zh-CN."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "p[data-lang]"
+                }
+            ],
+            "toDOM": [
+                "p",
+                {
+                    "data-lang": ""
+                },
+                0
+            ],
+            "notes": "A paragraph with a language. Its content may be plain text - the paragraph then carries the language for the whole line - or spans of I18nText, when a line mixes a translated sentence with a term that stays as it is. It is not isolating: a press at the start of the block after it pulls that block's text onto the end of this line, exactly as two ordinary paragraphs would."
+        },
+        "i18nText": {
+            "group": "inline",
+            "inline": true,
+            "content": "text*",
+            "attrs": {
+                "lang": {
+                    "default": "",
+                    "description": "The language this span is written in, as a BCP 47 tag."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "span[data-lang]"
+                }
+            ],
+            "toDOM": [
+                "span",
+                {
+                    "data-lang": ""
+                },
+                0
+            ],
+            "notes": "The smallest translatable unit: a run of words in one language inside a paragraph that may be written in another. A node rather than a mark, because a mark would be inherited by whatever is typed next to it."
         }
     }
 }

@@ -20,7 +20,7 @@ export const MultipleChoiceList = Node.create({
 /** MultipleChoiceItem is one option; several items may carry `selected`, which is the whole difference to single. */
 export const MultipleChoiceItem = Node.create({
   name: 'multipleChoiceItem',
-  content: 'paragraph',
+  content: 'block+',
   defining: true,
 
   addAttributes() {

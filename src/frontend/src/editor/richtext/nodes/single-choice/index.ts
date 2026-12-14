@@ -25,7 +25,7 @@ export const SingleChoiceList = Node.create({
 /** SingleChoiceItem is one option; `selected` marks it as the answer, and only one item may carry it. */
 export const SingleChoiceItem = Node.create({
   name: 'singleChoiceItem',
-  content: 'paragraph',
+  content: 'block+',
   defining: true,
 
   addAttributes() {
