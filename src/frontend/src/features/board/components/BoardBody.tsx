@@ -10,7 +10,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { AnswerToolbar, RichTextEditor } from '@/editor/richtext'
+import { AnswerToolbar, I18nSwitcher, RichTextEditor } from '@/editor/richtext'
 import type { PanelState, QuestionDocs } from '@/features/board/models/board'
 import type { BoardQuestion } from '@/features/board/models/question'
 import { useText } from '@/locales'
@@ -102,9 +102,10 @@ export function BoardBody({
 
   // 题参考 is the widest of the four areas - notes, marks and quotes - so it takes the reference preset.
   const preceding = (
-    <PanelBlock title={messages.panels.preceding}>
+    <PanelBlock title={messages.panels.preceding} actions={<I18nSwitcher scope="preceding" />}>
       <RichTextEditor
         preset="reference"
+        i18nScope="preceding"
         value={docs.preceding}
         onChange={onDocChange('preceding')}
         ariaLabel={messages.panels.preceding}
@@ -116,9 +117,10 @@ export function BoardBody({
   // The answer is read, not written: the editor is not editable, but its selection menu still mounts so a phrase can
   // be marked while the answer is compared with the working.
   const answer = answerDoc ? (
-    <PanelBlock title={messages.panels.answer}>
+    <PanelBlock title={messages.panels.answer} actions={<I18nSwitcher scope="answer" />}>
       <RichTextEditor
         preset="answer"
+        i18nScope="answer"
         value={answerDoc}
         editable={false}
         annotatable
@@ -147,9 +149,10 @@ export function BoardBody({
 
   // 题干 marks up its own phrasing, so the bubble menu is enough and block insertion stays off.
   const questionBlock = (
-    <PanelBlock title={messages.panels.question}>
+    <PanelBlock title={messages.panels.question} actions={<I18nSwitcher scope="question" />}>
       <RichTextEditor
         preset="stem"
+        i18nScope="question"
         value={docs.prompt}
         onChange={onDocChange('prompt')}
         ariaLabel={messages.panels.question}
@@ -164,6 +167,9 @@ export function BoardBody({
     <PanelBlock
       title={messages.panels.following}
       actions={
+        <>
+          <I18nSwitcher scope="following" />
+          <span className="mx-1 h-4 w-px bg-border" aria-hidden="true" />
         <Tooltip>
           <TooltipTrigger
             render={
@@ -180,6 +186,7 @@ export function BoardBody({
           </TooltipTrigger>
           <TooltipContent side="top">{messages.remark}</TooltipContent>
         </Tooltip>
+        </>
       }
       // The body is the same two parts for every answer kind: a toolbar, then the edit area. Options have no toolbar -
       // they are already the answer - so only the written kinds draw one.
@@ -218,6 +225,7 @@ export function BoardBody({
       >
         <RichTextEditor
           preset="response"
+          i18nScope="following"
           value={docs.following}
           onChange={onDocChange('following')}
           ariaLabel={messages.panels.following}

@@ -8,11 +8,13 @@
 //   mathematics/     inline and block formulas (KaTeX)
 //   image/           pictures
 //   chart/           charts drawn from values, and structural diagrams later
+//   i18n/            a group of variants, one per language
 //   shared/          the pieces more than one family uses
 
 import { keepsAnswerNode } from '@/editor/richtext/nodes/shared/answerBoundary'
 import { chartExtensions } from '@/editor/richtext/nodes/chart'
 import { judgementExtensions } from '@/editor/richtext/nodes/judgement'
+import { i18nExtensions } from '@/editor/richtext/nodes/i18n'
 import { imageExtensions } from '@/editor/richtext/nodes/image'
 import { mathematicsExtensions } from '@/editor/richtext/nodes/mathematics'
 import { multipleChoiceExtensions } from '@/editor/richtext/nodes/multiple-choice'
@@ -29,6 +31,7 @@ export {
   imageExtensions,
   type StaticImageLayout,
 } from '@/editor/richtext/nodes/image'
+export { I18nGroup, I18nParagraph, I18nText, i18nExtensions } from '@/editor/richtext/nodes/i18n'
 export { JudgementItem, JudgementList, judgementExtensions } from '@/editor/richtext/nodes/judgement'
 export { BlockMathematics, InlineMathematics, mathematicsExtensions } from '@/editor/richtext/nodes/mathematics'
 export {
@@ -53,5 +56,13 @@ export const answerExtensions = [
   AnswerGuard,
 ]
 
-/** contentExtensions is every node the prose surfaces can hold: formulas, pictures and charts. */
-export const contentExtensions = [...mathematicsExtensions, ...imageExtensions, ...chartExtensions]
+/**
+ * contentExtensions is every node the prose surfaces can hold: formulas, pictures, charts, and the translated
+ * paragraph, which is prose in more than one language.
+ */
+export const contentExtensions = [
+  ...mathematicsExtensions,
+  ...imageExtensions,
+  ...chartExtensions,
+  ...i18nExtensions,
+]

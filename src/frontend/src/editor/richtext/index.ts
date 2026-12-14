@@ -1,7 +1,7 @@
 // The editor's public surface. Features import from here, never from the folders underneath: which file an export
 // lives in is an implementation detail of this module.
 
-export { AnswerToolbar } from '@/editor/richtext/bars'
+export { AnswerToolbar, I18nSwitcher } from '@/editor/richtext/bars'
 export { RichTextEditor, type RichTextEditorProps } from '@/editor/richtext/RichTextEditor'
 export { useRichTextEditor, type RichTextValue } from '@/editor/richtext/core/useRichTextEditor'
 export { buildSlashCommands, matchesCommand, type SlashCommand } from '@/editor/richtext/commands'

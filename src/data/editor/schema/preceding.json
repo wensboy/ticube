@@ -145,6 +145,73 @@
                     "data-chart": ""
                 }
             ]
+        },
+        "i18nGroup": {
+            "group": "block",
+            "content": "i18nParagraph+",
+            "defining": true,
+            "isolating": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-i18n-group]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-i18n-group": ""
+                },
+                0
+            ],
+            "notes": "A group of paragraphs, one per language. ProseMirror forbids one content expression from mixing block and inline types, so a group of spans cannot be the same node: the mixed language case is handled inside the paragraph instead, whose content is text or I18nText spans."
+        },
+        "i18nParagraph": {
+            "group": "block",
+            "content": "(text | i18nText)*",
+            "defining": true,
+            "attrs": {
+                "lang": {
+                    "default": "",
+                    "description": "The language this paragraph is written in, as a BCP 47 tag such as en-US or zh-CN."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "p[data-lang]"
+                }
+            ],
+            "toDOM": [
+                "p",
+                {
+                    "data-lang": ""
+                },
+                0
+            ],
+            "notes": "A paragraph with a language. Its content may be plain text - the paragraph then carries the language for the whole line - or spans of I18nText, when a line mixes a translated sentence with a term that stays as it is. It is not isolating: a press at the start of the block after it pulls that block's text onto the end of this line, exactly as two ordinary paragraphs would."
+        },
+        "i18nText": {
+            "group": "inline",
+            "inline": true,
+            "content": "text*",
+            "attrs": {
+                "lang": {
+                    "default": "",
+                    "description": "The language this span is written in, as a BCP 47 tag."
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "span[data-lang]"
+                }
+            ],
+            "toDOM": [
+                "span",
+                {
+                    "data-lang": ""
+                },
+                0
+            ],
+            "notes": "The smallest translatable unit: a run of words in one language inside a paragraph that may be written in another. A node rather than a mark, because a mark would be inherited by whatever is typed next to it."
         }
     }
 }

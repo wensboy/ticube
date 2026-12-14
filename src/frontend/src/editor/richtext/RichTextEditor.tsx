@@ -7,6 +7,8 @@ import { buildSlashCommands, type SlashCommand } from '@/editor/richtext/command
 import { useRichTextEditor, type RichTextValue } from '@/editor/richtext/core/useRichTextEditor'
 import { EditorBubbleMenu } from '@/editor/richtext/menus/EditorBubbleMenu'
 import { LinkMenu } from '@/editor/richtext/menus/LinkMenu'
+import { useDocumentLang, type DocumentLanguageScope } from '@/editor/richtext/nodes/i18n/language'
+import { mergeLanguages, selectLanguage } from '@/editor/richtext/nodes/i18n/transform'
 import { SlashMenu } from '@/editor/richtext/menus/SlashMenu'
 import { createSlashMenuExtension } from '@/editor/richtext/menus/slashExtension'
 import type { SlashKeyBridge } from '@/editor/richtext/menus/slashExtension'
@@ -57,6 +59,11 @@ export type RichTextEditorProps = {
   /** onReady hands the editor instance to the host, for controls that live outside the editing surface. */
   onReady?: (editor: Editor | null) => void
   /**
+   * i18nScope is the panel this surface belongs to. It decides which language the translated paragraphs are read in,
+   * so the reference material and the answer can be read in different languages at once.
+   */
+  i18nScope?: DocumentLanguageScope
+  /**
    * annotatable mounts the selection menu on a surface nobody may type in. An answer is read, not written, but a reader
    * marking a phrase in it is the whole point of putting it beside the question.
    */
@@ -79,6 +86,7 @@ export function RichTextEditor({
   contentClassName,
   onReady,
   annotatable = false,
+  i18nScope = 'preceding',
 }: RichTextEditorProps) {
   const text = useText()
   const messages = text.editor
@@ -94,12 +102,23 @@ export function RichTextEditor({
     return list
   }, [menus.slash])
 
+  const lang = useDocumentLang(i18nScope)
+  // The document as it arrived, all languages in it. It is the source the edited copy is merged back into.
+  const source = useRef<JSONContent | null>(null)
+  if (value) {
+    source.current = value
+  }
+  const shown = useMemo(() => (value ? selectLanguage(value, lang) : value), [value, lang])
+
   const editor = useRichTextEditor({
     preset,
-    value,
+    value: shown,
     editable,
     extraExtensions: extensions,
-    onChange,
+    onChange: (doc) => {
+      // The editor only ever saw one language; the others are carried back in before the host hears about the edit.
+      onChange?.(source.current ? mergeLanguages(doc, source.current, lang) : doc)
+    },
   })
 
   // The host gets the instance once it exists, and loses it when the surface goes away: a toolbar that outlives its
