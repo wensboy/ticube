@@ -1,0 +1,170 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "singleChoiceList",
+            "content": [
+                {
+                    "type": "singleChoiceItem",
+                    "attrs": {
+                        "label": "A",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "The remaining three nodes can still elect a leader and accept writes."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "剩余三个节点仍能选出 leader 并接受写入."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "singleChoiceItem",
+                    "attrs": {
+                        "label": "B",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "No leader can be elected until one follower returns."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "在一个 follower 恢复之前无法选出 leader."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "singleChoiceItem",
+                    "attrs": {
+                        "label": "C",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "The leader keeps accepting writes but cannot commit them."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "leader 仍接受写入, 但无法提交."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "singleChoiceItem",
+                    "attrs": {
+                        "label": "D",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "The cluster splits into two independent leaders."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "集群分裂成两个各自独立的 leader."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,123 @@
+# manifest.yaml
+# 题库配置信息
+
+# meta 是题库包含的元信息, 无限制定义 kv 对.
+meta:
+  # 名称
+  name: "exampleqb"
+  # 描述
+  description: "示例题库描述, 用于作为标准演示定义结构"
+  # 版本, string = x.y.z[-...]
+  version: "1.0.0"
+  # 作者
+  author: "wens"
+  # 题型集合, 用于约束或处理映射关系, kv 对, key 为当前题库下所有 titype 可定义的值, value 为解析器实际支持的 titpye.
+  # kv 是严格的 m:n 比例映射, m >= n
+  titypesMap:
+    single.choice: "single.choice"
+    single_choice: "single.choice"
+    multiple.choice: "multiple.choice"
+    fill: "fill"
+    judgement.choice: "judgement.choice"
+    descriptive: "descriptive"
+    program: "program"
+    coding: "program"
+    code: "program"
+  # 标签
+  tags: ["example", "template", "reference"]
+  # 创建时间
+  created_at: "2026-12-03 20:26:12+08:00"
+  # 更新时间
+  updated_at: "2026-12-03 20:26:12+08:00"
+
+# qsources 代表 question sources, 题库中的题源集合.
+# 题源遵循如下约定:
+# 1. 名称唯一
+qsources:
+  # 题源基路径, 题库路径为 root.
+  path: "/qsources"
+  # 题源集合, 每个题源只放一种题型. qchunk 的 path 为题块目录, 四元组文件平铺其中.
+  sources:
+    - name: "example_qsource_1"
+      # 特定题源基本路径, 题源基路径为 root.
+      path: "/emp_1"
+      description: |
+        "单选题源, 每题一个正确选项"
+      titype: "single_choice"
+      qchunks:
+        - id: "QC-001"
+          path: "/qc-001"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+        - id: "QC-002"
+          path: "/qc-002"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+    - name: "example_qsource_2"
+      # 特定题源基本路径, 题源基路径为 root.
+      path: "/emp_2"
+      description: |
+        "多选题源, 每题可有多个正确选项"
+      titype: "multiple.choice"
+      qchunks:
+        - id: "QC-001"
+          path: "/qc-001"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+        - id: "QC-002"
+          path: "/qc-002"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+    - name: "example_qsource_3"
+      # 特定题源基本路径, 题源基路径为 root.
+      path: "/emp_3"
+      description: |
+        "判断题源, 每题两个固定选项"
+      titype: "judgement.choice"
+      qchunks:
+        - id: "QC-001"
+          path: "/qc-001"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+        - id: "QC-002"
+          path: "/qc-002"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+    - name: "example_qsource_4"
+      # 特定题源基本路径, 题源基路径为 root.
+      path: "/emp_4"
+      description: |
+        "表述题源, 作答为一段文字"
+      titype: "descriptive"
+      qchunks:
+        - id: "QC-001"
+          path: "/qc-001"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+    - name: "example_qsource_5"
+      # 特定题源基本路径, 题源基路径为 root.
+      path: "/emp_5"
+      description: |
+        "程序题源, 作答为一段代码"
+      titype: "program"
+      qchunks:
+        - id: "QC-001"
+          path: "/qc-001"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"

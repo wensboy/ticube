@@ -1,0 +1,170 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "multipleChoiceList",
+            "content": [
+                {
+                    "type": "multipleChoiceItem",
+                    "attrs": {
+                        "label": "A",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "The index stores only the leading column."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "该索引只存储首列."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "multipleChoiceItem",
+                    "attrs": {
+                        "label": "B",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "The index is ordered by a first, so b is unordered across different a values."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "索引先按 a 排序, 因此在不同的 a 值之间 b 是无序的."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "multipleChoiceItem",
+                    "attrs": {
+                        "label": "C",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "The planner refuses to use an index without a primary key."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "没有主键时, 查询规划器拒绝使用索引."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "multipleChoiceItem",
+                    "attrs": {
+                        "label": "D",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "Both queries use the index; the second one is simply slower."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "两个查询都用到了索引, 只是第二个更慢."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

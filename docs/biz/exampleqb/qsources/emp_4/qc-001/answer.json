@@ -1,0 +1,107 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "i18nGroup",
+            "content": [
+                {
+                    "type": "i18nParagraph",
+                    "attrs": {
+                        "lang": "en-US"
+                    },
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "The work is queued as a task, and tasks run to completion before the browser paints. A zero millisecond timer therefore does not run \"now\"; it runs once the current task has finished and the frame it belongs to has been drawn."
+                        }
+                    ]
+                },
+                {
+                    "type": "i18nParagraph",
+                    "attrs": {
+                        "lang": "zh-CN"
+                    },
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "这项工作被排成一个任务, 而任务会在浏览器绘制之前执行完毕. 因此零毫秒定时器并不在\"当下\"运行: 它要等当前任务结束、且所属帧绘制完成之后才运行."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "i18nGroup",
+            "content": [
+                {
+                    "type": "i18nParagraph",
+                    "attrs": {
+                        "lang": "en-US"
+                    },
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "The cost of a lookup is "
+                        },
+                        {
+                            "type": "inlineMath",
+                            "attrs": {
+                                "latex": "O(1)",
+                                "static": true
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": ", and draining the queue is "
+                        },
+                        {
+                            "type": "inlineMath",
+                            "attrs": {
+                                "latex": "O(n \\log n)",
+                                "static": true
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": " once the work is ordered."
+                        }
+                    ]
+                },
+                {
+                    "type": "i18nParagraph",
+                    "attrs": {
+                        "lang": "zh-CN"
+                    },
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "单次查找的代价是 , 而队列排空后整体为 "
+                        },
+                        {
+                            "type": "inlineMath",
+                            "attrs": {
+                                "latex": "O(1)",
+                                "static": true
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": "单次查找的代价是 , 而队列排空后整体为 "
+                        },
+                        {
+                            "type": "inlineMath",
+                            "attrs": {
+                                "latex": "O(n \\log n)",
+                                "static": true
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "text": "单次查找的代价是 , 而队列排空后整体为 "
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

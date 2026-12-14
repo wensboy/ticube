@@ -1,0 +1,17 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "programAnswer",
+            "content": [
+                {
+                    "type": "codeBlock",
+                    "attrs": {
+                        "language": null
+                    },
+                    "content": []
+                }
+            ]
+        }
+    ]
+}

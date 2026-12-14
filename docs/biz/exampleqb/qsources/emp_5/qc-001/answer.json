@@ -1,0 +1,46 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "i18nGroup",
+            "content": [
+                {
+                    "type": "i18nParagraph",
+                    "attrs": {
+                        "lang": "en-US"
+                    },
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "The queue drains between the current script and the next frame, so a timer with no delay still runs after the paint that was already scheduled:"
+                        }
+                    ]
+                },
+                {
+                    "type": "i18nParagraph",
+                    "attrs": {
+                        "lang": "zh-CN"
+                    },
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "队列在当前脚本与下一帧之间排空, 所以没有延迟的定时器依然会在已排定的那次绘制之后运行:"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "codeBlock",
+            "attrs": {
+                "language": "javascript"
+            },
+            "content": [
+                {
+                    "type": "text",
+                    "text": "setTimeout(() => render(state), 0)\n// render runs after the frame that is already scheduled"
+                }
+            ]
+        }
+    ]
+}

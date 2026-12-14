@@ -1,0 +1,170 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "singleChoiceList",
+            "content": [
+                {
+                    "type": "singleChoiceItem",
+                    "attrs": {
+                        "label": "A",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "Breadth first search from any node."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "从任意节点开始的广度优先搜索."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "singleChoiceItem",
+                    "attrs": {
+                        "label": "B",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "Depth first search with a post order reverse."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "深度优先搜索, 取后序的逆序."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "singleChoiceItem",
+                    "attrs": {
+                        "label": "C",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "Dijkstra with unit weights."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "把权重都当作 1 的 Dijkstra."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "singleChoiceItem",
+                    "attrs": {
+                        "label": "D",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "Union find over all edges."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "对所有边做并查集."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

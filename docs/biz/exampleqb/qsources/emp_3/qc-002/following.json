@@ -1,0 +1,90 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "judgementList",
+            "content": [
+                {
+                    "type": "judgementItem",
+                    "attrs": {
+                        "label": "A",
+                        "annotatable": false,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "True"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "正确"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "judgementItem",
+                    "attrs": {
+                        "label": "B",
+                        "annotatable": false,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "False"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "错误"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

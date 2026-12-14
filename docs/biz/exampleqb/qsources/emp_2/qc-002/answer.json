@@ -1,0 +1,170 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "multipleChoiceList",
+            "content": [
+                {
+                    "type": "multipleChoiceItem",
+                    "attrs": {
+                        "label": "A",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "The sender fragments, the router reassembles."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "发送端分片, 路由器重组."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "multipleChoiceItem",
+                    "attrs": {
+                        "label": "B",
+                        "annotatable": true,
+                        "verdict": "correct",
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "The router fragments, the receiver reassembles."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "路由器分片, 接收端重组."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "multipleChoiceItem",
+                    "attrs": {
+                        "label": "C",
+                        "annotatable": true,
+                        "verdict": null,
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "Only the sender ever fragments and reassembles."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "只有发送端既分片又重组."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "multipleChoiceItem",
+                    "attrs": {
+                        "label": "D",
+                        "annotatable": true,
+                        "verdict": "correct",
+                        "selected": false
+                    },
+                    "content": [
+                        {
+                            "type": "i18nGroup",
+                            "content": [
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "en-US"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "Fragmentation is forbidden in IPv6 and the packet is dropped silently."
+                                        }
+                                    ]
+                                },
+                                {
+                                    "type": "i18nParagraph",
+                                    "attrs": {
+                                        "lang": "zh-CN"
+                                    },
+                                    "content": [
+                                        {
+                                            "type": "text",
+                                            "text": "IPv6 禁止分片, 数据包被静默丢弃."
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

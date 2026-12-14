@@ -1,0 +1,34 @@
+{
+    "type": "doc",
+    "content": [
+        {
+            "type": "i18nGroup",
+            "content": [
+                {
+                    "type": "i18nParagraph",
+                    "attrs": {
+                        "lang": "en-US"
+                    },
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "Which traversal reports every node of a directed acyclic graph exactly once in dependency order?"
+                        }
+                    ]
+                },
+                {
+                    "type": "i18nParagraph",
+                    "attrs": {
+                        "lang": "zh-CN"
+                    },
+                    "content": [
+                        {
+                            "type": "text",
+                            "text": "哪种遍历能按依赖顺序把有向无环图的每个节点恰好报告一次?"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
