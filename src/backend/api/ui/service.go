@@ -4,6 +4,7 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 	domainRuntime "github.com/wensboy/lightpc/backend/domain/runtime"
 	serviceUserImpl "github.com/wensboy/lightpc/backend/service/biz/user"
+	serviceComponentImpl "github.com/wensboy/lightpc/backend/service/component"
 	serviceGreetImpl "github.com/wensboy/lightpc/backend/service/greet"
 	serviceHelpImpl "github.com/wensboy/lightpc/backend/service/help"
 	serviceLogImpl "github.com/wensboy/lightpc/backend/service/log"
@@ -23,9 +24,11 @@ func RegisterService(sr *domainRuntime.ServiceRuntime) application.Options {
 	logService := serviceLogImpl.NewLogService()
 	noticeService := serviceNoticeImpl.NewNoticeService()
 	performanceService := servicePerformanceImpl.NewPerformanceService()
+	// componentService answers what the window cannot: the native interactions of the web view.
+	componentService := serviceComponentImpl.NewComponentService()
 	// ticube biz services
 	userService := serviceUserImpl.NewUserService()
-	sr.Register(greetService, settingService, helpService, sessionService, logService, noticeService, performanceService, userService)
+	sr.Register(greetService, settingService, helpService, sessionService, logService, noticeService, performanceService, componentService, userService)
 	return application.Options{
 		Services: []application.Service{
 			application.NewService(greetService),
@@ -35,6 +38,7 @@ func RegisterService(sr *domainRuntime.ServiceRuntime) application.Options {
 			application.NewService(logService),
 			application.NewService(noticeService),
 			application.NewService(performanceService),
+			application.NewService(componentService),
 			application.NewService(userService),
 		},
 	}

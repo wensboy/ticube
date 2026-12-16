@@ -9,4 +9,5 @@ const (
 	GroupNotice      = "service::notice"
 	GroupPerformance = "service::performance"
 	GroupUser        = "service::biz::user"
+	GroupComponent   = "service::component"
 )
