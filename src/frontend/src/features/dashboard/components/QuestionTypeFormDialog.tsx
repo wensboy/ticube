@@ -17,43 +17,50 @@ import { Input } from "@/components/ui/input"
 import {
   InputGroup,
   InputGroupAddon,
+  InputGroupButton,
   InputGroupInput,
   InputGroupText,
 } from "@/components/ui/input-group"
+import { FileIcon } from "lucide-react"
 import { readShortcut } from "@/features/dashboard/libs/shortcut"
 import {
-  buildCreateTitypeSchema,
+  buildCreateQuestionTypeSchema,
   maxNameLength,
-  type CreateTitypeValues,
-} from "@/features/dashboard/models/titype"
-import { useTitypeStore } from "@/features/dashboard/stores/useTitypeStore"
+  type CreateQuestionTypeValues,
+} from "@/features/dashboard/models/questiontype"
+import { useQuestionTypeStore } from "@/features/dashboard/stores/useQuestionTypeStore"
 import { useText } from "@/locales"
-import type { TitypeDto } from "@/services/titype"
+import { componentService } from "@/services/component"
+import type { QuestionTypeDto } from "@/services/biz/questiontype"
 
-const emptyValues: CreateTitypeValues = { name: "", description: "", shortcut: "", icon: "" }
+const emptyValues: CreateQuestionTypeValues = {
+  key: "",
+  name: "",
+  description: "",
+  shortcut: "",
+  icon: "",
+}
 
 // fieldsInOrder lists the controls the way the dialog stacks them, so "the first missing field" means the one the
 // eye reaches first rather than whichever key the schema happens to hold first.
-const fieldsInOrder: Array<keyof CreateTitypeValues> = ["icon", "name", "description", "shortcut"]
+const fieldsInOrder: Array<keyof CreateQuestionTypeValues> = ["icon", "key", "name", "description", "shortcut"]
 
-// svgMimeType is what a browser reports for an .svg file. A platform that cannot map the extension sends an empty
-// type, so the file name is checked as well.
-const svgMimeType = "image/svg+xml"
-
-// toValues seeds the form from an existing row, keeping the identity out: the key never changes under an edit.
-function toValues(titype: TitypeDto): CreateTitypeValues {
+// toValues seeds the form from an existing row. The key is part of the form: it is the name a bank's source questionType is
+// matched against, so it is editable here like the other fields.
+function toValues(questionType: QuestionTypeDto): CreateQuestionTypeValues {
   return {
-    name: titype.name,
-    description: titype.description,
-    shortcut: titype.shortcut,
-    icon: titype.icon,
+    key: questionType.key,
+    name: questionType.name,
+    description: questionType.description,
+    shortcut: questionType.shortcut,
+    icon: questionType.icon,
   }
 }
 
-// TitypeFormDialog collects the fields a question type owns and hands them to the store. One dialog serves both
+// QuestionTypeFormDialog collects the fields a question type owns and hands them to the store. One dialog serves both
 // add and update because the fields are the same; only the title and the write it performs differ. It is controlled
 // from outside so the menu that opened it can close first.
-export function TitypeFormDialog({
+export function QuestionTypeFormDialog({
   open,
   onOpenChange,
   editing,
@@ -61,18 +68,26 @@ export function TitypeFormDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
   /** editing is the row under change, or null when the dialog is adding a new one. */
-  editing: TitypeDto | null
+  editing: QuestionTypeDto | null
 }) {
   const text = useText()
-  const messages = text.dashboard.titype
-  const create = useTitypeStore((state) => state.create)
-  const update = useTitypeStore((state) => state.update)
-  const schema = React.useMemo(() => buildCreateTitypeSchema(messages), [messages])
-  const iconInputRef = React.useRef<HTMLInputElement>(null)
+  const messages = text.dashboard.questionType
+  const create = useQuestionTypeStore((state) => state.create)
+  const update = useQuestionTypeStore((state) => state.update)
+  const questionTypes = useQuestionTypeStore((state) => state.questionTypes)
+  // The keys already in use, minus the row under edit: an edit that keeps its own key must not be told it is taken.
+  const takenKeys = React.useMemo(
+    () => questionTypes.filter((questionType) => questionType.key !== editing?.key).map((questionType) => questionType.key),
+    [questionTypes, editing],
+  )
+  const schema = React.useMemo(
+    () => buildCreateQuestionTypeSchema(messages, takenKeys),
+    [messages, takenKeys],
+  )
   const [iconFileName, setIconFileName] = React.useState("")
 
   const { register, control, handleSubmit, reset, setValue, setError, clearErrors, setFocus, formState } =
-    useForm<CreateTitypeValues>({
+    useForm<CreateQuestionTypeValues>({
       resolver: zodResolver(schema),
       defaultValues: emptyValues,
       mode: "onSubmit",
@@ -89,9 +104,6 @@ export function TitypeFormDialog({
     if (open && !wasOpen.current) {
       reset(editing ? toValues(editing) : emptyValues)
       setIconFileName("")
-      if (iconInputRef.current) {
-        iconInputRef.current.value = ""
-      }
     }
     wasOpen.current = open
   }, [open, editing, reset])
@@ -111,26 +123,23 @@ export function TitypeFormDialog({
     setValue("shortcut", shortcut)
   }
 
-  const handleIconChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    setIconFileName(file?.name ?? "")
-    if (!file) {
-      setValue("icon", "")
+  // The icon is chosen through the backend's own chooser: a browser file input hands the page a stand in for the
+  // path, and the icon is stored as the data URL the backend reads out of the file.
+  const chooseIcon = async () => {
+    try {
+      const file = await componentService.pickFile({ extensions: ["svg"] })
+      // A dismissed chooser leaves the field as it was.
+      if (!file) {
+        return
+      }
+      setIconFileName(file.name)
+      setValue("icon", file.dataUrl)
       clearErrors("icon")
-      return
-    }
-    if (file.type !== svgMimeType && !file.name.toLowerCase().endsWith(".svg")) {
+    } catch {
       setValue("icon", "")
+      setIconFileName("")
       setError("icon", { message: messages.errors.iconFormat })
-      return
     }
-    // A data URL survives the dialog: an object URL would have to be revoked, and the row outlives the picker.
-    const reader = new FileReader()
-    reader.onload = () => {
-      setValue("icon", String(reader.result ?? ""))
-      clearErrors("icon")
-    }
-    reader.readAsDataURL(file)
   }
 
   const submit = handleSubmit(
@@ -168,44 +177,49 @@ export function TitypeFormDialog({
         <form onSubmit={submit}>
           <FieldGroup>
             <Field data-invalid={Boolean(formState.errors.icon)}>
-              <FieldLabel htmlFor="titype-icon">{messages.iconLabel}</FieldLabel>
-              {/* The native control prints its own "Choose File" plus the file name, and neither can be replaced by
-                  an attribute. Hiding both leaves the row to the addons: the wording on the left, the picked name on
-                  the right, and a click anywhere in between still opens the picker. */}
-              <InputGroup
-                className="cursor-pointer"
-                onClick={(event) => {
-                  // The input opens the picker itself; every other part of the row forwards the click so the label
-                  // does not read as dead.
-                  if (event.target === iconInputRef.current) {
-                    return
-                  }
-                  iconInputRef.current?.click()
-                }}
-              >
-                <InputGroupAddon>
-                  <InputGroupText>{messages.iconChoose}</InputGroupText>
+              <FieldLabel htmlFor="questionType-icon">{messages.iconLabel}</FieldLabel>
+              {/* Same shape as the question bank path field: the control sits in the addon, the row is the field, and
+                  the chosen name is what the field prints. */}
+              <InputGroup>
+                <InputGroupAddon align="inline-start">
+                  <InputGroupButton
+                    size="icon-xs"
+                    aria-label={messages.iconChoose}
+                    onClick={() => void chooseIcon()}
+                  >
+                    <FileIcon />
+                  </InputGroupButton>
                 </InputGroupAddon>
                 <InputGroupInput
-                  ref={iconInputRef}
-                  id="titype-icon"
-                  type="file"
-                  accept=".svg,image/svg+xml"
+                  id="questionType-icon"
+                  value={iconFileName}
+                  readOnly
+                  placeholder={messages.iconPlaceholder}
                   aria-invalid={Boolean(formState.errors.icon)}
-                  className="text-transparent file:hidden"
-                  onChange={handleIconChange}
                 />
-                {iconFileName ? (
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupText className="max-w-40 truncate">{iconFileName}</InputGroupText>
-                  </InputGroupAddon>
-                ) : null}
               </InputGroup>
               <FieldDescription>{messages.iconHint}</FieldDescription>
               <FieldError errors={[formState.errors.icon]} />
             </Field>
+            <Field data-invalid={Boolean(formState.errors.key)}>
+              <FieldLabel htmlFor="questionType-key" className="gap-1">
+                {messages.keyLabel}
+                <span aria-hidden="true" className="text-destructive">
+                  {text.common.requiredMark}
+                </span>
+              </FieldLabel>
+              {/* The key is what a bank's source questionType is matched against, so it is written the way the bank writes
+                  it - single.choice - and carries no length cap: it is a name, not a label. */}
+              <Input
+                id="questionType-key"
+                aria-required="true"
+                aria-invalid={Boolean(formState.errors.key)}
+                {...register("key")}
+              />
+              <FieldError errors={[formState.errors.key]} />
+            </Field>
             <Field data-invalid={Boolean(formState.errors.name)}>
-              <FieldLabel htmlFor="titype-name" className="gap-1">
+              <FieldLabel htmlFor="questionType-name" className="gap-1">
                 {messages.nameLabel}
                 <span aria-hidden="true" className="text-destructive">
                   {text.common.requiredMark}
@@ -215,7 +229,7 @@ export function TitypeFormDialog({
                   flagged, so the counter never has to show a number over the limit. */}
               <InputGroup>
                 <InputGroupInput
-                  id="titype-name"
+                  id="questionType-name"
                   aria-required="true"
                   aria-invalid={Boolean(formState.errors.name)}
                   maxLength={maxNameLength}
@@ -230,18 +244,18 @@ export function TitypeFormDialog({
               <FieldError errors={[formState.errors.name]} />
             </Field>
             <Field data-invalid={Boolean(formState.errors.description)}>
-              <FieldLabel htmlFor="titype-description">{messages.descriptionLabel}</FieldLabel>
+              <FieldLabel htmlFor="questionType-description">{messages.descriptionLabel}</FieldLabel>
               <Input
-                id="titype-description"
+                id="questionType-description"
                 aria-invalid={Boolean(formState.errors.description)}
                 {...register("description")}
               />
               <FieldError errors={[formState.errors.description]} />
             </Field>
             <Field data-invalid={Boolean(formState.errors.shortcut)}>
-              <FieldLabel htmlFor="titype-shortcut">{messages.shortcutLabel}</FieldLabel>
+              <FieldLabel htmlFor="questionType-shortcut">{messages.shortcutLabel}</FieldLabel>
               <Input
-                id="titype-shortcut"
+                id="questionType-shortcut"
                 readOnly
                 aria-invalid={Boolean(formState.errors.shortcut)}
                 onKeyDown={handleShortcutKeyDown}

@@ -1,11 +1,11 @@
 import type { QuestionBankAnalysis } from '@/features/question-bank/models/analysis'
 import type { QuestionBank } from '@/features/question-bank/models/bank'
 import type { BoardQuestion } from '@/features/board/models/question'
-import type { TitypeDto, TitypeInput } from '@/services/titype'
+import type { QuestionTypeDto, QuestionTypeInput } from '@/services/biz/questiontype'
 import { questionBankAnalysisMock } from './analysis.mock'
 import { questionBanksMock } from './question-bank.mock'
 import { boardQuestionsMock } from './board.mock'
-import { createTitypeMock, listTitypesMock, removeTitypeMock, updateTitypeMock } from './titype.mock'
+import { createQuestionTypeMock, listQuestionTypesMock, removeQuestionTypeMock, updateQuestionTypeMock } from './questiontype.mock'
 
 // mocksEnabled is resolved once at startup; the switch never leaks into business components.
 const mocksEnabled = import.meta.env.VITE_ENABLE_MOCK === 'true'
@@ -39,35 +39,35 @@ export function loadBoardQuestions(): BoardQuestion[] {
   return mocksEnabled ? boardQuestionsMock : []
 }
 
-// The titype reads answer with the same shape the backend will return, so swapping the implementation in
-// services/titype.ts needs no change above it. An empty list is what a real build shows until the backend serves
+// The questionType reads answer with the same shape the backend will return, so swapping the implementation in
+// services/biz/questiontype.ts needs no change above it. An empty list is what a real build shows until the backend serves
 // one, which is the state the shell already handles.
 
-// listTitypes returns the question types the switcher offers.
-export function listTitypes(): TitypeDto[] {
-  return mocksEnabled ? listTitypesMock() : []
+// listQuestionTypes returns the question types the switcher offers.
+export function listQuestionTypes(): QuestionTypeDto[] {
+  return mocksEnabled ? listQuestionTypesMock() : []
 }
 
-// createTitype stores one question type and answers with the stored row.
-export function createTitype(input: TitypeInput): TitypeDto {
+// createQuestionType stores one question type and answers with the stored row.
+export function createQuestionType(input: QuestionTypeInput): QuestionTypeDto {
   if (!mocksEnabled) {
-    throw new Error('titype create is not wired to the backend yet')
+    throw new Error('questionType create is not wired to the backend yet')
   }
-  return createTitypeMock(input)
+  return createQuestionTypeMock(input)
 }
 
-// updateTitype rewrites one question type and answers with the stored row.
-export function updateTitype(key: string, input: TitypeInput): TitypeDto {
+// updateQuestionType rewrites one question type and answers with the stored row.
+export function updateQuestionType(key: string, input: QuestionTypeInput): QuestionTypeDto {
   if (!mocksEnabled) {
-    throw new Error('titype update is not wired to the backend yet')
+    throw new Error('questionType update is not wired to the backend yet')
   }
-  return updateTitypeMock(key, input)
+  return updateQuestionTypeMock(key, input)
 }
 
-// removeTitype drops one question type.
-export function removeTitype(key: string): void {
+// removeQuestionType drops one question type.
+export function removeQuestionType(key: string): void {
   if (!mocksEnabled) {
-    throw new Error('titype remove is not wired to the backend yet')
+    throw new Error('questionType remove is not wired to the backend yet')
   }
-  removeTitypeMock(key)
+  removeQuestionTypeMock(key)
 }

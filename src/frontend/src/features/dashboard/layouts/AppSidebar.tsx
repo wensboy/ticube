@@ -13,7 +13,7 @@ import { NavContextMenu, type NavToggleGroup } from '@/features/dashboard/compon
 import { NavMain } from '@/features/dashboard/components/NavMain'
 import { NavSecondary } from '@/features/dashboard/components/NavSecondary'
 import { NavUser } from '@/features/dashboard/components/NavUser'
-import { TitypeSwitcher } from '@/features/dashboard/components/TitypeSwitcher'
+import { QuestionTypeSwitcher } from '@/features/dashboard/components/QuestionTypeSwitcher'
 import { buildPrimaryNav, buildSecondaryNav } from '@/features/dashboard/config/nav'
 import { useNotificationPrefs } from '@/features/notifications/hooks/useNotificationPrefs'
 import { useNotificationStore } from '@/features/notifications/stores/useNotificationStore'
@@ -86,7 +86,7 @@ export function AppSidebar() {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <TitypeSwitcher labels={text.dashboard.titype} />
+        <QuestionTypeSwitcher labels={text.dashboard.questionType} />
       </SidebarHeader>
       <NavContextMenu groups={menuGroups} hidden={hidden} onToggle={toggle}>
         <SidebarContent className="flex-1">

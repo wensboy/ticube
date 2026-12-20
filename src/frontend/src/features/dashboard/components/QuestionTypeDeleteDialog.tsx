@@ -10,31 +10,31 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { useTitypeStore } from "@/features/dashboard/stores/useTitypeStore"
+import { useQuestionTypeStore } from "@/features/dashboard/stores/useQuestionTypeStore"
 import { useText } from "@/locales"
-import type { TitypeDto } from "@/services/titype"
+import type { QuestionTypeDto } from "@/services/biz/questiontype"
 
-// TitypeDeleteDialog confirms one removal. The dialog names the row it is about to drop, because the submenu that
+// QuestionTypeDeleteDialog confirms one removal. The dialog names the row it is about to drop, because the submenu that
 // opened it already closed and nothing else on screen would say which one is going.
-export function TitypeDeleteDialog({
-  titype,
+export function QuestionTypeDeleteDialog({
+  questionType,
   open,
   onOpenChange,
 }: {
-  titype: TitypeDto | null
+  questionType: QuestionTypeDto | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
   const text = useText()
-  const messages = text.dashboard.titype
-  const remove = useTitypeStore((state) => state.remove)
+  const messages = text.dashboard.questionType
+  const remove = useQuestionTypeStore((state) => state.remove)
 
   const submit = async () => {
-    if (!titype) {
+    if (!questionType) {
       return
     }
     try {
-      await remove(titype.key)
+      await remove(questionType.key)
       onOpenChange(false)
     } catch {
       // A failed delete keeps the dialog open so the retry targets the same row.
@@ -47,7 +47,7 @@ export function TitypeDeleteDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{messages.delete}</AlertDialogTitle>
           <AlertDialogDescription>
-            {titype ? messages.deleteDescription(titype.name) : null}
+            {questionType ? messages.deleteDescription(questionType.name) : null}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

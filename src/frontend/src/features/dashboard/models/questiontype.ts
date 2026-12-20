@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import type { Dictionary } from '@/locales'
 
-type TitypeMessages = Dictionary['dashboard']['titype']
+type QuestionTypeMessages = Dictionary['dashboard']['questionType']
 
 // maxNameLength and the sibling caps keep a new row inside the width the switcher and the header reserve. They are
 // counts, not wording, so they stay here instead of the dictionary, and every line that quotes a cap builds it from
@@ -9,10 +9,20 @@ type TitypeMessages = Dictionary['dashboard']['titype']
 export const maxNameLength = 24
 const maxDescriptionLength = 40
 
-// buildCreateTitypeSchema validates the fields the add dialog collects. It takes the messages rather than reading
+// buildCreateQuestionTypeSchema validates the fields the add dialog collects. It takes the messages rather than reading
 // the dictionary itself so a locale switch rebuilds the error text instead of freezing the first one.
-export function buildCreateTitypeSchema(messages: TitypeMessages) {
+//
+// takenKeys are the keys already in use. A key is the identifier a question bank's source questionType is matched against,
+// so two rows sharing one would make the match ambiguous; the row being edited is left out of the list by the caller,
+// which is what lets an edit keep its own key.
+export function buildCreateQuestionTypeSchema(messages: QuestionTypeMessages, takenKeys: string[] = []) {
   return z.object({
+    // key has no length cap: it is a bank's type name, not a label the interface has to fit.
+    key: z
+      .string()
+      .trim()
+      .min(1, messages.errors.keyRequired)
+      .refine((value) => !takenKeys.includes(value), messages.errors.keyTaken),
     name: z
       .string()
       .trim()
@@ -31,4 +41,4 @@ export function buildCreateTitypeSchema(messages: TitypeMessages) {
   })
 }
 
-export type CreateTitypeValues = z.infer<ReturnType<typeof buildCreateTitypeSchema>>
+export type CreateQuestionTypeValues = z.infer<ReturnType<typeof buildCreateQuestionTypeSchema>>

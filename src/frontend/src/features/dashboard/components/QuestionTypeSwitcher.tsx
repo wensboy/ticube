@@ -32,36 +32,36 @@ import {
   PlusIcon,
   Trash2Icon,
 } from "lucide-react"
-import { TitypeDeleteDialog } from "@/features/dashboard/components/TitypeDeleteDialog"
-import { TitypeFormDialog } from "@/features/dashboard/components/TitypeFormDialog"
-import { useTitypeStore } from "@/features/dashboard/stores/useTitypeStore"
+import { QuestionTypeDeleteDialog } from "@/features/dashboard/components/QuestionTypeDeleteDialog"
+import { QuestionTypeFormDialog } from "@/features/dashboard/components/QuestionTypeFormDialog"
+import { useQuestionTypeStore } from "@/features/dashboard/stores/useQuestionTypeStore"
 import { cn } from "@/lib/utils"
 import type { Dictionary } from "@/locales"
 
-export type TitypeSwitcherLabels = Pick<
-  Dictionary["dashboard"]["titype"],
-  "titypes" | "addTitype" | "update" | "delete" | "empty"
+export type QuestionTypeSwitcherLabels = Pick<
+  Dictionary["dashboard"]["questionType"],
+  "questionTypes" | "addQuestionType" | "update" | "delete" | "empty"
 >
 
-// TitypeMark renders the row mark: the stored icon when there is one, otherwise the outline glyph that follows the
+// QuestionTypeMark renders the row mark: the stored icon when there is one, otherwise the outline glyph that follows the
 // theme. Three lists show the same mark, so it lives in one place.
-function TitypeMark({ icon, className }: { icon: string; className?: string }) {
+function QuestionTypeMark({ icon, className }: { icon: string; className?: string }) {
   if (icon) {
     return <img src={icon} alt="" className={cn("shrink-0", className)} />
   }
   return <FileQuestionMarkIcon className={cn("shrink-0 text-muted-foreground", className)} />
 }
 
-// TitypeSwitcher picks the question type the practice surface runs on. The rows come from the backend, so the
+// QuestionTypeSwitcher picks the question type the practice surface runs on. The rows come from the backend, so the
 // component never holds a list of its own: it loads once, then renders mark, name and shortcut per row.
-export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
+export function QuestionTypeSwitcher({ labels }: { labels: QuestionTypeSwitcherLabels }) {
   const { isMobile } = useSidebar()
   // The app mark follows the colour mode: the two logo files are the same mark drawn for a light and a dark surface.
   const appIcon = useLogo()
-  const titypes = useTitypeStore((state) => state.titypes)
-  const selectedKey = useTitypeStore((state) => state.selectedKey)
-  const select = useTitypeStore((state) => state.select)
-  const load = useTitypeStore((state) => state.load)
+  const questionTypes = useQuestionTypeStore((state) => state.questionTypes)
+  const selectedKey = useQuestionTypeStore((state) => state.selectedKey)
+  const select = useQuestionTypeStore((state) => state.select)
+  const load = useQuestionTypeStore((state) => state.load)
   const [formOpen, setFormOpen] = React.useState(false)
   const [editingKey, setEditingKey] = React.useState<string | null>(null)
   const [deleteKey, setDeleteKey] = React.useState<string | null>(null)
@@ -70,10 +70,10 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
     void load()
   }, [load])
 
-  const activeTitype = titypes.find((titype) => titype.key === selectedKey)
-  const editing = titypes.find((titype) => titype.key === editingKey) ?? null
-  const deleting = titypes.find((titype) => titype.key === deleteKey) ?? null
-  const hasTitypes = titypes.length > 0
+  const activeQuestionType = questionTypes.find((questionType) => questionType.key === selectedKey)
+  const editing = questionTypes.find((questionType) => questionType.key === editingKey) ?? null
+  const deleting = questionTypes.find((questionType) => questionType.key === deleteKey) ?? null
+  const hasQuestionTypes = questionTypes.length > 0
 
   // The trigger stays on screen with an empty list: the add entry lives inside the menu it opens, so hiding the
   // trigger would leave a fresh account with no way to create its first question type.
@@ -104,19 +104,19 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
                 <span
                   className={cn(
                     "truncate font-medium",
-                    !activeTitype && "text-muted-foreground",
+                    !activeQuestionType && "text-muted-foreground",
                   )}
                 >
-                  {activeTitype?.name ?? labels.empty}
+                  {activeQuestionType?.name ?? labels.empty}
                 </span>
                 {/* The row keeps one line, so a long description is clipped; the tooltip is where the rest of it
                     reads. A row without a description opens no bubble. */}
-                {activeTitype?.description ? (
+                {activeQuestionType?.description ? (
                   <Tooltip>
                     <TooltipTrigger render={<span className="truncate text-xs" />}>
-                      {activeTitype.description}
+                      {activeQuestionType.description}
                     </TooltipTrigger>
-                    <TooltipContent>{activeTitype.description}</TooltipContent>
+                    <TooltipContent>{activeQuestionType.description}</TooltipContent>
                   </Tooltip>
                 ) : null}
               </div>
@@ -128,11 +128,11 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
               side={isMobile ? "bottom" : "right"}
               sideOffset={4}
             >
-              {hasTitypes ? (
+              {hasQuestionTypes ? (
                 <>
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="text-xs text-muted-foreground">
-                      {labels.titypes}
+                      {labels.questionTypes}
                     </DropdownMenuLabel>
                     {/* A radio group rather than plain items: the list is a choice of one, and the control has to say
                         which one is in effect without a separate tick that can drift from the store. */}
@@ -144,17 +144,17 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
                         }
                       }}
                     >
-                      {titypes.map((titype) => (
+                      {questionTypes.map((questionType) => (
                         <DropdownMenuRadioItem
-                          key={titype.key}
-                          value={titype.key}
+                          key={questionType.key}
+                          value={questionType.key}
                           // pr-8 is the slot the radio indicator sits in; p-2 would take it back and the tick would
                           // land on top of the keycap.
                           className="gap-2 p-2 pr-8"
                         >
-                          <TitypeMark icon={titype.icon} className="size-5" />
-                          <span className="flex-1 truncate">{titype.name}</span>
-                          {titype.shortcut ? <Kbd>{titype.shortcut}</Kbd> : null}
+                          <QuestionTypeMark icon={questionType.icon} className="size-5" />
+                          <span className="flex-1 truncate">{questionType.name}</span>
+                          {questionType.shortcut ? <Kbd>{questionType.shortcut}</Kbd> : null}
                         </DropdownMenuRadioItem>
                       ))}
                     </DropdownMenuRadioGroup>
@@ -167,22 +167,22 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
                   <div className="flex size-5 items-center justify-center rounded-md border bg-transparent">
                     <PlusIcon className="size-3" />
                   </div>
-                  <div className="font-medium text-muted-foreground">{labels.addTitype}</div>
+                  <div className="font-medium text-muted-foreground">{labels.addQuestionType}</div>
                 </DropdownMenuItem>
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger disabled={!hasTitypes}>
+                  <DropdownMenuSubTrigger disabled={!hasQuestionTypes}>
                     <PencilIcon />
                     {labels.update}
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
-                    {titypes.map((titype) => (
+                    {questionTypes.map((questionType) => (
                       <DropdownMenuItem
-                        key={titype.key}
+                        key={questionType.key}
                         className="gap-2"
-                        onClick={() => openForm(titype.key)}
+                        onClick={() => openForm(questionType.key)}
                       >
-                        <TitypeMark icon={titype.icon} className="size-4" />
-                        <span>{titype.name}</span>
+                        <QuestionTypeMark icon={questionType.icon} className="size-4" />
+                        <span>{questionType.name}</span>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuSubContent>
@@ -194,7 +194,7 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
                     attribute the component already keys on plus the text colour it does not. */}
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger
-                    disabled={!hasTitypes}
+                    disabled={!hasQuestionTypes}
                     data-variant="destructive"
                     className="text-destructive"
                   >
@@ -202,15 +202,15 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
                     {labels.delete}
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
-                    {titypes.map((titype) => (
+                    {questionTypes.map((questionType) => (
                       <DropdownMenuItem
-                        key={titype.key}
+                        key={questionType.key}
                         variant="destructive"
                         className="gap-2"
-                        onClick={() => setDeleteKey(titype.key)}
+                        onClick={() => setDeleteKey(questionType.key)}
                       >
-                        <TitypeMark icon={titype.icon} className="size-4" />
-                        <span>{titype.name}</span>
+                        <QuestionTypeMark icon={questionType.icon} className="size-4" />
+                        <span>{questionType.name}</span>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuSubContent>
@@ -220,9 +220,9 @@ export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
           </DropdownMenu>
         </SidebarMenuItem>
       </SidebarMenu>
-      <TitypeFormDialog open={formOpen} onOpenChange={setFormOpen} editing={editing} />
-      <TitypeDeleteDialog
-        titype={deleting}
+      <QuestionTypeFormDialog open={formOpen} onOpenChange={setFormOpen} editing={editing} />
+      <QuestionTypeDeleteDialog
+        questionType={deleting}
         open={deleteKey !== null}
         onOpenChange={(open) => {
           if (!open) {
