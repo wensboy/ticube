@@ -3,8 +3,8 @@
         "name": "ticube",
         "description": "本地优先的多题型刷题客户端",
         "window": {
-            "width": 800,
-            "height": 600
+            "width": 1200,
+            "height": 900
         },
         "enableDevTools": true,
         "disableDefaultContextMenu": false
