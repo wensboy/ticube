@@ -82,6 +82,7 @@ export function LoginPage() {
               className="bg-background"
               {...register('password')}
             />
+            <FieldDescription>{text.auth.login.passwordHint}</FieldDescription>
             <FieldError errors={[passwordError]} />
           </Field>
           <Field>

@@ -67,7 +67,6 @@ export function SignupPage() {
             <Input
               id="name"
               type="text"
-              placeholder={text.auth.signup.namePlaceholder}
               autoComplete="name"
               className="bg-background"
               {...register('name')}
@@ -84,7 +83,6 @@ export function SignupPage() {
               className="bg-background"
               {...register('email')}
             />
-            <FieldDescription>{text.auth.signup.accountHint}</FieldDescription>
             <FieldError errors={[emailError]} />
           </Field>
           <Field>
@@ -108,7 +106,6 @@ export function SignupPage() {
               className="bg-background"
               {...register('confirm')}
             />
-            <FieldDescription>{text.auth.signup.confirmHint}</FieldDescription>
             <FieldError errors={[confirmError]} />
           </Field>
           <Field>

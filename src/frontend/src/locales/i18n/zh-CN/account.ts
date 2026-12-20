@@ -84,7 +84,7 @@ export const account = {
     shortPassword: '密码至少需要 8 个字符.',
     phoneFormat: '手机号只能包含数字, 空格与 + - ( )',
     signatureTooLong: '个性签名最多 80 个字符',
-    passwordRequired: '请输入密码',
+    passwordRequired: '密码不能为空.',
     passwordRejected: '密码不正确',
     passwordMismatch: '两次输入的密码不一致.',
     loadFailed: '无法读取账户记录.',

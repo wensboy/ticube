@@ -84,7 +84,7 @@ export const account = {
     shortPassword: 'Password must be at least 8 characters long.',
     phoneFormat: 'A phone number may only contain digits, spaces and + - ( )',
     signatureTooLong: 'Signature is limited to 80 characters',
-    passwordRequired: 'Enter the password',
+    passwordRequired: 'Password is required.',
     passwordRejected: 'The password is incorrect',
     passwordMismatch: 'The two passwords do not match.',
     loadFailed: 'Could not read the account records.',
