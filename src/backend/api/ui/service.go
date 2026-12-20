@@ -11,7 +11,6 @@ import (
 	serviceQuestionBankImpl "github.com/wensboy/ticube/backend/service/biz/questionbank"
 	serviceUserImpl "github.com/wensboy/ticube/backend/service/biz/user"
 	serviceComponentImpl "github.com/wensboy/ticube/backend/service/component"
-	serviceGreetImpl "github.com/wensboy/ticube/backend/service/greet"
 	serviceHelpImpl "github.com/wensboy/ticube/backend/service/help"
 	serviceLogImpl "github.com/wensboy/ticube/backend/service/log"
 	serviceMockImpl "github.com/wensboy/ticube/backend/service/mock"
@@ -48,7 +47,6 @@ func mockEnabled(cfg domainContext.ConfigContext) bool {
 // RegisterService builds the services the UI talks to and exposes them to the front end.
 func RegisterService(cfg domainContext.ConfigContext, sr *domainRuntime.ServiceRuntime) application.Options {
 	// lightpc internal services
-	greetService := serviceGreetImpl.NewGreetService()
 	settingService := serviceSettingImpl.NewSettingService()
 	helpService := serviceHelpImpl.NewHelpService()
 	sessionService := serviceSessionImpl.NewSessionService()
@@ -58,7 +56,6 @@ func RegisterService(cfg domainContext.ConfigContext, sr *domainRuntime.ServiceR
 	// componentService answers what the window cannot: the native interactions of the web view.
 	componentService := serviceComponentImpl.NewComponentService()
 	services := []domainService.Service{
-		greetService,
 		settingService,
 		helpService,
 		sessionService,
@@ -68,7 +65,6 @@ func RegisterService(cfg domainContext.ConfigContext, sr *domainRuntime.ServiceR
 		componentService,
 	}
 	appServices := []application.Service{
-		application.NewService(greetService),
 		application.NewService(settingService),
 		application.NewService(helpService),
 		application.NewService(sessionService),
