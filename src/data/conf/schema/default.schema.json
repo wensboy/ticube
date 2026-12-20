@@ -611,6 +611,95 @@
                                     }
                                 }
                             }
+                        },
+                        "questionbank": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "description": "Question bank service configuration.",
+                            "required": [
+                                "root",
+                                "database",
+                                "titypes",
+                                "export"
+                            ],
+                            "properties": {
+                                "root": {
+                                    "type": "string",
+                                    "pattern": "^local://.+",
+                                    "description": "Root directory the question bank service operates its file system work in, written as a local:// resource path. The directory is created at start up when it is missing."
+                                },
+                                "database": {
+                                    "type": "string",
+                                    "pattern": "^ref://.+",
+                                    "description": "A ref resource naming the database instance that holds the question bank rows. The service resolves it through the engine that exposes it rather than reading a connection string of its own."
+                                },
+                                "titypes": {
+                                    "type": "array",
+                                    "description": "Question types the code supports. However a bank spells its types, every question source has to map onto one of these values.",
+                                    "minItems": 1,
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "single.choice",
+                                            "multiple.choice",
+                                            "judgement.choice",
+                                            "fill",
+                                            "descriptive",
+                                            "program"
+                                        ]
+                                    }
+                                },
+                                "export": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "description": "Export values the dialog echoes: the directory an archive lands in, the formats offered and the one preselected.",
+                                    "required": [
+                                        "dir",
+                                        "format"
+                                    ],
+                                    "properties": {
+                                        "dir": {
+                                            "type": "string",
+                                            "pattern": "^local://.+",
+                                            "description": "Directory an export lands in when the dialog names none, written as a local:// resource path."
+                                        },
+                                        "format": {
+                                            "type": "object",
+                                            "additionalProperties": false,
+                                            "description": "Archive format choices offered by the export dialog.",
+                                            "required": [
+                                                "available",
+                                                "default"
+                                            ],
+                                            "properties": {
+                                                "available": {
+                                                    "type": "array",
+                                                    "description": "Archive formats the dialog offers.",
+                                                    "minItems": 1,
+                                                    "uniqueItems": true,
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "zip",
+                                                            "tar.gz",
+                                                            "tar"
+                                                        ]
+                                                    }
+                                                },
+                                                "default": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "zip",
+                                                        "tar.gz",
+                                                        "tar"
+                                                    ],
+                                                    "description": "Archive format the dialog preselects."
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }

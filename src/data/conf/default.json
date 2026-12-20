@@ -217,6 +217,29 @@
                         }
                     }
                 ]
+            },
+            "questionbank": {
+                "root": "local://~/.config/ticube/qbank",
+                "database": "ref://sqlite3.devSqlite.sql.db.store.engines",
+                "titypes": [
+                    "single.choice",
+                    "multiple.choice",
+                    "judgement.choice",
+                    "fill",
+                    "descriptive",
+                    "program"
+                ],
+                "export": {
+                    "dir": "local://~/.config/ticube/qbank/exports",
+                    "format": {
+                        "available": [
+                            "zip",
+                            "tar.gz",
+                            "tar"
+                        ],
+                        "default": "tar"
+                    }
+                }
             }
         }
     }
