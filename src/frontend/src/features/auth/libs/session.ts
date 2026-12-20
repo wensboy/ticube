@@ -5,7 +5,7 @@ import type { AuthMeta } from '@/services/session'
 // Only the pair is stored: uid and account identify which history rows to look at, and the backend decides
 // whether the window is still open. Neither value is a credential, so a copied storage snapshot grants nothing
 // the account itself would not.
-const storageKey = 'lightpc.session'
+const storageKey = 'ticube.session'
 
 /** readAuth returns the stored pair, or null when the visitor signed out on purpose. */
 export function readAuth(): AuthMeta | null {
