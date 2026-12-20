@@ -20,6 +20,7 @@ export const board = {
     answer: 'Answer',
     following: 'Following',
   },
+  selectSource: 'Pick a source below to start practising.',
   remark: 'Remark',
   remarkEmpty: 'No remark for this question',
 

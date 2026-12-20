@@ -16,11 +16,11 @@ export const operatingSystemsBank: SeedBank = {
       key: 'os-single',
       name: '选择题',
       description: '操作系统中考察选择题的题目.',
-      titype: 'single.choice',
+      questionType: 'single.choice',
       questions: [
         {
           id: 'OS-001',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'Threads of one process share the address space and the open files, and own only their stack, registers and program counter.',
             zh: '同一进程内的线程共享地址空间与已打开的文件, 各自只拥有栈、寄存器与程序计数器.',
@@ -44,7 +44,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-006',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A critical section is any stretch of code that must not run in two threads at once, because both touch the same state.',
             zh: '临界区是指不能同时被两个线程执行的一段代码, 因为它们触碰同一份状态.',
@@ -68,7 +68,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-007',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'Page replacement decides which resident page to evict when a new page must be loaded. FIFO replaces the page that arrived earliest, while LRU replaces the one unused for the longest time.',
             zh: '页面替换决定装入新页时淘汰哪个常驻页. FIFO 淘汰最早到达的页, LRU 淘汰最久未使用的页.',
@@ -92,7 +92,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-008',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A process moves between ready, running and blocked states as it executes. A timer interrupt can move a running process back to ready, while an I/O request moves it to blocked.',
             zh: '进程在执行中在就绪、运行和阻塞状态之间迁移. 时钟中断把运行态进程移回就绪, I/O 请求则把它移到阻塞.',
@@ -116,7 +116,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-009',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A spinlock keeps a thread active while waiting, repeatedly checking a flag. A mutex blocks the thread and lets the scheduler run something else during the wait.',
             zh: '自旋锁让等待线程保持运行, 反复检查标志位. 互斥量则阻塞线程, 让调度器在等待期间运行别的任务.',
@@ -144,11 +144,11 @@ export const operatingSystemsBank: SeedBank = {
       key: 'os-multiple',
       name: '多选题',
       description: '操作系统中考察多选题的题目.',
-      titype: 'multiple.choice',
+      questionType: 'multiple.choice',
       questions: [
         {
           id: 'OS-002',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'A deadlock needs four conditions at once: mutual exclusion, hold and wait, no preemption, and a circular wait.',
             zh: '死锁需要四个条件同时成立: 互斥、请求并保持、不可抢占、循环等待.',
@@ -172,7 +172,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-010',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Deadlocks are handled at different stages: prevention removes a necessary condition, avoidance checks each request at runtime, and detection searches for a cycle after the fact.',
             zh: '死锁可以在不同阶段处理: 预防消除某个必要条件, 避免则在运行时检查每次请求, 检测是事后寻找环.',
@@ -196,7 +196,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-011',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Dynamic allocation splits free memory into pieces. Internal fragmentation wastes space inside an allocated block, while external fragmentation leaves small holes that cannot satisfy a large request.',
             zh: '动态分配把空闲内存切分成块. 内部碎片浪费已分配块内部的空间, 外部碎片则留下无法满足大请求的小空洞.',
@@ -220,7 +220,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-012',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Journaling file systems record intended changes before applying them. After a crash, the log can be replayed or rolled back to bring the file system back to a consistent state.',
             zh: '日志文件系统在真正修改前先记录意图. 崩溃后可通过重放或回滚日志, 把文件系统恢复到一致状态.',
@@ -244,7 +244,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-013',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Scheduling algorithms choose which ready process runs next. They differ in fairness, average waiting time, and whether a process can be starved indefinitely.',
             zh: '调度算法决定下一个运行哪个就绪进程. 它们在公平性、平均等待时间, 以及是否让进程无限饥饿方面各不相同.',
@@ -272,11 +272,11 @@ export const operatingSystemsBank: SeedBank = {
       key: 'os-judgement',
       name: '判断题',
       description: '操作系统中考察判断题的题目.',
-      titype: 'judgement',
+      questionType: 'judgement.choice',
       questions: [
         {
           id: 'OS-003',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'Round robin bounds the wait of every runnable task by the quantum, at the cost of more context switches when the quantum shrinks.',
             zh: '时间片轮转让每个可运行任务的等待时间受限于时间片, 代价是时间片越小切换越多.',
@@ -294,7 +294,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-014',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'Threads in one process share the address space, open file descriptors and global data. Each thread still owns its own stack, registers and program counter.',
             zh: '同一进程的线程共享地址空间、已打开的文件描述符和全局数据. 每个线程仍拥有自己的栈、寄存器和程序计数器.',
@@ -312,7 +312,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-015',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: "Belady's anomaly shows that adding frames can increase page faults for some algorithms. Stack algorithms guarantee that the resident set with k frames is always a subset of the one with k+1 frames.",
             zh: 'Belady 异常表明增加帧数可能让某些算法的缺页变多. 栈算法保证 k 帧时的常驻页集合始终是 k+1 帧时的子集.',
@@ -330,7 +330,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-016',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'Thrashing happens when a system spends more time paging than executing. It usually follows from too many processes competing for too few page frames.',
             zh: '抖动指系统花在换页上的时间超过执行时间. 通常由过多进程争夺过少的页框引发.',
@@ -348,7 +348,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-017',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'A semaphore is an integer with atomic wait and signal operations plus a queue of waiters. Restricting its count to one gives mutual exclusion.',
             zh: '信号量是带原子 wait 与 signal 操作以及等待队列的整型变量. 把计数限制为一就得到互斥语义.',
@@ -370,11 +370,11 @@ export const operatingSystemsBank: SeedBank = {
       key: 'os-descriptive',
       name: '简答题',
       description: '操作系统中考察简答题的题目.',
-      titype: 'descriptive',
+      questionType: 'descriptive',
       questions: [
         {
           id: 'OS-004',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'A page table maps virtual pages to physical frames; the TLB caches the last few translations so most lookups never touch memory.',
             zh: '页表把虚拟页映射到物理页框; TLB 缓存最近若干条映射, 使大多数查找不必访问内存.',
@@ -391,7 +391,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-018',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'fork creates a child by copying the parent address space. Copying every page eagerly is expensive, especially when the child immediately calls exec and replaces that address space.',
             zh: 'fork 通过复制父进程地址空间创建子进程. 急切复制每一页代价很高, 尤其当子进程马上调用 exec 替换掉整个地址空间时.',
@@ -408,7 +408,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-019',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'The working set of a process is the set of pages it actively uses in a recent time window. When the working sets of all processes exceed available frames, the system starts paging heavily.',
             zh: '进程的工作集是它在最近时间窗口内活跃使用的页面集合. 当所有进程的工作集之和超过可用帧数, 系统开始大量换页.',
@@ -425,7 +425,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-020',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'A processor runs user programs with restricted privileges. Operations that touch hardware or memory protection require a controlled entry into kernel mode.',
             zh: '处理器以受限权限运行用户程序. 涉及硬件或内存保护的操作需要经过受控入口进入内核态.',
@@ -442,7 +442,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-021',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'Deadlock detection allows a deadlock to form, then finds it by searching the resource allocation graph for a cycle. Once found, the system must break it.',
             zh: '死锁检测允许死锁先形成, 再通过在资源分配图中寻找环来发现它. 一旦发现, 系统必须打破它.',
@@ -463,11 +463,11 @@ export const operatingSystemsBank: SeedBank = {
       key: 'os-program',
       name: '编程题',
       description: '操作系统中考察编程题的题目.',
-      titype: 'program',
+      questionType: 'program',
       questions: [
         {
           id: 'OS-005',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'A semaphore carries a count and blocks a waiter when the count reaches zero; a mutex is the same idea with a count of one.',
             zh: '信号量带一个计数, 计数为零时阻塞等待者; 互斥量就是计数为一的信号量.',
@@ -484,7 +484,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-022',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'FIFO page replacement evicts the page that has been resident the longest. A simple simulator tracks frame contents and counts faults for a reference string.',
             zh: 'FIFO 页面替换淘汰在内存中停留最久的页. 简单模拟器跟踪帧内容并统计引用串的缺页次数.',
@@ -501,7 +501,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-023',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'The bounded buffer producer-consumer problem needs three semaphores: two count empty and full slots, and one protects the buffer itself. The order in which they are acquired matters.',
             zh: '有界缓冲的生产者-消费者问题需要三个信号量: 两个统计空槽与满槽, 一个保护缓冲区本身. 它们的申请顺序很关键.',
@@ -518,7 +518,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-024',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'FCFS scheduling runs jobs in arrival order. Non-preemptive SJF picks the shortest burst among jobs that have arrived and can minimise average waiting time when bursts are known.',
             zh: 'FCFS 按到达顺序运行作业. 非抢占式 SJF 在已到达的作业中选突发时间最短者, 已知突发时间时可最小化平均等待时间.',
@@ -535,7 +535,7 @@ export const operatingSystemsBank: SeedBank = {
         },
         {
           id: 'OS-025',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'First-fit allocation scans a free list and uses the first block large enough. It is fast, but it tends to leave small fragments near the front of the list.',
             zh: '首次适应分配扫描空闲链表, 使用第一个足够大的块. 它速度快, 但容易在链表前部留下小碎片.',

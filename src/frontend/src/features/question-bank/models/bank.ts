@@ -28,8 +28,8 @@ export type QuestionSource = {
   name: string
   /** count is how many questions that source contributed. */
   count: number
-  /** titype is the manifest's question type, e.g. single.choice. */
-  titype: string
+  /** questionType is the manifest's question type, e.g. single.choice. */
+  questionType: string
   /** description is the source's own summary, printed in full. */
   description: string
   /** chunks are the parsed question blocks the collapsible list shows. */

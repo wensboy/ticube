@@ -16,11 +16,11 @@ export const networkingBank: SeedBank = {
       key: 'net-single',
       name: '选择题',
       description: '计算机网络中考察选择题的题目.',
-      titype: 'single.choice',
+      questionType: 'single.choice',
       questions: [
         {
           id: 'NET-001',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'TCP opens with a three way handshake so both ends agree on an initial sequence number before any data is sent.',
             zh: 'TCP 用三次握手开启连接, 在发送任何数据之前让两端就初始序号达成一致.',
@@ -44,7 +44,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-004',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'Path MTU discovery sends a probe with the do not fragment bit set and reads the ICMP answer when the packet is too large for a hop.',
             zh: '路径 MTU 发现发送带"不分片"位的探测包, 当某一跳放不下时读取 ICMP 回报.',
@@ -68,7 +68,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-007',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'TCP congestion control starts a connection with a small congestion window and grows it aggressively at first. Slow start adds one maximum segment size per acknowledgement, which doubles the window over one round trip.',
             zh: 'TCP 拥塞控制以很小的拥塞窗口开始连接, 起初增长很快. 慢启动每收到一个确认就增加一个最大报文段长度, 于是一个往返时间内窗口翻倍.',
@@ -92,7 +92,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-008',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A DNS lookup may be resolved by a server that takes over the full recursion, or by a server that returns a referral and lets the client continue. Most stub resolvers ask for the recursive form.',
             zh: 'DNS 查询可以由服务器接管整个递归过程, 也可以由服务器返回委派信息让客户端继续. 多数存根解析器请求递归形式.',
@@ -116,7 +116,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-009',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A router holding several prefixes forwards a packet using the longest prefix that matches the destination address. A more specific route takes precedence over a broader one regardless of table order.',
             zh: '路由器持有多条前缀, 按与目的地址匹配的最长前缀转发数据包. 更具体的路由优先于更宽泛的路由, 与表项顺序无关.',
@@ -144,11 +144,11 @@ export const networkingBank: SeedBank = {
       key: 'net-multiple',
       name: '多选题',
       description: '计算机网络中考察多选题的题目.',
-      titype: 'multiple.choice',
+      questionType: 'multiple.choice',
       questions: [
         {
           id: 'NET-003',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'A router forwards a packet onto a link whose MTU is smaller than the packet, and IPv4 allows the router to fragment it there.',
             zh: '路由器把数据包转发到一条 MTU 小于包长的链路上, IPv4 允许路由器就地分片.',
@@ -172,7 +172,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-010',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'TCP and UDP sit at the same layer but make opposite trade-offs. One builds a reliable ordered byte stream; the other preserves message boundaries and stays out of the way.',
             zh: 'TCP 与 UDP 位于同一层, 但取舍相反. 一个构建可靠有序的字节流; 另一个保留报文边界且几乎不做额外的事.',
@@ -196,7 +196,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-011',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'HTTP methods are defined by their semantics rather than by a particular server implementation. Repeating an idempotent request must leave the resource in the same state as making it once.',
             zh: 'HTTP 方法由语义定义, 而非某个服务器的实现. 重复执行幂等请求后资源的状态必须与执行一次相同.',
@@ -220,7 +220,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-012',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'The layering model assigns each function to one level so a change in one layer does not disturb the others. Frames, packets and segments belong to different layers of that model.',
             zh: '分层模型把每个功能分配到一层, 使某一层的变化不扰乱其他层. 帧、包和段分别属于该模型的不同层.',
@@ -244,7 +244,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-013',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Interior routing protocols differ in how they compute the best path. Some distribute the full topology to every router, while others only advertise distances to immediate neighbours.',
             zh: '内部路由协议计算最佳路径的方式不同. 有的向每台路由器分发完整拓扑, 有的只通告到直连邻居的距离.',
@@ -272,11 +272,11 @@ export const networkingBank: SeedBank = {
       key: 'net-judgement',
       name: '判断题',
       description: '计算机网络中考察判断题的题目.',
-      titype: 'judgement',
+      questionType: 'judgement.choice',
       questions: [
         {
           id: 'NET-002',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'UDP sends datagrams with no handshake, no retransmission and no ordering guarantee; the application decides what to do about loss.',
             zh: 'UDP 直接发送数据报, 没有握手、没有重传、没有顺序保证; 丢包如何处理由应用自己决定.',
@@ -294,7 +294,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-014',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'TCP presents a byte-stream abstraction to the application. It retransmits lost segments and buffers out-of-order data before delivering anything upward.',
             zh: 'TCP 向应用提供字节流抽象. 它重传丢失的段, 并在向上交付之前缓存乱序到达的数据.',
@@ -312,7 +312,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-015',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'DNS was designed to work over UDP for small queries, keeping server load low. TCP enters the picture when a response is too large for one datagram or during a zone transfer.',
             zh: 'DNS 最初为小查询设计在 UDP 上工作, 以降低服务器负载. 当响应超过单个数据报或进行区域传送时, 才会用到 TCP.',
@@ -330,7 +330,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-016',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'HTTP/2 keeps the request and response semantics of HTTP/1.1 but changes the wire format. It multiplexes many streams over one connection using binary frames.',
             zh: 'HTTP/2 保持 HTTP/1.1 的请求响应语义, 但改变了线上格式. 它用二进制帧在一条连接上复用多个流.',
@@ -348,7 +348,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-017',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'Every IP datagram carries a hop limit that each router decrements before forwarding. When it reaches zero the packet is discarded and an ICMP error may be returned to the sender.',
             zh: '每个 IP 数据报带有跳数限制, 每台路由器转发前减一. 减到零时报文被丢弃, 并可能向发送方返回 ICMP 错误.',
@@ -370,11 +370,11 @@ export const networkingBank: SeedBank = {
       key: 'net-descriptive',
       name: '简答题',
       description: '计算机网络中考察简答题的题目.',
-      titype: 'descriptive',
+      questionType: 'descriptive',
       questions: [
         {
           id: 'NET-005',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'A browser resolves a name, opens a connection, sends a request and renders the response; each step can fail on its own.',
             zh: '浏览器先解析域名, 再建立连接, 然后发送请求并渲染响应; 每一步都可能独立失败.',
@@ -391,7 +391,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-018',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'TCP adjusts its sending rate with slow start and congestion avoidance. A loss event changes the threshold and the window, and the exact response differs between TCP Tahoe and TCP Reno.',
             zh: 'TCP 用慢启动和拥塞避免调整发送速率. 丢包事件会改变阈值与窗口, Tahoe 与 Reno 的具体反应并不相同.',
@@ -408,7 +408,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-019',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'HTTPS layers HTTP over TLS. Before any request is sent, the client and server agree on a cipher suite and establish a shared secret through a handshake that authenticates the server.',
             zh: 'HTTPS 把 HTTP 架在 TLS 之上. 在发送任何请求之前, 客户端与服务器通过握手协商密码套件、建立共享密钥, 并认证服务器身份.',
@@ -425,7 +425,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-020',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'A CDN places cached copies of content at many points of presence. A request is steered to a nearby node, and a miss is filled from the origin or from a parent cache.',
             zh: 'CDN 把内容副本缓存在许多接入点. 请求被导向附近节点, 未命中时从源站或上级缓存取回.',
@@ -442,7 +442,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-021',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'NAT lets many private hosts share a few public addresses by rewriting source addresses and ports. The same mapping also determines how a reply finds its way back to the right host.',
             zh: 'NAT 通过改写源地址和端口, 让许多私有主机共享少量公网地址. 同一份映射也决定响应如何回到正确的主机.',
@@ -463,11 +463,11 @@ export const networkingBank: SeedBank = {
       key: 'net-program',
       name: '编程题',
       description: '计算机网络中考察编程题的题目.',
-      titype: 'program',
+      questionType: 'program',
       questions: [
         {
           id: 'NET-006',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'A URL is a small grammar: scheme, authority, path, query and fragment, and a parser that ignores one of them loses information.',
             zh: 'URL 是一门小语法: 协议、主机、路径、查询与片段, 解析器漏掉任何一段都会丢信息.',
@@ -484,7 +484,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-022',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'CIDR writes an address and a prefix length as 192.168.1.0/24. The prefix length says how many leading bits form the network, and the remaining bits identify the host.',
             zh: 'CIDR 用 192.168.1.0/24 这样的形式表示地址与前缀长度. 前缀长度指明前多少位属于网络, 其余位标识主机.',
@@ -501,7 +501,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-023',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'The Internet checksum treats a message as a sequence of 16-bit words and uses one complement addition. The receiver recomputes it over the whole segment including the checksum field and expects zero.',
             zh: '因特网校验和把报文当作 16 位字序列, 使用反码加法求和. 接收方对整个段含校验和字段重算, 期望结果为零.',
@@ -518,7 +518,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-024',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'A simple router matches an incoming path against a table of patterns. A pattern may contain a parameter segment, and the most specific match wins over a generic one.',
             zh: '简单路由器把进入的路径与模式表匹配. 模式中可能含参数段, 最具体的匹配优先于泛化匹配.',
@@ -535,7 +535,7 @@ export const networkingBank: SeedBank = {
         },
         {
           id: 'NET-025',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'TCP estimates the round-trip time to set its retransmission timeout. A single sample is noisy, so the estimator smooths past measurements and tracks their variance.',
             zh: 'TCP 估计往返时间以设置重传超时. 单个样本噪声大, 因此估计器对历史测量做平滑并跟踪其方差.',

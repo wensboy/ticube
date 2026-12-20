@@ -17,11 +17,11 @@ export const computerOrganizationBank: SeedBank = {
       key: 'co-single',
       name: '选择题',
       description: '计算机组成原理中考察选择题的题目.',
-      titype: 'single.choice',
+      questionType: 'single.choice',
       questions: [
         {
           id: 'CO-001',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A cache line is fetched from memory on a miss, and the cost of that fetch dominates the average access time while the miss rate stays above zero.',
             zh: '一次缺失会从内存取回一整条 Cache 行, 在缺失率不为零时, 这次取回的代价主导了平均访问时间.',
@@ -45,7 +45,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-006',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'An eight bit two complement integer ranges from -128 to 127, and the asymmetry is a property of the encoding rather than a mistake.',
             zh: '8 位补码整数的范围是 -128 到 127, 这种不对称来自编码本身, 不是错误.',
@@ -69,7 +69,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-007',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A direct-mapped cache places each memory block in exactly one cache line, chosen by the index bits of its address. Two blocks sharing those bits cannot be resident together even when the cache has free lines elsewhere.',
             zh: '直接映射缓存用地址中的索引位把每个内存块放到唯一一条 Cache 行. 索引位相同的两个块无法同时驻留, 即使缓存别处还有空行.',
@@ -93,7 +93,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-008',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'Adding two bit patterns in two complement uses the same adder as unsigned numbers. Whether the sum is a valid signed value depends on the signs of the operands and the sign of the result, not on the carry out.',
             zh: '补码加法使用与无符号数相同的加法器. 结果是否仍是合法的有符号数, 取决于操作数的符号与结果的符号, 而不是进位输出.',
@@ -117,7 +117,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-009',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'CPU time equals instruction count times CPI times clock period. A designer can reduce any of the three, but they are coupled: raising the clock may increase CPI by exposing stalls that a slower clock hid.',
             zh: 'CPU 时间等于指令数乘以 CPI 再乘以时钟周期. 设计者可以降低其中任何一项, 但它们彼此耦合: 提高主频可能因暴露原本被掩盖的停顿而抬高 CPI.',
@@ -145,11 +145,11 @@ export const computerOrganizationBank: SeedBank = {
       key: 'co-multiple',
       name: '多选题',
       description: '计算机组成原理中考察多选题的题目.',
-      titype: 'multiple.choice',
+      questionType: 'multiple.choice',
       questions: [
         {
           id: 'CO-002',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Write through keeps memory current at the cost of a write on every store; write back defers memory until the line is evicted.',
             zh: '写直达每次写都同步到内存, 代价是每次存储都要写一次; 写回则推迟到该行被替换时才写回.',
@@ -173,7 +173,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-010',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Modern machines place several caches between the core and memory. Each level trades capacity for latency, and an inclusive hierarchy also constrains which blocks may coexist across levels.',
             zh: '现代机器在核心与内存之间放置多级 Cache. 每一级在容量与延迟之间取舍, 包含式层次结构还约束了各层之间哪些块可以共存.',
@@ -197,7 +197,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-011',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Addressing modes decide how an instruction obtains its operand. The choice affects instruction length, the number of memory accesses, and how directly a compiler can map high-level constructs.',
             zh: '寻址方式决定指令如何取得操作数. 选择会影响指令长度、访存次数, 以及编译器映射高级结构的直接程度.',
@@ -221,7 +221,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-012',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'A pipeline overlaps instruction execution, but a dependent instruction may need a value that has not been produced yet. Hardware can sometimes forward the value; in other cases only a stall helps.',
             zh: '流水线让指令执行重叠, 但相关指令可能需要尚未产生的值. 硬件有时能转发该值, 另一些情况只能插入停顿.',
@@ -245,7 +245,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-013',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'I/O devices can be addressed through a separate instruction family or mapped into the same address space as memory. The choice changes the instruction set and how protection is enforced.',
             zh: 'I/O 设备可以通过独立指令族寻址, 也可以映射到与内存相同的地址空间. 选择会改变指令集以及保护机制的实现方式.',
@@ -273,11 +273,11 @@ export const computerOrganizationBank: SeedBank = {
       key: 'co-judgement',
       name: '判断题',
       description: '计算机组成原理中考察判断题的题目.',
-      titype: 'judgement',
+      questionType: 'judgement.choice',
       questions: [
         {
           id: 'CO-003',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'A pipeline stalls when the next instruction needs a value the previous one has not written yet, unless forwarding supplies it earlier.',
             zh: '当下一条指令需要上一条尚未写回的值时, 流水线会停顿, 除非转发能更早提供该值.',
@@ -295,7 +295,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-014',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'A larger cache offers more capacity, but its index and tag bits change and a larger block may bring in data that is never used. More space by itself does not guarantee fewer misses.',
             zh: '更大的 Cache 提供更高容量, 但索引与标记位随之变化, 更大的块也可能带入永不使用的数据. 单纯增大空间并不保证更少缺失.',
@@ -313,7 +313,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-015',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'Two complement encodes a negative by inverting the magnitude bits and adding one. Addition wraps at the boundary of the representable range without raising any exception.',
             zh: '补码通过把绝对值按位取反再加一来表示负数. 加法在可表示范围的边界处回绕, 不会抛出任何异常.',
@@ -331,7 +331,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-016',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'A branch changes the program counter before its outcome is known. Guessing the outcome lets the front end keep fetching, while a wrong guess forces the pipeline to discard speculative work.',
             zh: '分支在结果确定前就改变程序计数器. 猜测结果可让前端继续取指, 猜错则迫使流水线丢弃推测执行的工作.',
@@ -349,7 +349,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-017',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'RISC and CISC differ in instruction complexity and decoding strategy, not in the tasks a programmer can express. A rich instruction set may still decompose into simple micro-operations internally.',
             zh: 'RISC 与 CISC 的区别在指令复杂度与译码策略, 不在程序员能表达的任务范围. 复杂指令在内部仍可能分解成简单微操作.',
@@ -371,11 +371,11 @@ export const computerOrganizationBank: SeedBank = {
       key: 'co-descriptive',
       name: '简答题',
       description: '计算机组成原理中考察简答题的题目.',
-      titype: 'descriptive',
+      questionType: 'descriptive',
       questions: [
         {
           id: 'CO-004',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'CPI is the average number of cycles one instruction takes, and it only means something together with the clock period and the instruction count.',
             zh: 'CPI 是一条指令平均占用的周期数, 只有与时钟周期和指令条数一起看才有意义.',
@@ -392,7 +392,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-018',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: "Amdahl's law describes the speedup of a program when only part of it improves. The fraction that cannot be improved places a hard ceiling on the overall gain, however many cores are added.",
             zh: '阿姆达尔定律描述当程序只有一部分被改进时的加速比. 无法改进的那部分为整体收益设置了硬性上限, 增加多少核心都无法突破.',
@@ -409,7 +409,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-019',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'Virtual memory translates virtual addresses to physical frames through a page table. The table itself lives in memory, so a naive translation would add a memory access to every single access.',
             zh: '虚拟内存通过页表把虚拟地址翻译成物理页框. 页表本身放在内存里, 因此朴素的翻译会给每次访问额外增加一次访存.',
@@ -426,7 +426,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-020',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'Set-associative caches allow a block to occupy any of several ways in one set. Increasing associativity reduces conflict misses but requires more comparison hardware and a longer tag lookup.',
             zh: '组相联缓存允许一个块放在一组中的任意一路. 提高相联度减少冲突缺失, 但需要更多比较硬件和更长的标记查找.',
@@ -443,7 +443,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-021',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'A k-stage pipeline can ideally complete one instruction per cycle once it is full. In practice, stalls, branches, and dependencies keep the observed speedup well below k.',
             zh: 'k 级流水线理想情况下填满后每周期完成一条指令. 实际中停顿、分支和依赖让实测加速比远低于 k.',
@@ -464,11 +464,11 @@ export const computerOrganizationBank: SeedBank = {
       key: 'co-program',
       name: '编程题',
       description: '计算机组成原理中考察编程题的题目.',
-      titype: 'program',
+      questionType: 'program',
       questions: [
         {
           id: 'CO-005',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'Two complement arithmetic wraps around: adding one to the largest positive value produces the smallest negative one, with no exception raised.',
             zh: '补码运算会回绕: 最大正数加一得到最小负数, 且不会抛出异常.',
@@ -485,7 +485,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-022',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'Reversing the bits of an integer is a common bit-manipulation exercise. A naive loop touches every bit once, while a divide-and-conquer swap handles all bits in a fixed number of steps.',
             zh: '反转整数的位序是常见的位操作练习. 朴素循环逐位处理, 分治交换则用固定步数完成所有位.',
@@ -502,7 +502,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-023',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'A direct-mapped cache simulator decides hit or miss from the tag bits of an address. With a line size of L bytes and N lines, the offset, index and tag bits partition the address.',
             zh: '直接映射缓存模拟器根据地址的标记位判断命中或缺失. 行大小为 L 字节、行数为 N 时, 偏移位、索引位与标记位共同划分地址.',
@@ -519,7 +519,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-024',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'Signed addition overflow cannot be detected from the carry-out bit alone. Two operands of the same sign producing a result of the opposite sign is the reliable signal.',
             zh: '有符号加法的溢出无法仅靠进位输出判断. 两个同号操作数得到异号结果才是可靠信号.',
@@ -536,7 +536,7 @@ export const computerOrganizationBank: SeedBank = {
         },
         {
           id: 'CO-025',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'A cache write policy decides when main memory is updated. Write-through updates memory on every store, while write-back defers the write until the line is evicted and marks it dirty.',
             zh: '缓存写策略决定何时更新主存. 写直达每次存储都更新主存, 写回则推迟到该行被替换时才写, 并用脏位标记.',

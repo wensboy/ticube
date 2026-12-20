@@ -173,7 +173,7 @@ function SourceItem({
           <div className="flex min-w-0 items-center gap-2">
             <span className="min-w-0 flex-1 truncate text-sm">{source.name}</span>
             <Badge variant="outline" className="shrink-0 font-mono text-xs">
-              {source.titype}
+              {source.questionType}
             </Badge>
             <Badge variant="secondary" className="shrink-0 tabular-nums">
               {source.count}

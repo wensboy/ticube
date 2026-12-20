@@ -22,6 +22,20 @@ export function selectedIndices(doc: JSONContent | null): number[] {
 }
 
 /**
+ * answerIndices reads the answer key out of an answer document.
+ *
+ * A bank that ships an answer document writes the key as the verdict on each option instead of as a numeric list; the
+ * index is the item's position in its list, which is the same index verdictsFor compares against.
+ */
+export function answerIndices(doc: JSONContent | null | undefined): number[] {
+  const list = doc?.content?.find((node) => choiceListTypes.includes(node.type ?? ''))
+  if (!list?.content) {
+    return []
+  }
+  return list.content.flatMap((item, index) => (item.attrs?.verdict === 'correct' ? [index] : []))
+}
+
+/**
  * verdictsFor compares the reader's picks with the key and says how each option should be drawn.
  *
  * A single answer question has two outcomes: the pick was the key, or it was not, and in the second case the key is
@@ -40,7 +54,7 @@ export function verdictsFor(question: BoardQuestion, picked: number[]): Record<n
   const chosen = new Set(picked)
   const verdicts: Record<number, Verdict> = {}
 
-  if (question.titype === 'single.choice' || question.titype === 'judgement') {
+  if (question.questionType === 'single.choice' || question.questionType === 'judgement.choice') {
     if (chosen.size === 0) {
       return verdicts
     }

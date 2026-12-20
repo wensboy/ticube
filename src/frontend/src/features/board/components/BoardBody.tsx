@@ -63,6 +63,46 @@ function PanelBlock({
   )
 }
 
+/**
+ * BoardEmpty is the board before a source is chosen.
+ *
+ * The three blocks are drawn as they will be, each saying that a source has to be picked first: a blank surface reads
+ * as a broken board, while an empty one that names the next step reads as the start.
+ */
+export function BoardEmpty({ panels }: { panels: PanelState }) {
+  const messages = useText().board
+  const hint = <p className="px-3 py-4 text-sm text-muted-foreground">{messages.selectSource}</p>
+
+  const rightColumn = (
+    <ResizablePanelGroup orientation="vertical" className="h-full min-h-0">
+      <ResizablePanel id="question" defaultSize="50" minSize="20">
+        <PanelBlock title={messages.panels.question}>{hint}</PanelBlock>
+      </ResizablePanel>
+      <ResizableHandle />
+      <ResizablePanel id="following" defaultSize="50" minSize="20">
+        <PanelBlock title={messages.panels.following}>{hint}</PanelBlock>
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  )
+
+  return (
+    <ResizablePanelGroup
+      orientation="horizontal"
+      className="h-full min-h-0 overflow-hidden border border-border"
+    >
+      {panels.left ? (
+        <ResizablePanel id="preceding" defaultSize="50" minSize="20">
+          <PanelBlock title={messages.panels.preceding}>{hint}</PanelBlock>
+        </ResizablePanel>
+      ) : null}
+      {panels.left ? <ResizableHandle /> : null}
+      <ResizablePanel id="right" defaultSize={panels.left ? '50' : '100'} minSize="20">
+        {rightColumn}
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  )
+}
+
 // BoardBody lays the question out as the three blocks it comes in: reference material on the left, the stem above
 // the options on the right. The splits are draggable; a pane dragged under a fifth of the space snaps shut, which is
 // the same as turning it off in the footer. Nothing here swaps places - only the sizes move.

@@ -20,6 +20,7 @@ export const board = {
     answer: '答案',
     following: '下文',
   },
+  selectSource: '先在下方选择一个题源开始练习.',
   remark: '备注',
   remarkEmpty: '本题暂无备注',
   modes: {

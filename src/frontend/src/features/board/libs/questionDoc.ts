@@ -7,16 +7,45 @@ import type { BoardQuestion } from '@/features/board/models/question'
  * The mock carries the reference material as a string because that is how it reads in a fixture; the editor works on
  * documents. Lines separated by a blank line become their own paragraph, so a fixture can still show structure.
  */
-export function docFromText(text: string): JSONContent {
-  const paragraphs = text
+export function docFromText(text: string, translations?: Record<string, string>): JSONContent {
+  const lines = text
     .split(/\n{2,}/)
     .map((line) => line.trim())
     .filter(Boolean)
-    .map((line) => ({ type: 'paragraph', content: [{ type: 'text', text: line }] }))
+
+  // Every language is split the same way, so paragraph n of one language is the translation of paragraph n of another.
+  // A language that runs short leaves the remaining paragraphs untranslated rather than misaligned.
+  const translated = Object.entries(translations ?? {}).map(([lang, value]) => ({
+    lang,
+    lines: value
+      .split(/\n{2,}/)
+      .map((line) => line.trim())
+      .filter(Boolean),
+  }))
+
+  const content = lines.map((line, index) => {
+    const variants = translated
+      .filter((entry) => entry.lines[index])
+      .map((entry) => ({
+        type: 'i18nParagraph',
+        attrs: { lang: entry.lang },
+        content: [{ type: 'text', text: entry.lines[index] }],
+      }))
+    if (variants.length === 0) {
+      return { type: 'paragraph', content: [{ type: 'text', text: line }] }
+    }
+    return {
+      type: 'i18nGroup',
+      content: [
+        { type: 'i18nParagraph', attrs: { lang: 'en-US' }, content: [{ type: 'text', text: line }] },
+        ...variants,
+      ],
+    }
+  })
 
   return {
     type: 'doc',
-    content: paragraphs.length > 0 ? paragraphs : [{ type: 'paragraph' }],
+    content: content.length > 0 ? content : [{ type: 'paragraph' }],
   }
 }
 
@@ -28,194 +57,10 @@ export function docFromText(text: string): JSONContent {
  * and they go away as soon as real reference material arrives.
  */
 export function docFromReference(question: BoardQuestion): JSONContent {
-  const base = docFromText(question.preceding)
-
-  // A typed separator between demos: each node gets a band of its own, so a float can never make the next demo look
-  // wrong. Plain text rather than a rule node - it is a divider a person would write, and it stays selectable.
-  const rule = { type: 'paragraph', content: [{ type: 'text', text: '---' }] }
-
-  return {
-    type: 'doc',
-    content: [
-      // 普通文本
-      ...(base.content ?? []),
-      rule,
-      // 双语文段落: one group, one paragraph per language, and the reader's language decides which one is drawn
-      {
-        type: 'i18nGroup',
-        content: [
-          {
-            type: 'i18nParagraph',
-            attrs: { lang: 'en-US' },
-            content: [
-              {
-                type: 'text',
-                text: 'A translation lives in the document, not in the interface: this paragraph is written twice, and the reader is shown the one their language asks for.',
-              },
-            ],
-          },
-          {
-            type: 'i18nParagraph',
-            attrs: { lang: 'zh-CN' },
-            content: [
-              {
-                type: 'text',
-                text: '译文保存在文档里, 而不是界面里: 这一段写了两遍, 读者看到的是自己语言的那一遍.',
-              },
-            ],
-          },
-        ],
-      },
-      // 静态链接: placed by the document, so it opens and nothing else
-      {
-        type: 'paragraph',
-        content: [
-          { type: 'text', text: 'See the ' },
-          {
-            type: 'text',
-            text: 'specification',
-            marks: [{ type: 'link', attrs: { href: 'https://tiptap.dev/docs/editor', static: true } }],
-          },
-          { type: 'text', text: ' for the detail.' },
-        ],
-      },
-      rule,
-      // 行内数学公式
-      {
-        type: 'paragraph',
-        content: [
-          { type: 'text', text: 'Inline: ' },
-          { type: 'inlineMath', attrs: { latex: 'O(n \\log n)', static: true } },
-          { type: 'text', text: ' reads inside the sentence, unlike the block below.' },
-        ],
-      },
-      rule,
-      // 块数学公式
-      {
-        type: 'blockMath',
-        attrs: { latex: '\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}', static: true },
-      },
-      rule,
-      // 左对齐图像: a block that starts at the left edge
-      {
-        type: 'staticImage',
-        attrs: {
-          src: '/logo.png',
-          alt: 'ticube',
-          title: null,
-          width: 40,
-          layout: 'block-left',
-          caption: 'Figure 1. Block, left',
-          captionPosition: 'below',
-        },
-      },
-      rule,
-      // 中对齐图像: caption above
-      {
-        type: 'staticImage',
-        attrs: {
-          src: '/logo.png',
-          alt: 'ticube',
-          title: null,
-          width: 40,
-          layout: 'block-center',
-          caption: 'Figure 2. Block, centred, caption above',
-          captionPosition: 'above',
-        },
-      },
-      rule,
-      // 右对齐图像: a block that ends at the right edge, not a float
-      {
-        type: 'staticImage',
-        attrs: {
-          src: '/logo.png',
-          alt: 'ticube',
-          title: null,
-          width: 40,
-          layout: 'block-right',
-          caption: 'Figure 3. Block, right',
-          captionPosition: 'below',
-        },
-      },
-      rule,
-      // 左图 + 右文本: the picture floats, the prose runs beside it
-      {
-        type: 'staticImage',
-        attrs: {
-          src: '/logo.png',
-          alt: 'ticube',
-          title: null,
-          width: 30,
-          layout: 'float-left',
-          caption: 'Figure 4. Floats left, text on the right',
-          captionPosition: 'below',
-        },
-      },
-      {
-        type: 'paragraph',
-        content: [
-          {
-            type: 'text',
-            text: 'Left picture, right text: the picture floats left and this paragraph starts beside it, closing up under the picture once it runs past. A caption sits with the picture, so the label travels with the figure while the prose keeps its own line length.',
-          },
-        ],
-      },
-      rule,
-      // 右图 + 左文本
-      {
-        type: 'staticImage',
-        attrs: {
-          src: '/logo.png',
-          alt: 'ticube',
-          title: null,
-          width: 30,
-          layout: 'float-right',
-          caption: 'Figure 5. Floats right, text on the left',
-          captionPosition: 'below',
-        },
-      },
-      {
-        type: 'paragraph',
-        content: [
-          {
-            type: 'text',
-            text: 'Right picture, left text: the paragraph begins in the free space and only closes up under the picture at its end. Charts come after this, and a chart cannot wrap around anything - it clears the float for itself.',
-          },
-        ],
-      },
-      rule,
-      // 左图表 / 中图表 / 右图表
-      {
-        type: 'dataChart',
-        attrs: {
-          caption: 'Questions answered per day, left',
-          values: [3, 6, 2, 8, 5, 4, 7],
-          kind: 'bar',
-          align: 'left',
-        },
-      },
-      rule,
-      {
-        type: 'dataChart',
-        attrs: {
-          caption: 'The same week as a line, centre',
-          values: [3, 6, 2, 8, 5, 4, 7],
-          kind: 'line',
-          align: 'center',
-        },
-      },
-      rule,
-      {
-        type: 'dataChart',
-        attrs: {
-          caption: 'A shorter series, right',
-          values: [2, 5, 9, 4],
-          kind: 'bar',
-          align: 'right',
-        },
-      },
-    ],
-  }
+  // The reference material is prose and nothing else: what the question gives the reader to work from, written once
+  // per language. Anything else a document can hold - a figure, a formula, a chart - belongs to a question that needs
+  // it, not to a demo of what the editor can draw.
+  return docFromText(question.preceding, question.precedingI18n)
 }
 
 /**
@@ -225,7 +70,7 @@ export function docFromReference(question: BoardQuestion): JSONContent {
  * document of its own - paragraphs, a formula, a figure - rendered by the same editor as everything else.
  */
 export function docFromAnswer(question: BoardQuestion): JSONContent {
-  if (question.titype === 'program') {
+  if (question.questionType === 'program') {
     return {
       type: 'doc',
       content: [
@@ -334,9 +179,9 @@ const optionTranslations: Record<string, string> = {
 }
 
 /** optionBlock is one option's text, written once per language. */
-function optionBlock(text: string): JSONContent {
+function optionBlock(text: string, translated?: string): JSONContent {
   const en = { type: 'i18nParagraph', attrs: { lang: 'en-US' }, content: [{ type: 'text', text }] }
-  const translated = optionTranslations[text]
+  translated = translated ?? optionTranslations[text]
   if (!translated) {
     return { type: 'i18nGroup', content: [en] }
   }
@@ -347,7 +192,7 @@ function optionBlock(text: string): JSONContent {
 }
 
 export function docFromFollowing(question: BoardQuestion): JSONContent {
-  if (question.titype === 'judgement') {
+  if (question.questionType === 'judgement.choice') {
     // Two answers, both unmarked: which one is correct is business data, so the document only holds the options the
     // reader sees.
     return {
@@ -365,14 +210,14 @@ export function docFromFollowing(question: BoardQuestion): JSONContent {
     }
   }
 
-  if (question.titype === 'descriptive') {
+  if (question.questionType === 'descriptive') {
     return {
       type: 'doc',
       content: [{ type: 'descriptiveInput', content: [{ type: 'paragraph' }] }],
     }
   }
 
-  if (question.titype === 'program') {
+  if (question.questionType === 'program') {
     return {
       type: 'doc',
       content: [
@@ -384,8 +229,8 @@ export function docFromFollowing(question: BoardQuestion): JSONContent {
     }
   }
 
-  const list = question.titype === 'multiple.choice' ? 'multipleChoiceList' : 'singleChoiceList'
-  const item = question.titype === 'multiple.choice' ? 'multipleChoiceItem' : 'singleChoiceItem'
+  const list = question.questionType === 'multiple.choice' ? 'multipleChoiceList' : 'singleChoiceList'
+  const item = question.questionType === 'multiple.choice' ? 'multipleChoiceItem' : 'singleChoiceItem'
 
   return {
     type: 'doc',
@@ -400,7 +245,7 @@ export function docFromFollowing(question: BoardQuestion): JSONContent {
               label: match?.[1] ?? String.fromCharCode(65 + index),
               selected: false,
             },
-            content: [optionBlock(match?.[2] ?? option)],
+            content: [optionBlock(match?.[2] ?? option, question.followingI18n?.['zh-CN']?.[index])],
           }
         }),
       },

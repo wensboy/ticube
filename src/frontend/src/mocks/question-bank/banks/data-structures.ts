@@ -17,11 +17,11 @@ export const dataStructuresBank: SeedBank = {
       key: 'ds-single',
       name: '选择题',
       description: '数据结构与算法中考察选择题的题目.',
-      titype: 'single.choice',
+      questionType: 'single.choice',
       questions: [
         {
           id: 'DS-001',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'Open addressing resolves a collision by probing inside the table itself, so every key shares the same array and the probe sequence decides the cost.',
             zh: '开放寻址在表内探测解决冲突: 所有键共用同一个数组, 探测序列决定了代价.',
@@ -46,7 +46,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-002',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'An AVL tree keeps the height difference between the two subtrees of every node within one, and rotates whenever an insertion breaks that promise.',
             zh: 'AVL 树要求每个节点左右子树的高度差不超过 1, 插入破坏这个约定时通过旋转恢复.',
@@ -70,7 +70,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-007',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A binary search tree keeps every key in the left subtree smaller than the node and every key in the right subtree larger. Insertion walks down from the root and attaches a new leaf, so the final shape depends entirely on the order in which keys arrive.',
             zh: '二叉搜索树要求左子树的所有键小于节点, 右子树的所有键大于节点. 插入从根向下走并在叶子处挂上新节点, 因此最终的树形完全取决于键到达的顺序.',
@@ -94,7 +94,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-008',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'A dynamic array doubles its capacity whenever a push finds no free slot. Copying the old elements on each resize costs O(n) at that moment, but resizes become rarer as the array grows.',
             zh: '动态数组在 push 发现没有空位时把容量翻倍. 每次扩容复制旧元素, 当时花费 O(n), 但随着数组变大, 扩容越来越少见.',
@@ -118,7 +118,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-009',
-          titype: 'single.choice',
+          questionType: 'single.choice',
           preceding: {
             en: 'Breadth-first search explores a graph layer by layer with a queue, while depth-first search dives down one branch with a stack. Both visit every reachable vertex once, but the order in which they settle vertices differs.',
             zh: '广度优先搜索用队列逐层展开图, 深度优先搜索用栈沿一条分支深入. 两者都只访问每个可达顶点一次, 但确定顶点的顺序不同.',
@@ -146,11 +146,11 @@ export const dataStructuresBank: SeedBank = {
       key: 'ds-multiple',
       name: '多选题',
       description: '数据结构与算法中考察多选题的题目.',
-      titype: 'multiple.choice',
+      questionType: 'multiple.choice',
       questions: [
         {
           id: 'DS-003',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'A sort is stable when equal elements keep their original relative order. Stability matters whenever the sort is one step of a larger ordering.',
             zh: '若相等元素在排序后保持原有相对顺序, 该排序就是稳定的. 当排序只是更大排序过程的一步时, 稳定性才有意义.',
@@ -174,7 +174,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-010',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'A binary heap is a complete binary tree stored in an array. The parent-child relation gives the heap property, while the array layout also fixes where the last element must sit and how tall the tree can grow.',
             zh: '二叉堆是完全二叉树, 用数组存储. 父子关系保证堆性质, 而数组布局也决定了最后一个元素的位置以及树能长到多高.',
@@ -198,7 +198,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-011',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'A graph can be stored as an adjacency list or as an adjacency matrix. The representation changes both the space required and the cost of asking whether a given pair of vertices is connected.',
             zh: '图可以用邻接表或邻接矩阵存储. 选择哪种表示同时影响所需空间和查询某两个顶点是否相连的代价.',
@@ -222,7 +222,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-012',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'Different abstract data structures make different operations cheap. A design that fits one workload can be a poor fit for another, so the access pattern decides the structure.',
             zh: '不同的抽象数据类型让不同操作变得廉价. 适合一种负载的设计可能完全不适合另一种, 因此访问模式决定结构选择.',
@@ -246,7 +246,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-013',
-          titype: 'multiple.choice',
+          questionType: 'multiple.choice',
           preceding: {
             en: 'A topological ordering of a directed graph lists each vertex after all of its predecessors. It exists only when the graph has no directed cycle, and more than one ordering may be valid.',
             zh: '有向图的拓扑排序把每个顶点排在所有前驱之后. 只有图中没有有向环时它才存在, 且可能有多个有效排序.',
@@ -274,11 +274,11 @@ export const dataStructuresBank: SeedBank = {
       key: 'ds-judgement',
       name: '判断题',
       description: '数据结构与算法中考察判断题的题目.',
-      titype: 'judgement',
+      questionType: 'judgement.choice',
       questions: [
         {
           id: 'DS-004',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'Heapsort builds a heap, then repeatedly moves the root to the end of the array and restores the heap property on the shorter prefix.',
             zh: '堆排序先建堆, 再反复把根移到数组末尾, 并在更短的前缀上恢复堆性质.',
@@ -296,7 +296,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-014',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'A stack and a queue are both linear structures that restrict where insertion and removal may happen. That restriction gives each one its name and its characteristic order of output.',
             zh: '栈和队列都是限制插入与删除位置的线性结构. 这种限制决定了它们各自的名称和输出顺序.',
@@ -314,7 +314,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-015',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'A hash table maps keys to buckets with a hash function. Collisions force several keys into the same bucket, and the worst case happens when every key lands in one bucket.',
             zh: '哈希表用哈希函数把键映射到桶. 冲突让多个键进入同一个桶, 最坏情况是全部键落在同一个桶里.',
@@ -332,7 +332,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-016',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'Breadth-first search settles vertices by the number of edges from the source. Once edges carry weights, the meaning of shortest changes and counting edges is no longer enough.',
             zh: '广度优先搜索按距源点的边数确定顶点. 一旦边带权, 最短的含义随之改变, 只数边数就不够用了.',
@@ -350,7 +350,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-017',
-          titype: 'judgement',
+          questionType: 'judgement.choice',
           preceding: {
             en: 'Binary search halves the remaining interval at each step by comparing the target with the middle element. Every comparison assumes a fixed relationship between the middle value and the values on either side.',
             zh: '二分查找每步把目标与中间元素比较, 将剩余区间减半. 每次比较都假定中间值与两侧元素有固定关系.',
@@ -372,11 +372,11 @@ export const dataStructuresBank: SeedBank = {
       key: 'ds-descriptive',
       name: '简答题',
       description: '数据结构与算法中考察简答题的题目.',
-      titype: 'descriptive',
+      questionType: 'descriptive',
       questions: [
         {
           id: 'DS-005',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'Dijkstra settles the nearest unsettled node and never revisits it, which is only sound while no edge can make a settled distance smaller.',
             zh: 'Dijkstra 每次确定最近的未定节点且不再回头, 这个前提只在没有任何边能让已定距离变小时成立.',
@@ -393,7 +393,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-018',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'Quicksort partitions an array around a pivot and recurses on the two sides, so the quality of each partition decides how much work remains. If one side is always empty, the recursion depth grows to n and the saving disappears.',
             zh: '快速排序围绕基准元把数组分区, 再对两侧递归, 因此每次分区的质量决定剩余工作量. 如果一侧总是空, 递归深度会增长到 n, 优势不复存在.',
@@ -410,7 +410,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-019',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'Union-find maintains disjoint sets with find, which locates the representative of an element, and union, which merges two sets. Path compression rewrites every node on a find path to point straight at the root, shortening all later searches.',
             zh: '并查集用 find 定位元素所属集合的代表元, 用 union 合并两个集合. 路径压缩把 find 路径上的每个节点直接指向根, 从而缩短后续所有查找.',
@@ -427,7 +427,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-020',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'A graph with V vertices and E edges can be stored as a V by V matrix or as V linked lists. Sparse and dense graphs sit at opposite ends of this spectrum, so neither representation wins everywhere.',
             zh: '含 V 个顶点 E 条边的图可以用 V×V 矩阵或 V 个链表表示. 稀疏图与稠密图位于这个谱系的两端, 没有一种表示能通吃.',
@@ -444,7 +444,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-021',
-          titype: 'descriptive',
+          questionType: 'descriptive',
           preceding: {
             en: 'Greedy algorithms commit to a locally best choice and never revise it. Dynamic programming instead records answers to overlapping subproblems and reuses them, at the cost of more state.',
             zh: '贪心算法选择局部最优且从不反悔. 动态规划则记录重叠子问题的答案并复用, 代价是需要维护更多状态.',
@@ -465,11 +465,11 @@ export const dataStructuresBank: SeedBank = {
       key: 'ds-program',
       name: '编程题',
       description: '数据结构与算法中考察编程题的题目.',
-      titype: 'program',
+      questionType: 'program',
       questions: [
         {
           id: 'DS-006',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'A cycle in a linked list means a walk that advances one node at a time never reaches the end.',
             zh: '链表有环意味着每次前进一个节点的遍历永远到不了结尾.',
@@ -486,7 +486,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-022',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'An LRU cache evicts the least recently used entry when full. A hash map gives O(1) access by key, and a doubly linked list keeps entries in recency order so the tail can be dropped in O(1) as well.',
             zh: 'LRU 缓存满时淘汰最近最少使用的条目. 哈希表提供 O(1) 的按键访问, 双向链表维护使用顺序, 因此也能在 O(1) 时间内删掉尾部.',
@@ -503,7 +503,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-023',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'Two sorted arrays can be merged into one sorted array. When the destination already has enough trailing space, merging from the back avoids shifting elements forward and needs no auxiliary array.',
             zh: '两个有序数组可以合并为一个有序数组. 当目标数组尾部已有足够空间时, 从后往前合并避免了元素前移, 也不需要辅助数组.',
@@ -520,7 +520,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-024',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'Quickselect finds the k-th element by partitioning around a pivot and recursing only into the side containing the target rank. Unlike quicksort it never sorts both sides, which is where the saving comes from.',
             zh: '快速选择围绕基准分区, 只递归进入包含目标次序的那一侧, 从而找到第 k 个元素. 与快速排序不同, 它不对两侧都排序, 节省正来自这里.',
@@ -537,7 +537,7 @@ export const dataStructuresBank: SeedBank = {
         },
         {
           id: 'DS-025',
-          titype: 'program',
+          questionType: 'program',
           preceding: {
             en: 'A binary tree can be written to a flat sequence and rebuilt from it. A preorder walk records each node before its children; with an explicit null marker, that sequence determines the tree uniquely.',
             zh: '二叉树可以写成扁平序列再重建. 先序遍历在每个节点之前记录它本身, 配上显式的空节点标记后, 该序列唯一确定整棵树.',

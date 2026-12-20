@@ -18,7 +18,7 @@ export type SeedText = {
 export type SeedQuestion = {
   /** id is the source scoped identifier the board header prints. */
   id: string
-  titype: BoardQuestionKind
+  questionType: BoardQuestionKind
   preceding: SeedText
   prompt: SeedText
   /** options are the answers a choice question offers, in order; empty for the written kinds. */
@@ -43,8 +43,8 @@ export type SeedSource = {
   key: string
   name: string
   description: string
-  /** titype labels the source row; a chapter may hold more than one kind of question. */
-  titype: string
+  /** questionType labels the source row; a chapter may hold more than one kind of question. */
+  questionType: string
   questions: SeedQuestion[]
 }
 

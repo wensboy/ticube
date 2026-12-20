@@ -3,8 +3,7 @@ import type { QuestionBank } from '@/features/question-bank/models/bank'
 import type { BoardQuestion } from '@/features/board/models/question'
 import type { QuestionTypeDto, QuestionTypeInput } from '@/services/biz/questiontype'
 import { questionBankAnalysisMock } from './analysis.mock'
-import { questionBanksMock } from './question-bank.mock'
-import { boardQuestionsMock } from './board.mock'
+import { questionBankMockService } from './question-bank'
 import { createQuestionTypeMock, listQuestionTypesMock, removeQuestionTypeMock, updateQuestionTypeMock } from './questiontype.mock'
 
 // mocksEnabled is resolved once at startup; the switch never leaks into business components.
@@ -14,8 +13,11 @@ const mocksEnabled = import.meta.env.VITE_ENABLE_MOCK === 'true'
 // hide a broken migration.
 
 // loadQuestionBanks returns the shelf the question bank page lists.
+//
+// It goes through the question bank service rather than a fixture: the page and the board then read the same four
+// banks, and swapping the service for the backend changes nothing above this line.
 export function loadQuestionBanks(): QuestionBank[] {
-  return mocksEnabled ? questionBanksMock : []
+  return mocksEnabled ? questionBankMockService.listBanks() : []
 }
 
 // loadQuestionBankAnalysis answers with every metric the analysis tab draws for one bank.
@@ -35,13 +37,26 @@ export function loadQuestionBankAnalysis(bank: QuestionBank): QuestionBankAnalys
 }
 
 // loadBoardQuestions returns the queue the practice board pages through.
-export function loadBoardQuestions(): BoardQuestion[] {
-  return mocksEnabled ? boardQuestionsMock : []
+//
+// A source is the unit the board opens, so the queue is that source's questions; without one it is every question of
+// every bank, in shelf order, which is what a board with no selection shows.
+export function loadBoardQuestions(sourceKey?: string): BoardQuestion[] {
+  if (!mocksEnabled) {
+    return []
+  }
+  if (sourceKey) {
+    return questionBankMockService.questionsOfSource(sourceKey)
+  }
+  return questionBankMockService
+    .listBanks()
+    .flatMap((bank) =>
+      bank.sources.flatMap((source) => questionBankMockService.questionsOfSource(source.key)),
+    )
 }
 
-// The questionType reads answer with the same shape the backend will return, so swapping the implementation in
-// services/biz/questiontype.ts needs no change above it. An empty list is what a real build shows until the backend serves
-// one, which is the state the shell already handles.
+// The question type reads answer with the same shape the backend will return, so swapping the implementation in
+// services/biz/questiontype.ts needs no change above it. An empty list is what a real build shows until the backend
+// serves one, which is the state the shell already handles.
 
 // listQuestionTypes returns the question types the switcher offers.
 export function listQuestionTypes(): QuestionTypeDto[] {

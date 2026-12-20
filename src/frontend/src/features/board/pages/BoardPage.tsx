@@ -1,6 +1,6 @@
 import type { JSONContent } from '@tiptap/react'
 import { useEffect, useMemo, useState } from 'react'
-import { BoardBody } from '@/features/board/components/BoardBody'
+import { BoardBody, BoardEmpty } from '@/features/board/components/BoardBody'
 import { BoardFooter } from '@/features/board/components/BoardFooter'
 import { BoardHeader } from '@/features/board/components/BoardHeader'
 import {
@@ -22,8 +22,10 @@ import type {
   SourceOption,
   SwitchMode,
 } from '@/features/board/models/board'
+import { questionsOfSource } from '@/features/board/libs/questionSource'
+import { useBoardStore } from '@/features/board/stores/useBoardStore'
 import { useQuestionBankStore } from '@/features/question-bank/stores/useQuestionBankStore'
-import { loadBoardQuestions } from '@/mocks'
+import { useQuestionTypeStore } from '@/features/dashboard/stores/useQuestionTypeStore'
 
 // openPanels is the state the board starts in: every block on, which is the layout the question is written for.
 const openPanels: PanelState = { left: true, up: true, bottom: true }
@@ -32,15 +34,26 @@ const openPanels: PanelState = { left: true, up: true, bottom: true }
 // middle, and the controls that place and page them at the bottom.
 export function BoardPage() {
   const banks = useQuestionBankStore((state) => state.banks)
+  const reloadBanks = useQuestionBankStore((state) => state.reload)
 
-  const questions = useMemo(() => loadBoardQuestions(), [])
-  const [index, setIndex] = useState(0)
+  useEffect(() => {
+    void reloadBanks()
+  }, [reloadBanks])
+
   const [mode, setMode] = useState<SwitchMode>('arrow-right-left')
   const [marks, setMarks] = useState<BoardMark[]>([])
   const [panels, setPanels] = useState<PanelState>(openPanels)
-  // Edits survive paging: documents are keyed by question and seeded the first time it is opened. The board owns
-  // them and the editors only write into them, which is the data boundary the editor design asks for.
-  const [docs, setDocs] = useState<Record<string, QuestionDocs>>({})
+  // The type above the board decides which sources it offers, and each type keeps its own place: the source it was on
+  // and the question inside it live in the store, so switching types and coming back resumes rather than restarts.
+  const questionType = useQuestionTypeStore((state) => state.selectedKey)
+  const sourceOf = useBoardStore((state) => state.sourceOf)
+  const indexOf = useBoardStore((state) => state.indexOf)
+  const docs = useBoardStore((state) => state.docs)
+  const selectSource = useBoardStore((state) => state.selectSource)
+  const rememberIndex = useBoardStore((state) => state.setIndex)
+  const editDoc = useBoardStore((state) => state.editDoc)
+  const dropFollowing = useBoardStore((state) => state.dropFollowing)
+  const resetStored = useBoardStore((state) => state.resetQuestion)
   // The answer panel is opened by the verify button and closes when the question changes: a result is not kept, and
   // the panel must never be left open over the next question.
   // verified is true once the answer has been checked. From then on the button shows or hides the answer instead of
@@ -51,55 +64,71 @@ export function BoardPage() {
   // reader left it, not as the check left it.
   const [checkedDoc, setCheckedDoc] = useState<JSONContent | null>(null)
 
-  // Every source of every bank, with the owning bank kept beside it: the combobox lists them in one run and prints
-  // the bank on the second line.
+  // The type selector constrains what the source selector offers: a source holds one question type, so only the
+  // sources of the current type are listed. Nothing is selected until the reader picks one - a type that was never
+  // opened shows the empty state rather than a source it guessed at.
   const sourceOptions = useMemo<SourceOption[]>(
     () =>
       banks.flatMap((bank) =>
-        bank.sources.map((source) => ({
-          value: `${bank.key}/${source.key}`,
-          label: source.name,
-          bank: bank.name,
-        })),
+        bank.sources
+          .filter((source) => !questionType || source.questionType === questionType)
+          .map((source) => ({
+            value: `${bank.key}/${source.key}`,
+            label: source.name,
+            bank: bank.name,
+          })),
       ),
-    [banks],
+    [banks, questionType],
   )
-  const [sourceValue, setSourceValue] = useState('')
-  const activeSource = sourceValue || (sourceOptions[0]?.value ?? '')
 
+  const sourceKey = sourceOf[questionType] ?? ''
+  const activeSource = sourceOptions.find((option) => option.value.endsWith(`/${sourceKey}`))?.value ?? ''
+
+  // The board opens one source at a time: its own questions, in the order the bank lists them.
+  const questions = useMemo(
+    () => (sourceKey ? questionsOfSource(sourceKey) : []),
+    [sourceKey],
+  )
+
+  const index = Math.min(indexOf[questionType] ?? 0, Math.max(questions.length - 1, 0))
   const question = questions[index]
 
   // A written answer opens the answer panel; a choice question is checked in place, by drawing the verdict on the
   // options themselves. Both are the same button, because it is the same act: ask for the answer.
-  const written = question?.titype === 'descriptive' || question?.titype === 'program'
+  const written = question?.questionType === 'descriptive' || question?.questionType === 'program'
 
   useEffect(() => {
     setVerified(false)
     setCheckedDoc(null)
     // The answer area goes back to the fixture. Picks, edits and anything a check drew belong to the visit, not to the
     // question: coming back has to look like arriving.
-    setDocs((current) => {
-      const entry = current[question.id]
-      if (!entry?.following) {
-        return current
-      }
-      const { following: _dropped, ...rest } = entry
-      return { ...current, [question.id]: rest }
-    })
-  }, [question?.id, question.id])
+    if (question) {
+      dropFollowing(question.id)
+    }
+  }, [question?.id, dropFollowing])
 
   // Seeded once per question, and memoised so an untouched question keeps handing the editors the same document
   // objects instead of fresh ones on every render.
-  const seeds = useMemo<Required<QuestionDocs>>(
-    () => ({
-      preceding: docFromReference(question),
-      prompt: docFromText(question.prompt),
-      following: docFromFollowing(question),
-    }),
+  //
+  // A board with no source selected has no question, and the empty state still runs every hook above the return: the
+  // documents it seeds are blank ones nobody reads, which keeps the hook order the same on both paths.
+  const seeds = useMemo<Required<QuestionDocs>>(() => {
+    if (!question) {
+      const blank: JSONContent = { type: 'doc', content: [{ type: 'paragraph' }] }
+      return { preceding: blank, prompt: blank, following: blank }
+    }
+    // An imported question arrives with its documents written; a built in one is written from its text here.
+    return {
+      preceding: question.docs?.preceding ?? docFromReference(question),
+      prompt: question.docs?.prompt ?? docFromText(question.prompt, question.promptI18n),
+      following: question.docs?.following ?? docFromFollowing(question),
+    }
+  }, [question])
+  const questionDocs = question ? docs[question.id] : undefined
+  const answerDoc = useMemo(
+    () => (question ? (question.docs?.answer ?? docFromAnswer(question)) : undefined),
     [question],
   )
-  const questionDocs = docs[question.id]
-  const answerDoc = useMemo(() => docFromAnswer(question), [question])
   const currentDocs: Required<QuestionDocs> = {
     preceding: questionDocs?.preceding ?? seeds.preceding,
     prompt: questionDocs?.prompt ?? seeds.prompt,
@@ -111,24 +140,21 @@ export function BoardPage() {
   // Reset drops this question's edits: the seeds take over again on the next render, and the marks go with them
   // because they belong to the same attempt.
   const resetQuestion = () => {
-    setDocs((current) => {
-      const next = { ...current }
-      delete next[question.id]
-      return next
-    })
+    if (question) {
+      resetStored(question.id)
+    }
     setMarks([])
   }
 
-  const editDoc = (key: keyof QuestionDocs) => (doc: JSONContent) => {
-    setDocs((current) => ({
-      ...current,
-      [question.id]: { ...current[question.id], [key]: doc },
-    }))
+  const changeDoc = (key: keyof QuestionDocs) => (doc: JSONContent) => {
+    if (question) {
+      editDoc(question.id, key, doc)
+    }
   }
 
   // A mark belongs to the question it was taken on, so moving on clears both rather than carrying them forward.
   const goTo = (next: number) => {
-    setIndex(next)
+    rememberIndex(questionType, next)
     setMarks([])
   }
 
@@ -167,8 +193,25 @@ export function BoardPage() {
     setPanels((current) => ({ ...current, [panel]: !current[panel] }))
   }
 
+  // No source, no question: the blocks stay on screen and say what to do, and the footer still offers the choice.
   if (!question) {
-    return <div className="min-h-0 flex-1" />
+    return (
+      <div className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)_auto] overflow-hidden">
+        <BoardEmpty panels={panels} />
+        <BoardFooter
+          panels={panels}
+          onTogglePanel={togglePanel}
+          options={sourceOptions}
+          sourceValue={activeSource}
+          onSourceChange={(value) => selectSource(questionType, value.split('/')[1] ?? '')}
+          mode={mode}
+          onModeChange={setMode}
+          index={0}
+          total={0}
+          onStep={step}
+        />
+      </div>
+    )
   }
 
   return (
@@ -191,7 +234,7 @@ export function BoardPage() {
             // Nothing picked yet is not an answer to check: the press is accepted and does nothing, which keeps the
             // button live for the hint that will explain why.
             const picked = selectedIndices(currentDocs.following)
-            if (picked.length === 0) {
+            if (picked.length === 0 || question.answer.length === 0) {
               return
             }
             // The checked document is the reader's document with the verdict written onto a copy: the same nodes, one
@@ -205,21 +248,14 @@ export function BoardPage() {
           // while the answer is up - there is no second check to spoil.
           setVerified(false)
           setCheckedDoc(null)
-          setDocs((current) => {
-            const entry = current[question.id]
-            if (!entry?.following) {
-              return current
-            }
-            const { following: _dropped, ...rest } = entry
-            return { ...current, [question.id]: rest }
-          })
+          dropFollowing(question.id)
         }}
       />
       <BoardBody
         panels={panels}
         question={question}
         docs={{ ...currentDocs, following: shownFollowing }}
-        onDocChange={editDoc}
+        onDocChange={changeDoc}
         showAnswer={written && verified}
         answerDoc={answerDoc}
       />
@@ -228,7 +264,7 @@ export function BoardPage() {
         onTogglePanel={togglePanel}
         options={sourceOptions}
         sourceValue={activeSource}
-        onSourceChange={setSourceValue}
+        onSourceChange={(value) => selectSource(questionType, value.split('/')[1] ?? '')}
         mode={mode}
         onModeChange={setMode}
         index={index}
