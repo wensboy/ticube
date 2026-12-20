@@ -17,6 +17,9 @@ import {
   FieldTitle,
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { InputGroup, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group'
+import { FolderOpenIcon } from 'lucide-react'
+import { MiddleEllipsis } from '@/components/middle-ellipsis'
 import {
   Select,
   SelectContent,
@@ -25,13 +28,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { PathPicker } from '@/features/question-bank/components/PathPicker'
+import { componentService } from '@/services/component'
+import { questionBankService } from '@/services/biz/questionbank'
 import { useQuestionBankStore } from '@/features/question-bank/stores/useQuestionBankStore'
 import { useText } from '@/locales'
-
-// exportFormats is the archive list the writer accepts.
-const exportFormats = ['zip', 'tar.gz', 'tar'] as const
-type ExportFormat = (typeof exportFormats)[number]
 
 // exportItems are the payloads an export can carry. The list is meant to grow, so the checkbox group is driven by
 // keys rather than one fixed pair.
@@ -56,9 +56,21 @@ export function QuestionBankExportDialog({
   const banks = useQuestionBankStore((state) => state.banks)
   const [bankKey, setBankKey] = useState(defaultBankKey)
   const [included, setIncluded] = useState<string[]>(['minimal'])
-  const [format, setFormat] = useState<ExportFormat>('zip')
+  const [formats, setFormats] = useState<string[]>([])
+  const [format, setFormat] = useState('')
   const [name, setName] = useState('')
   const [path, setPath] = useState('')
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState('')
+
+  // The target directory is chosen by the backend's own chooser: a browser picker only ever answers a stand in for the
+  // path, and the export writes to the directory itself.
+  const choosePath = async () => {
+    const chosen = await componentService.pickDirectory()
+    if (chosen) {
+      setPath(chosen)
+    }
+  }
 
   const itemLabels: Record<(typeof exportItems)[number], { label: string; hint: string }> = {
     minimal: { label: messages.exportItemMinimal, hint: messages.exportItemMinimalHint },
@@ -66,14 +78,39 @@ export function QuestionBankExportDialog({
   }
 
   // The dialog stays mounted while closed, so the reset happens on the opening edge: the target returns to the bank
-  // behind the dialog and every other control to its default.
+  // behind the dialog, the formats and the directory come from the service configuration the dialog echoes, and every
+  // other control returns to its default.
   useEffect(() => {
-    if (open) {
-      setBankKey(defaultBankKey)
-      setIncluded(['minimal'])
-      setFormat('zip')
-      setName('')
-      setPath('')
+    if (!open) {
+      return
+    }
+    setBankKey(defaultBankKey || banks[0]?.key || '')
+    setIncluded(['minimal'])
+    setName('')
+    setError('')
+
+    let cancelled = false
+    questionBankService
+      .exportConfig()
+      .then((config) => {
+        if (cancelled) {
+          return
+        }
+        setFormats(config.format.available)
+        setFormat(config.format.default)
+        setPath(config.dir)
+      })
+      .catch((failure: unknown) => {
+        if (cancelled) {
+          return
+        }
+        setFormats([])
+        setFormat('')
+        setPath('')
+        setError(failure instanceof Error ? failure.message : String(failure))
+      })
+    return () => {
+      cancelled = true
     }
   }, [open, defaultBankKey])
 
@@ -81,6 +118,23 @@ export function QuestionBankExportDialog({
     setIncluded((current) =>
       checked ? [...current, key] : current.filter((entry) => entry !== key),
     )
+  }
+
+  const submit = async () => {
+    if (!bankKey) {
+      return
+    }
+    setPending(true)
+    setError('')
+    try {
+      await questionBankService.exportBank({ bankKey, path, name, format })
+      setPending(false)
+      onOpenChange(false)
+    } catch (failure) {
+      // The backend answers with the reason it could not write; the dialog prints it as it came.
+      setError(failure instanceof Error ? failure.message : String(failure))
+      setPending(false)
+    }
   }
 
   // A stray click outside must not throw the draft away: the dialog only leaves through its own buttons.
@@ -162,7 +216,7 @@ export function QuestionBankExportDialog({
               value={format}
               onValueChange={(next) => {
                 if (typeof next === 'string') {
-                  setFormat(next as ExportFormat)
+                  setFormat(next)
                 }
               }}
             >
@@ -171,7 +225,7 @@ export function QuestionBankExportDialog({
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
                 <SelectGroup>
-                  {exportFormats.map((value) => (
+                  {formats.map((value) => (
                     <SelectItem key={value} value={value}>
                       {value}
                     </SelectItem>
@@ -190,14 +244,40 @@ export function QuestionBankExportDialog({
           </Field>
           <Field>
             <FieldLabel htmlFor="export-path">{messages.pathLabel}</FieldLabel>
-            <PathPicker id="export-path" directory value={path} onChange={setPath} />
+            <InputGroup>
+              {/* Same shape as the import field: the row is the field, and the button in the addon fills it. */}
+              <InputGroupAddon align="inline-start">
+                <InputGroupButton
+                  size="icon-xs"
+                  aria-label={messages.pathChoose}
+                  onClick={() => void choosePath()}
+                >
+                  <FolderOpenIcon />
+                </InputGroupButton>
+              </InputGroupAddon>
+              <div
+                id="export-path"
+                data-slot="input-group-control"
+                aria-invalid={Boolean(error)}
+                className="flex h-full min-w-0 flex-1 items-center pl-1.5 pr-2.5 text-base md:text-sm"
+              >
+                {path ? (
+                  <MiddleEllipsis text={path} />
+                ) : (
+                  <span className="truncate text-muted-foreground">{messages.exportPathHint}</span>
+                )}
+              </div>
+            </InputGroup>
+            {error ? <FieldDescription>{error}</FieldDescription> : null}
           </Field>
         </FieldGroup>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {text.common.action.cancel}
           </Button>
-          <Button onClick={() => onOpenChange(false)}>{text.common.action.confirm}</Button>
+          <Button onClick={() => void submit()} disabled={pending}>
+            {text.common.action.confirm}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

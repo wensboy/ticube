@@ -5,7 +5,7 @@ import {
   LibraryBigIcon,
   Settings2Icon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Empty,
   EmptyDescription,
@@ -36,7 +36,14 @@ export function QuestionBankPage() {
   const messages = text.questionBank
   const banks = useQuestionBankStore((state) => state.banks)
   const selectedKey = useQuestionBankStore((state) => state.selectedKey)
+  const reload = useQuestionBankStore((state) => state.reload)
   const [tab, setTab] = useState<QuestionBankTab>('meta')
+
+  // The shelf is scoped to the signed in user, so it is read when the page mounts rather than when the store module
+  // first loads; signing in again and returning to the page therefore picks up that account's banks.
+  useEffect(() => {
+    void reload()
+  }, [reload])
   const activeBank = banks.find((bank) => bank.key === selectedKey)
 
   return (
@@ -50,27 +57,22 @@ export function QuestionBankPage() {
             {activeBank?.name ?? messages.noSelection}
           </h1>
           {/* The status cell clips from its left edge when the window runs out of room, so the last badge - the one
-              nearest the right border - is the one that stays readable. */}
+              nearest the right border - is the one that stays readable. With no bank open it stays an empty box: the
+              grid column keeps its half of the header without printing anything to fill it. */}
           <div className="min-w-0 overflow-hidden">
-            {activeBank ? (
-              <QuestionBankStatus bank={activeBank} />
-            ) : (
-              <span className="block truncate text-right text-xs text-muted-foreground">
-                {messages.noSelection}
-              </span>
-            )}
+            {activeBank ? <QuestionBankStatus bank={activeBank} /> : null}
           </div>
         </header>
         {activeBank ? (
           <Tabs
             value={tab}
             onValueChange={(next) => setTab(next as QuestionBankTab)}
-            className="flex min-h-0 flex-1 flex-col gap-0"
+            className="flex min-h-0 min-w-0 flex-1 flex-col gap-0"
           >
             <TabsContent value="meta" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <QuestionBankMeta key={activeBank.key} bank={activeBank} />
             </TabsContent>
-            <TabsContent value="qsources" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <TabsContent value="qsources" className="min-h-0 min-w-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <QuestionBankSources bank={activeBank} />
             </TabsContent>
             <TabsContent value="analysis" className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

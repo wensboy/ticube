@@ -32,6 +32,8 @@ export function QuestionBankItem({
   const messages = text.questionBank
   const remove = useQuestionBankStore((state) => state.remove)
   const togglePin = useQuestionBankStore((state) => state.togglePin)
+  const syncBank = useQuestionBankStore((state) => state.syncBank)
+  const verifyBank = useQuestionBankStore((state) => state.verifyBank)
   const tagStripRef = useHorizontalWheelScroll<HTMLDivElement>()
 
   return (
@@ -88,7 +90,7 @@ export function QuestionBankItem({
                 <DropdownMenuCheckboxItem
                   closeOnClick
                   checked={Boolean(bank.pinnedAt)}
-                  onCheckedChange={() => togglePin(bank.key)}
+                  onCheckedChange={() => void togglePin(bank.key)}
                 >
                   <PinIcon />
                   {messages.actionPin}
@@ -96,18 +98,18 @@ export function QuestionBankItem({
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void syncBank(bank.key)}>
                   <RefreshCwIcon />
                   {messages.actionSync}
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void verifyBank(bank.key)}>
                   <ShieldCheckIcon />
                   {messages.actionVerify}
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuItem variant="destructive" onClick={() => remove(bank.key)}>
+                <DropdownMenuItem variant="destructive" onClick={() => void remove(bank.key)}>
                   <Trash2Icon />
                   {messages.actionDelete}
                 </DropdownMenuItem>
