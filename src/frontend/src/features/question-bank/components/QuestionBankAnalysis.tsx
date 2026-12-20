@@ -1,6 +1,7 @@
 import type { Locale } from 'date-fns'
 import { enUS, zhCN } from 'date-fns/locale'
-import { useMemo } from 'react'
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   CalendarHeatmap,
@@ -25,6 +26,8 @@ import {
   StatusHeatmapFooter,
   StatusHeatmapLegend,
 } from '@/components/heatmap/status-heatmap'
+import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
   PassRateMetric,
   SourceCoverageMetric,
@@ -36,14 +39,41 @@ import { useLocale, useText } from '@/locales'
 import { heatmapScale } from '@/lib/heatmap'
 import { loadQuestionBankAnalysis } from '@/mocks'
 
-// MetricItem frames one metric: a label, then whatever the metric draws. No divider of its own - the list around it
-// is what separates the rows - and a gap wide enough to keep two metrics from reading as one block.
+/**
+ * MetricItem frames one metric: a header that names it, and the body that draws it.
+ *
+ * The header is the same split the source rows use - the name on the left, the control on the right - and the body
+ * folds away under it, so a bank with six metrics can be read as a list of names until one is worth opening. The body
+ * is unmounted while closed, which is what keeps six charts from measuring themselves in a hidden box.
+ */
 function MetricItem({ title, children }: { title: string; children: ReactNode }) {
+  const text = useText()
+  const messages = text.questionBank
+  // Folded on arrival: the tab opens as a list of names, and a metric is opened when it is worth reading.
+  const [open, setOpen] = useState(false)
+
   return (
-    <section className="flex flex-col gap-2 px-3 py-3">
-      <h2 className="text-xs font-medium text-muted-foreground">{title}</h2>
-      {children}
-    </section>
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <div className="grid grid-cols-2 items-center gap-2 px-3 py-1.5">
+        <h2 className="min-w-0 truncate text-xs font-medium text-muted-foreground">{title}</h2>
+        <div className="flex justify-end">
+          <CollapsibleTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={open ? messages.sourceCollapse : messages.sourceExpand}
+              />
+            }
+          >
+            {open ? <ChevronUpIcon /> : <ChevronDownIcon />}
+          </CollapsibleTrigger>
+        </div>
+      </div>
+      <CollapsibleContent keepMounted={false}>
+        <div className="flex flex-col gap-2 px-3 pb-3">{children}</div>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 

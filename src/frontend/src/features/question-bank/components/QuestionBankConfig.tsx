@@ -23,7 +23,6 @@ export function QuestionBankConfig({ bank }: { bank: QuestionBank }) {
   const text = useText()
   const messages = text.questionBank
   const updateConfig = useQuestionBankStore((state) => state.updateConfig)
-  const [exportPath, setExportPath] = useState(bank.config.exportPath)
   const [endpoint, setEndpoint] = useState(bank.config.updateEndpoint)
   const [interval, setInterval] = useState(String(bank.config.updateInterval))
 
@@ -39,15 +38,7 @@ export function QuestionBankConfig({ bank }: { bank: QuestionBank }) {
     push: messages.configUpdateModePush,
   }
 
-  // Text fields commit on blur: the draft stays local while typing, so a half written path never reaches the store.
-  const commitExportPath = () => {
-    const next = exportPath.trim()
-    setExportPath(next)
-    if (next !== bank.config.exportPath) {
-      updateConfig(bank.key, { exportPath: next })
-    }
-  }
-
+  // Text fields commit on blur: the draft stays local while typing, so a half written value never reaches the store.
   const commitEndpoint = () => {
     const next = endpoint.trim()
     setEndpoint(next)
@@ -68,15 +59,6 @@ export function QuestionBankConfig({ bank }: { bank: QuestionBank }) {
 
   return (
     <div className="divide-y">
-      <Field className="px-3 py-2.5">
-        <FieldLabel htmlFor="config-export-path">{messages.configExportPathLabel}</FieldLabel>
-        <Input
-          id="config-export-path"
-          value={exportPath}
-          onChange={(event) => setExportPath(event.target.value)}
-          onBlur={commitExportPath}
-        />
-      </Field>
       <Field className="px-3 py-2.5">
         <FieldLabel htmlFor="config-verifier">{messages.configVerifierLabel}</FieldLabel>
         <Select

@@ -92,7 +92,6 @@ export const questionBank = {
   metaTagsLabel: 'Tags',
   metaPathLabel: 'Path',
   metaExtraLabel: 'Extra',
-  configExportPathLabel: 'Export path',
   configVerifierLabel: 'Verifier',
   configVerifierStrict: 'Strict',
   configVerifierLenient: 'Lenient',

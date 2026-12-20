@@ -106,10 +106,18 @@ const hideableColumns: ColumnKey[] = [
  * which never scrolls. Capping the inner one is the fix.
  */
 const chunkTableStyles = [
+  // The scroll box is capped in both directions: the height keeps a long source from pushing the panel, and the width
+  // keeps the columns inside the panel. Without the width the table would push the panel wider than the window, and
+  // the columns at the far edge would be cut off instead of scrolled to.
+  'w-full min-w-0 max-w-full',
   '[&>[data-slot=table-container]]:max-h-72',
-  '[&>[data-slot=table-container]]:overflow-y-auto',
-  '[&>[data-slot=table-container]]:[scrollbar-width:none]',
-  '[&>[data-slot=table-container]]:[&::-webkit-scrollbar]:hidden',
+  '[&>[data-slot=table-container]]:w-full',
+  '[&>[data-slot=table-container]]:max-w-full',
+  '[&>[data-slot=table-container]]:overflow-auto',
+  // The horizontal bar is the only way to reach the columns at the far edge, so it stays visible; the vertical one
+  // stays hidden like every other scroll box in the panel.
+  '[&>[data-slot=table-container]]:[&::-webkit-scrollbar:vertical]:hidden',
+  '[&>[data-slot=table-container]]:[&::-webkit-scrollbar:horizontal]:h-1.5',
 ].join(' ')
 
 /**
@@ -137,7 +145,7 @@ export function QuestionBankSources({ bank }: { bank: QuestionBank }) {
   }
 
   return (
-    <div className="divide-y">
+    <div className="w-full min-w-0 max-w-full divide-y">
       {bank.sources.map((source) => (
         <SourceItem
           key={source.key}
@@ -166,7 +174,7 @@ function SourceItem({
   const [open, setOpen] = useState(false)
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
+    <Collapsible open={open} onOpenChange={setOpen} className="w-full min-w-0 max-w-full">
       <div className="flex items-start gap-2 px-3 py-2">
         <FileTextIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -286,9 +294,11 @@ function ChunkTable({
   }, [selectedId])
 
   return (
-    <div className="pb-1">
+    <div className="w-full min-w-0 max-w-full pb-1">
       <div className={chunkTableStyles}>
-        <Table>
+        {/* min-w-max keeps the columns at their natural width: squeezing them to fit is what made the table narrower
+            than its content and pushed the panel instead of scrolling it. */}
+        <Table className="min-w-max">
           <TableHeader className="sticky top-0 z-10 bg-background">
             <TableRow>
               {columns.map((column) => (

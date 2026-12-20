@@ -102,7 +102,11 @@ export function QuestionBankList() {
           className="min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {visibleBanks.length === 0 ? (
-            <p className="p-4 text-sm text-muted-foreground">{messages.emptyList}</p>
+            // The empty shelf is centred in the whole panel, the way the canvas empty state is: a line pinned to the
+            // top corner reads as a missing first row rather than as the state of the list.
+            <div className="flex h-full items-center justify-center p-4">
+              <p className="text-center text-sm text-muted-foreground">{messages.emptyList}</p>
+            </div>
           ) : (
             visibleBanks.map((bank) => (
               <QuestionBankItem

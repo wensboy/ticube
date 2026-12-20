@@ -92,7 +92,6 @@ export const questionBank = {
   metaTagsLabel: '标签',
   metaPathLabel: '路径',
   metaExtraLabel: '拓展信息',
-  configExportPathLabel: '导出路径',
   configVerifierLabel: '校验器',
   configVerifierStrict: '严格',
   configVerifierLenient: '宽松',
