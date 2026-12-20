@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Kbd } from "@/components/ui/kbd"
+import { useLogo } from "@/lib/color-mode"
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -42,9 +43,6 @@ export type TitypeSwitcherLabels = Pick<
   "titypes" | "addTitype" | "update" | "delete" | "empty"
 >
 
-// appIcon is the mark the switcher shows at rest, fixed for every question type.
-const appIcon = "/logo.png"
-
 // TitypeMark renders the row mark: the stored icon when there is one, otherwise the outline glyph that follows the
 // theme. Three lists show the same mark, so it lives in one place.
 function TitypeMark({ icon, className }: { icon: string; className?: string }) {
@@ -58,6 +56,8 @@ function TitypeMark({ icon, className }: { icon: string; className?: string }) {
 // component never holds a list of its own: it loads once, then renders mark, name and shortcut per row.
 export function TitypeSwitcher({ labels }: { labels: TitypeSwitcherLabels }) {
   const { isMobile } = useSidebar()
+  // The app mark follows the colour mode: the two logo files are the same mark drawn for a light and a dark surface.
+  const appIcon = useLogo()
   const titypes = useTitypeStore((state) => state.titypes)
   const selectedKey = useTitypeStore((state) => state.selectedKey)
   const select = useTitypeStore((state) => state.select)

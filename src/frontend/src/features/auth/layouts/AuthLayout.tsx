@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { useLogo } from '@/lib/color-mode'
 import { useText } from '@/locales'
 
 // AuthLayout stacks two layers: the artwork covers the window, and the form floats above it on the left half inside a
@@ -10,6 +11,7 @@ import { useText } from '@/locales'
 // screenful only, and scrolling past it would leave the content on a bare surface.
 export function AuthLayout({ children }: { children: ReactNode }) {
   const text = useText()
+  const logo = useLogo()
 
   return (
     <div className="relative h-svh overflow-hidden">
@@ -26,7 +28,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <div className="relative z-10 flex h-full flex-col gap-4 overflow-y-auto p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link to="/" className="flex items-center gap-2 font-medium">
-            <img src="/logo.png" alt="" className="size-6" />
+            <img src={logo} alt="" className="size-6" />
             {text.common.app.name}
           </Link>
         </div>
