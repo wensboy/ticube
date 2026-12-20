@@ -3,8 +3,8 @@ package engineLog
 import (
 	"encoding/json"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 const (

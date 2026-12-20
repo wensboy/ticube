@@ -5,8 +5,8 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	serviceComponent "github.com/wensboy/lightpc/backend/domain/service/component"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	serviceComponent "github.com/wensboy/ticube/backend/domain/service/component"
 )
 
 var (

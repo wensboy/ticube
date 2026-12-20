@@ -9,9 +9,9 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 var (

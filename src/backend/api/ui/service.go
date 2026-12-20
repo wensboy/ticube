@@ -2,16 +2,16 @@ package ui
 
 import (
 	"github.com/wailsapp/wails/v3/pkg/application"
-	domainRuntime "github.com/wensboy/lightpc/backend/domain/runtime"
-	serviceUserImpl "github.com/wensboy/lightpc/backend/service/biz/user"
-	serviceComponentImpl "github.com/wensboy/lightpc/backend/service/component"
-	serviceGreetImpl "github.com/wensboy/lightpc/backend/service/greet"
-	serviceHelpImpl "github.com/wensboy/lightpc/backend/service/help"
-	serviceLogImpl "github.com/wensboy/lightpc/backend/service/log"
-	serviceNoticeImpl "github.com/wensboy/lightpc/backend/service/notice"
-	servicePerformanceImpl "github.com/wensboy/lightpc/backend/service/performance"
-	serviceSessionImpl "github.com/wensboy/lightpc/backend/service/session"
-	serviceSettingImpl "github.com/wensboy/lightpc/backend/service/setting"
+	domainRuntime "github.com/wensboy/ticube/backend/domain/runtime"
+	serviceUserImpl "github.com/wensboy/ticube/backend/service/biz/user"
+	serviceComponentImpl "github.com/wensboy/ticube/backend/service/component"
+	serviceGreetImpl "github.com/wensboy/ticube/backend/service/greet"
+	serviceHelpImpl "github.com/wensboy/ticube/backend/service/help"
+	serviceLogImpl "github.com/wensboy/ticube/backend/service/log"
+	serviceNoticeImpl "github.com/wensboy/ticube/backend/service/notice"
+	servicePerformanceImpl "github.com/wensboy/ticube/backend/service/performance"
+	serviceSessionImpl "github.com/wensboy/ticube/backend/service/session"
+	serviceSettingImpl "github.com/wensboy/ticube/backend/service/setting"
 )
 
 // RegisterService builds the services the UI talks to and exposes them to the front end.

@@ -10,14 +10,14 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	serviceUser "github.com/wensboy/lightpc/backend/domain/service/biz/user"
-	serviceSession "github.com/wensboy/lightpc/backend/domain/service/session"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	serviceUser "github.com/wensboy/ticube/backend/domain/service/biz/user"
+	serviceSession "github.com/wensboy/ticube/backend/domain/service/session"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 var (

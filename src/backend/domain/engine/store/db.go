@@ -6,7 +6,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
 )
 
 // Command marks every database command.

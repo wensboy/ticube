@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { SettingService as SettingBinding } from '../../bindings/github.com/wensboy/lightpc/backend/service/setting'
-import { Kind } from '../../bindings/github.com/wensboy/lightpc/backend/domain/service/setting/models'
+import { SettingService as SettingBinding } from '../../bindings/github.com/wensboy/ticube/backend/service/setting'
+import { Kind } from '../../bindings/github.com/wensboy/ticube/backend/domain/service/setting/models'
 import type { JsonSchemaNode } from '@/features/settings/models/schema'
 
 // settingPayloadSchema guards the boundary: the renderer only ever sees a payload that passed this check,

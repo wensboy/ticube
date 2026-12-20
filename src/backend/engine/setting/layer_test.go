@@ -5,10 +5,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineSetting "github.com/wensboy/lightpc/backend/domain/engine/setting"
-	engineSettingImpl "github.com/wensboy/lightpc/backend/engine/setting"
-	engineStoreImpl "github.com/wensboy/lightpc/backend/engine/store"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineSetting "github.com/wensboy/ticube/backend/domain/engine/setting"
+	engineSettingImpl "github.com/wensboy/ticube/backend/engine/setting"
+	engineStoreImpl "github.com/wensboy/ticube/backend/engine/store"
 )
 
 // newStore builds a ready file store rooted at root.

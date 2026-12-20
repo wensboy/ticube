@@ -6,7 +6,7 @@ import (
 	"sync"
 
 	"github.com/shirou/gopsutil/v4/process"
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
 )
 
 // MemSample is what one tick measures for the group.

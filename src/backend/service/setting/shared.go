@@ -11,8 +11,8 @@ import (
 
 	gotextfont "github.com/go-text/typesetting/font"
 	ot "github.com/go-text/typesetting/font/opentype"
-	serviceSetting "github.com/wensboy/lightpc/backend/domain/service/setting"
-	"github.com/wensboy/lightpc/backend/internal/cast"
+	serviceSetting "github.com/wensboy/ticube/backend/domain/service/setting"
+	"github.com/wensboy/ticube/backend/internal/cast"
 )
 
 // defaultSchemaPath is used when the configuration does not name a schema resource.

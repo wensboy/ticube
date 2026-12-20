@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"sync"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 var (

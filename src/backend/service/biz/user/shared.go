@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
 )
 
 // configKey is the subtree the account tables are declared under.

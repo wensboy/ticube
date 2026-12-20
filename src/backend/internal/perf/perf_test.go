@@ -3,7 +3,7 @@ package perf
 import (
 	"testing"
 
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
 )
 
 // shipped lists every collector this build can produce, paired with the group it reports.

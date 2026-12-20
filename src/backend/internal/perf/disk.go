@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/shirou/gopsutil/v4/disk"
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
 )
 
 // DiskTraffic is the bytes the machine has read and written across every device.

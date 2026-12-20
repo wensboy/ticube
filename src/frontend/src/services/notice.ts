@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { NoticeService as NoticeBinding } from '../../bindings/github.com/wensboy/lightpc/backend/service/notice'
-import { Level } from '../../bindings/github.com/wensboy/lightpc/backend/domain/service/notice/models'
+import { NoticeService as NoticeBinding } from '../../bindings/github.com/wensboy/ticube/backend/service/notice'
+import { Level } from '../../bindings/github.com/wensboy/ticube/backend/domain/service/notice/models'
 
 // levelSchema mirrors the five severities the engine accepts. The interface draws one icon and one tone per value, so
 // an unknown level would have nothing to render with.

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	domainConfig "github.com/wensboy/lightpc/backend/domain/config"
-	domainConfg "github.com/wensboy/lightpc/backend/domain/context"
+	domainConfig "github.com/wensboy/ticube/backend/domain/config"
+	domainConfg "github.com/wensboy/ticube/backend/domain/context"
 )
 
 // FileSource reads a file once; the document it holds is not rewritten.

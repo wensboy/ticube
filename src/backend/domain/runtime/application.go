@@ -4,10 +4,10 @@ import (
 	"log/slog"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
-	domainApp "github.com/wensboy/lightpc/backend/domain/app"
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	"github.com/wensboy/lightpc/backend/internal/ebus"
+	domainApp "github.com/wensboy/ticube/backend/domain/app"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	"github.com/wensboy/ticube/backend/internal/ebus"
 )
 
 type Runtime interface {

@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"log/slog"
 
-	engineLog "github.com/wensboy/lightpc/backend/domain/engine/log"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
-	interLog "github.com/wensboy/lightpc/backend/internal/log"
+	engineLog "github.com/wensboy/ticube/backend/domain/engine/log"
+	interError "github.com/wensboy/ticube/backend/internal/error"
+	interLog "github.com/wensboy/ticube/backend/internal/log"
 )
 
 const (

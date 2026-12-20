@@ -6,14 +6,14 @@ import (
 	"log/slog"
 	"strings"
 
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	serviceHelp "github.com/wensboy/lightpc/backend/domain/service/help"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	serviceHelp "github.com/wensboy/ticube/backend/domain/service/help"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 // HelpService reads the documentation that ships with the application.

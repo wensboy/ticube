@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"time"
 
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	serviceSession "github.com/wensboy/lightpc/backend/domain/service/session"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	serviceSession "github.com/wensboy/ticube/backend/domain/service/session"
 )
 
 // Every method below is an unexported SessionService method: SQL never leaves this file, and a caller asks for

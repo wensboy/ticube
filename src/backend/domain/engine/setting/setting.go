@@ -1,7 +1,7 @@
 package engineSetting
 
 import (
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
 )
 
 // Layer is one configuration layer. Layers are ordered by priority: a higher index wins and the

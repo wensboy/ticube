@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	serviceUser "github.com/wensboy/lightpc/backend/domain/service/biz/user"
-	serviceSession "github.com/wensboy/lightpc/backend/domain/service/session"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	serviceUser "github.com/wensboy/ticube/backend/domain/service/biz/user"
+	serviceSession "github.com/wensboy/ticube/backend/domain/service/session"
 )
 
 // Every method below is an unexported UserService method: SQL never leaves this file, and a caller asks for an

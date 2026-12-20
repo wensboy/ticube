@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { SessionService as SessionBinding } from '../../bindings/github.com/wensboy/lightpc/backend/service/session'
+import { SessionService as SessionBinding } from '../../bindings/github.com/wensboy/ticube/backend/service/session'
 
 // statusSchema validates the signed in state the backend reports. Every call answers with it, so a caller can
 // replace its local view from any response instead of asking twice.

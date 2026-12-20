@@ -3,8 +3,8 @@ package performance
 import (
 	"time"
 
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 // Error keys published when the performance engine initialises.

@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 func newEngineContext() domainEngine.EngineContext {

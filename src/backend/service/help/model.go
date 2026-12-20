@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	serviceHelp "github.com/wensboy/lightpc/backend/domain/service/help"
+	serviceHelp "github.com/wensboy/ticube/backend/domain/service/help"
 )
 
 // meta is the entity one meta.json decodes into.

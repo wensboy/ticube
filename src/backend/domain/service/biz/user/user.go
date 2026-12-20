@@ -1,7 +1,7 @@
 package serviceUser
 
 import (
-	serviceSession "github.com/wensboy/lightpc/backend/domain/service/session"
+	serviceSession "github.com/wensboy/ticube/backend/domain/service/session"
 )
 
 // UserClient is the surface the account dialog depends on.

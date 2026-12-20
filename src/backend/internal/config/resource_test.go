@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/wensboy/lightpc/backend/internal/config"
+	"github.com/wensboy/ticube/backend/internal/config"
 )
 
 func TestResourceLocalExpandsHome(t *testing.T) {

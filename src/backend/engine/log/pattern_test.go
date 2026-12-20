@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"testing"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
 )
 
 func TestPatternLogRoutesByGlob(t *testing.T) {

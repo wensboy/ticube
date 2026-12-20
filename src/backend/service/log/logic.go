@@ -9,15 +9,15 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	domainConfig "github.com/wensboy/lightpc/backend/domain/config"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	serviceLog "github.com/wensboy/lightpc/backend/domain/service/log"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
-	interLog "github.com/wensboy/lightpc/backend/internal/log"
+	domainConfig "github.com/wensboy/ticube/backend/domain/config"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	serviceLog "github.com/wensboy/ticube/backend/domain/service/log"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
+	interLog "github.com/wensboy/ticube/backend/internal/log"
 )
 
 var (

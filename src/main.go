@@ -4,8 +4,8 @@ import (
 	"embed"
 	"os"
 
-	"github.com/wensboy/lightpc/backend/api/cmd"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
+	"github.com/wensboy/ticube/backend/api/cmd"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
 )
 
 //go:embed all:frontend/dist

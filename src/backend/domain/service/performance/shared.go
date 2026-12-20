@@ -1,6 +1,6 @@
 package servicePerformance
 
-import interError "github.com/wensboy/lightpc/backend/internal/error"
+import interError "github.com/wensboy/ticube/backend/internal/error"
 
 // Error keys published by the performance service during Init.
 const (

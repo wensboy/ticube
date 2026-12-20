@@ -1,4 +1,4 @@
-import { GreetService as GreetBinding } from '../../bindings/github.com/wensboy/lightpc/backend/service/greet'
+import { GreetService as GreetBinding } from '../../bindings/github.com/wensboy/ticube/backend/service/greet'
 
 /** GreetService is the sample service the shell uses to exercise the log routes. */
 export interface GreetService {

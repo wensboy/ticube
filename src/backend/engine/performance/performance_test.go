@@ -3,9 +3,9 @@ package enginePerformanceImpl
 import (
 	"testing"
 
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
 )
 
 // stubCollector records what the engine asked of it.

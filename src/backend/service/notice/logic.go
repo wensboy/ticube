@@ -5,13 +5,13 @@ import (
 	"log/slog"
 	"sync"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineNotice "github.com/wensboy/lightpc/backend/domain/engine/notice"
-	engineSetting "github.com/wensboy/lightpc/backend/domain/engine/setting"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	serviceNotice "github.com/wensboy/lightpc/backend/domain/service/notice"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineNotice "github.com/wensboy/ticube/backend/domain/engine/notice"
+	engineSetting "github.com/wensboy/ticube/backend/domain/engine/setting"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	serviceNotice "github.com/wensboy/ticube/backend/domain/service/notice"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 var (

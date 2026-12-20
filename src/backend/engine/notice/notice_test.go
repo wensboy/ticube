@@ -3,10 +3,10 @@ package engineNoticeImpl
 import (
 	"testing"
 
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineNotice "github.com/wensboy/lightpc/backend/domain/engine/notice"
-	"github.com/wensboy/lightpc/backend/internal/ebus"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineNotice "github.com/wensboy/ticube/backend/domain/engine/notice"
+	"github.com/wensboy/ticube/backend/internal/ebus"
 )
 
 // newEngine builds an engine with the given ring length and a bus a test can observe.

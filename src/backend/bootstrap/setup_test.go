@@ -3,10 +3,10 @@ package bootstrap
 import (
 	"testing"
 
-	domainConfig "github.com/wensboy/lightpc/backend/domain/config"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainConfig "github.com/wensboy/ticube/backend/domain/config"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 type stubSource struct {

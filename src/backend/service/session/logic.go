@@ -8,16 +8,16 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineNotice "github.com/wensboy/lightpc/backend/domain/engine/notice"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	serviceSession "github.com/wensboy/lightpc/backend/domain/service/session"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineNotice "github.com/wensboy/ticube/backend/domain/engine/notice"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	serviceSession "github.com/wensboy/ticube/backend/domain/service/session"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 // SessionService owns the accounts and the live pairs.

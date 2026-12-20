@@ -3,14 +3,14 @@ package serviceSessionImpl
 import (
 	"crypto/rand"
 	"encoding/hex"
-	engineNotice "github.com/wensboy/lightpc/backend/domain/engine/notice"
+	engineNotice "github.com/wensboy/ticube/backend/domain/engine/notice"
 	"log/slog"
 	"time"
 
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	serviceSession "github.com/wensboy/lightpc/backend/domain/service/session"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	serviceSession "github.com/wensboy/ticube/backend/domain/service/session"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 // Action is one entry of the session history. The four values are the ones the check constraint on the column

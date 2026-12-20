@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 const (

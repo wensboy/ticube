@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strings"
 
-	serviceLog "github.com/wensboy/lightpc/backend/domain/service/log"
-	interLog "github.com/wensboy/lightpc/backend/internal/log"
+	serviceLog "github.com/wensboy/ticube/backend/domain/service/log"
+	interLog "github.com/wensboy/ticube/backend/internal/log"
 )
 
 // configKey is the subtree the service reads. Everything it needs is there: the document is the default, so there is no

@@ -1,10 +1,10 @@
 package runtime
 
 import (
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	"github.com/wensboy/lightpc/backend/internal/ebus"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	"github.com/wensboy/ticube/backend/internal/ebus"
 )
 
 // ServiceRuntime owns the lifecycle of every service. A service holds no state of its own beyond a cache; it arranges

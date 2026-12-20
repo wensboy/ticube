@@ -1,9 +1,9 @@
 package service
 
 import (
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
 )
 
 type ServiceContext struct {

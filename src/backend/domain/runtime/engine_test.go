@@ -5,10 +5,10 @@ import (
 	"slices"
 	"testing"
 
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 type stubEngine struct {

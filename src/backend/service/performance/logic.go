@@ -6,14 +6,14 @@ import (
 	"sync"
 	"time"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
-	engineSetting "github.com/wensboy/lightpc/backend/domain/engine/setting"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	servicePerformance "github.com/wensboy/lightpc/backend/domain/service/performance"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
+	engineSetting "github.com/wensboy/ticube/backend/domain/engine/setting"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	servicePerformance "github.com/wensboy/ticube/backend/domain/service/performance"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 var (

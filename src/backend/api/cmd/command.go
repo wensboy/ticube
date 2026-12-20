@@ -4,8 +4,8 @@ import (
 	"context"
 
 	"github.com/urfave/cli/v3"
-	"github.com/wensboy/lightpc/backend/bootstrap"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
+	"github.com/wensboy/ticube/backend/bootstrap"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
 )
 
 func setupCommand(root *cli.Command, appCtx domainContext.AppContext) {

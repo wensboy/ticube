@@ -1,8 +1,8 @@
 package engine
 
 import (
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
 )
 
 const (

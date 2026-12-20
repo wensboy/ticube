@@ -6,10 +6,10 @@ import (
 	"sync"
 	"time"
 
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineNotice "github.com/wensboy/lightpc/backend/domain/engine/notice"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineNotice "github.com/wensboy/ticube/backend/domain/engine/notice"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 var (

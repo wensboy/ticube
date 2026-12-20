@@ -3,10 +3,10 @@ package bootstrap
 import (
 	"fmt"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineNotice "github.com/wensboy/lightpc/backend/domain/engine/notice"
-	domainRuntime "github.com/wensboy/lightpc/backend/domain/runtime"
-	"github.com/wensboy/lightpc/backend/internal/cast"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineNotice "github.com/wensboy/ticube/backend/domain/engine/notice"
+	domainRuntime "github.com/wensboy/ticube/backend/domain/runtime"
+	"github.com/wensboy/ticube/backend/internal/cast"
 )
 
 // announceEngineFailure reports a failed lifecycle through the notice engine.

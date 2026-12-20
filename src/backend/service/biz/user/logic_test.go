@@ -11,14 +11,14 @@ import (
 	"github.com/jmoiron/sqlx"
 	"golang.org/x/crypto/bcrypt"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	serviceUser "github.com/wensboy/lightpc/backend/domain/service/biz/user"
-	serviceSession "github.com/wensboy/lightpc/backend/domain/service/session"
-	engineStoreImpl "github.com/wensboy/lightpc/backend/engine/store"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
-	serviceUserImpl "github.com/wensboy/lightpc/backend/service/biz/user"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	serviceUser "github.com/wensboy/ticube/backend/domain/service/biz/user"
+	serviceSession "github.com/wensboy/ticube/backend/domain/service/session"
+	engineStoreImpl "github.com/wensboy/ticube/backend/engine/store"
+	interError "github.com/wensboy/ticube/backend/internal/error"
+	serviceUserImpl "github.com/wensboy/ticube/backend/service/biz/user"
 )
 
 // The migration lives next to the data directory rather than in this package: the test applies the very file the

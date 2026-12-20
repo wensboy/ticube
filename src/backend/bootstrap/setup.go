@@ -5,16 +5,16 @@ import (
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
-	domainApp "github.com/wensboy/lightpc/backend/domain/app"
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainConfig "github.com/wensboy/lightpc/backend/domain/config"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	domainRuntime "github.com/wensboy/lightpc/backend/domain/runtime"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	domainApp "github.com/wensboy/ticube/backend/domain/app"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainConfig "github.com/wensboy/ticube/backend/domain/config"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	domainRuntime "github.com/wensboy/ticube/backend/domain/runtime"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 func SetupConfig(eCtx domainContext.EmbedContext) *config.Config {

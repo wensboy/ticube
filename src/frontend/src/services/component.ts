@@ -1,4 +1,4 @@
-import { ComponentService as ComponentBinding } from '../../bindings/github.com/wensboy/lightpc/backend/service/component'
+import { ComponentService as ComponentBinding } from '../../bindings/github.com/wensboy/ticube/backend/service/component'
 
 /**
  * ComponentService is the contract for the native interactions the web view cannot perform itself.

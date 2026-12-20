@@ -3,11 +3,11 @@ package servicePerformanceImpl
 import (
 	"testing"
 
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	servicePerformance "github.com/wensboy/lightpc/backend/domain/service/performance"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	servicePerformance "github.com/wensboy/ticube/backend/domain/service/performance"
 )
 
 // stubCollector answers with whatever it was built with.

@@ -3,7 +3,7 @@ package config
 import (
 	"sync"
 
-	domainConfig "github.com/wensboy/lightpc/backend/domain/config"
+	domainConfig "github.com/wensboy/ticube/backend/domain/config"
 )
 
 // Config looks values up across every source, in priority order.

@@ -3,10 +3,10 @@ package serviceGreetImpl
 import (
 	"log/slog"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineLog "github.com/wensboy/lightpc/backend/domain/engine/log"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
-	"github.com/wensboy/lightpc/backend/internal/cast"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineLog "github.com/wensboy/ticube/backend/domain/engine/log"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
+	"github.com/wensboy/ticube/backend/internal/cast"
 )
 
 // GreetService is a sample service: it holds the smallest field set a service needs and shows the lifecycle shape.

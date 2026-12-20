@@ -6,7 +6,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	serviceLog "github.com/wensboy/lightpc/backend/domain/service/log"
+	serviceLog "github.com/wensboy/ticube/backend/domain/service/log"
 )
 
 // latest returns the newest records of one listener from since onwards.

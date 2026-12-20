@@ -4,10 +4,10 @@ import (
 	"io/fs"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
-	"github.com/wensboy/lightpc/backend/api/ui"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainRuntime "github.com/wensboy/lightpc/backend/domain/runtime"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
+	"github.com/wensboy/ticube/backend/api/ui"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainRuntime "github.com/wensboy/ticube/backend/domain/runtime"
+	interError "github.com/wensboy/ticube/backend/internal/error"
 )
 
 func Boot(bootCtx domainContext.BootContext) error {

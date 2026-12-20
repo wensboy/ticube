@@ -9,12 +9,12 @@ import (
 
 	"github.com/jmoiron/sqlx"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineLog "github.com/wensboy/lightpc/backend/domain/engine/log"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
-	interLog "github.com/wensboy/lightpc/backend/internal/log"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineLog "github.com/wensboy/ticube/backend/domain/engine/log"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
+	interLog "github.com/wensboy/ticube/backend/internal/log"
 )
 
 // handlersFor opens every output of one entry and returns the bound handlers.

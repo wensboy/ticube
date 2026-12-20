@@ -6,10 +6,10 @@ import (
 	"os"
 
 	"github.com/urfave/cli/v3"
-	"github.com/wensboy/lightpc/backend/bootstrap"
-	domainConfig "github.com/wensboy/lightpc/backend/domain/config"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	"github.com/wensboy/lightpc/backend/internal/cast"
+	"github.com/wensboy/ticube/backend/bootstrap"
+	domainConfig "github.com/wensboy/ticube/backend/domain/config"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	"github.com/wensboy/ticube/backend/internal/cast"
 )
 
 // Execute runs the program with the given embedded context and answers the exit code.

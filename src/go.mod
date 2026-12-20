@@ -1,4 +1,4 @@
-module github.com/wensboy/lightpc
+module github.com/wensboy/ticube
 
 go 1.26.0
 

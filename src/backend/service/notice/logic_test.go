@@ -3,9 +3,9 @@ package serviceNoticeImpl
 import (
 	"testing"
 
-	engineNotice "github.com/wensboy/lightpc/backend/domain/engine/notice"
-	engineSetting "github.com/wensboy/lightpc/backend/domain/engine/setting"
-	serviceNotice "github.com/wensboy/lightpc/backend/domain/service/notice"
+	engineNotice "github.com/wensboy/ticube/backend/domain/engine/notice"
+	engineSetting "github.com/wensboy/ticube/backend/domain/engine/setting"
+	serviceNotice "github.com/wensboy/ticube/backend/domain/service/notice"
 )
 
 // stubRing stands in for the engine: it answers with whatever it was handed, newest first.

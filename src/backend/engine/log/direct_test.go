@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"testing"
 
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineLog "github.com/wensboy/lightpc/backend/domain/engine/log"
-	"github.com/wensboy/lightpc/backend/internal/cast"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineLog "github.com/wensboy/ticube/backend/domain/engine/log"
+	"github.com/wensboy/ticube/backend/internal/cast"
 )
 
 func TestDirectLogRegistersHandler(t *testing.T) {

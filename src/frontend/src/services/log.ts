@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { LogService as LogBinding } from '../../bindings/github.com/wensboy/lightpc/backend/service/log'
+import { LogService as LogBinding } from '../../bindings/github.com/wensboy/ticube/backend/service/log'
 
 // recordSchema validates one row the backend returns. Level is the slog.Level value unchanged, so it stays a number
 // here and is turned into a name only where it is rendered.

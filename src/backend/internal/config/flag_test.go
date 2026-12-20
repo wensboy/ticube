@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/urfave/cli/v3"
-	domainConfig "github.com/wensboy/lightpc/backend/domain/config"
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
+	domainConfig "github.com/wensboy/ticube/backend/domain/config"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
 )
 
 func TestParseFlagByType(t *testing.T) {

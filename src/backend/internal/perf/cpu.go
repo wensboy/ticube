@@ -7,7 +7,7 @@ import (
 	"sync"
 
 	"github.com/shirou/gopsutil/v4/process"
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
 )
 
 // CPUTimes is the raw processor time a process has used, split by the state it was in.

@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"time"
 
-	serviceSession "github.com/wensboy/lightpc/backend/domain/service/session"
+	serviceSession "github.com/wensboy/ticube/backend/domain/service/session"
 )
 
 // UserDao maps a row of users.

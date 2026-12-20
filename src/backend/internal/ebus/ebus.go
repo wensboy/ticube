@@ -3,7 +3,7 @@ package ebus
 import (
 	"sync"
 
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
 )
 
 // EventBus delivers payloads to the handlers subscribed to a name.

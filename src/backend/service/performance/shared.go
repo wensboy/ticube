@@ -3,8 +3,8 @@ package servicePerformanceImpl
 import (
 	"time"
 
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
-	servicePerformance "github.com/wensboy/lightpc/backend/domain/service/performance"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
+	servicePerformance "github.com/wensboy/ticube/backend/domain/service/performance"
 )
 
 const (

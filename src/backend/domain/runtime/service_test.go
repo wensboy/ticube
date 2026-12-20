@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	domainService "github.com/wensboy/lightpc/backend/domain/service"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	domainService "github.com/wensboy/ticube/backend/domain/service"
 )
 
 type stubService struct {

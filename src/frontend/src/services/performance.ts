@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { PerformanceService as PerformanceBinding } from '../../bindings/github.com/wensboy/lightpc/backend/service/performance'
-import { Group } from '../../bindings/github.com/wensboy/lightpc/backend/domain/service/performance/models'
+import { PerformanceService as PerformanceBinding } from '../../bindings/github.com/wensboy/ticube/backend/service/performance'
+import { Group } from '../../bindings/github.com/wensboy/ticube/backend/domain/service/performance/models'
 
 // groupSchema mirrors the four resource groups this build collects.
 const groupSchema = z.enum(['cpu', 'mem', 'disk', 'net'])

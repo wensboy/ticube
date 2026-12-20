@@ -1,6 +1,6 @@
 package perf
 
-import enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
+import enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
 
 // keepReadings drops the readings the document did not name.
 //

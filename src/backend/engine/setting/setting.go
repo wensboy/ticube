@@ -10,14 +10,14 @@ import (
 	"sync"
 	"time"
 
-	domainBus "github.com/wensboy/lightpc/backend/domain/bus"
-	domainEngine "github.com/wensboy/lightpc/backend/domain/engine"
-	engineSetting "github.com/wensboy/lightpc/backend/domain/engine/setting"
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	"github.com/wensboy/lightpc/backend/internal/cast"
-	"github.com/wensboy/lightpc/backend/internal/config"
-	interError "github.com/wensboy/lightpc/backend/internal/error"
-	"github.com/wensboy/lightpc/backend/internal/monitor"
+	domainBus "github.com/wensboy/ticube/backend/domain/bus"
+	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
+	engineSetting "github.com/wensboy/ticube/backend/domain/engine/setting"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	"github.com/wensboy/ticube/backend/internal/cast"
+	"github.com/wensboy/ticube/backend/internal/config"
+	interError "github.com/wensboy/ticube/backend/internal/error"
+	"github.com/wensboy/ticube/backend/internal/monitor"
 )
 
 // defaultWatchInterval is used when no explicit interval is configured.

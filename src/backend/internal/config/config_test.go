@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	domainContext "github.com/wensboy/lightpc/backend/domain/context"
+	domainContext "github.com/wensboy/ticube/backend/domain/context"
 )
 
 func TestFileSourceParseAndLookup(t *testing.T) {

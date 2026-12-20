@@ -14,8 +14,8 @@ import (
 	"github.com/jmoiron/sqlx"
 	_ "github.com/mattn/go-sqlite3"
 
-	engineStore "github.com/wensboy/lightpc/backend/domain/engine/store"
-	"github.com/wensboy/lightpc/backend/internal/config"
+	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
+	"github.com/wensboy/ticube/backend/internal/config"
 )
 
 // dbConfig is one entry of runtime.store.db.sql. Options are appended to the DSN as query parameters, which

@@ -1,6 +1,6 @@
 package notice
 
-import interError "github.com/wensboy/lightpc/backend/internal/error"
+import interError "github.com/wensboy/ticube/backend/internal/error"
 
 const (
 	// ErrKeyInvalidArgument reports a notice without a title, or with a level the interface cannot render.

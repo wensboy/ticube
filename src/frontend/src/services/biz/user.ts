@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { UserService as UserBinding } from '../../../bindings/github.com/wensboy/lightpc/backend/service/biz/user'
+import { UserService as UserBinding } from '../../../bindings/github.com/wensboy/ticube/backend/service/biz/user'
 import type { AuthMeta } from '@/services/session'
 
 // genderSchema mirrors the check constraint on user_profiles.gender, including the empty default.

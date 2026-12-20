@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { HelpService as HelpBinding } from '../../bindings/github.com/wensboy/lightpc/backend/service/help'
+import { HelpService as HelpBinding } from '../../bindings/github.com/wensboy/ticube/backend/service/help'
 
 // docsItemSchema validates one document entry of the table of contents.
 const docsItemSchema = z.object({

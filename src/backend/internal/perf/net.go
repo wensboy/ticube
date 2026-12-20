@@ -7,7 +7,7 @@ import (
 
 	"github.com/shirou/gopsutil/v4/net"
 	"github.com/shirou/gopsutil/v4/process"
-	enginePerformance "github.com/wensboy/lightpc/backend/domain/engine/performance"
+	enginePerformance "github.com/wensboy/ticube/backend/domain/engine/performance"
 )
 
 // NetTraffic is the bytes the machine has sent and received across every interface.

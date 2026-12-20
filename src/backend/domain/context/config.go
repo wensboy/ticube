@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"log/slog"
 
-	domainConfig "github.com/wensboy/lightpc/backend/domain/config"
+	domainConfig "github.com/wensboy/ticube/backend/domain/config"
 )
 
 type ConfigContext domainConfig.Source
