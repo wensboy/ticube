@@ -45,7 +45,7 @@ func RunGui(appCtx domainContext.AppContext) error {
 
 	serviceRuntime := domainRuntime.NewServiceRuntime().WithAppRuntime(appRuntime)
 
-	opt := ui.RegisterService(serviceRuntime)
+	opt := ui.RegisterService(cfg, serviceRuntime)
 	if dist, ok := appCtx.EmbedContext["/frontend/dist"]; ok && dist != nil {
 		if assets, err := fs.Sub(dist, "frontend/dist"); err == nil {
 			opt.Assets = application.AssetOptions{
