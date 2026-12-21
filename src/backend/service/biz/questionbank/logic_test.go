@@ -15,6 +15,7 @@ import (
 	engineStore "github.com/wensboy/ticube/backend/domain/engine/store"
 	domainService "github.com/wensboy/ticube/backend/domain/service"
 	serviceQuestionBank "github.com/wensboy/ticube/backend/domain/service/biz/questionbank"
+	serviceQuestionType "github.com/wensboy/ticube/backend/domain/service/biz/questiontype"
 	engineStoreImpl "github.com/wensboy/ticube/backend/engine/store"
 )
 
@@ -39,14 +40,24 @@ const (
 	questionBankMigration = "../../../../data/migrate/sqlite/3_question_bank.up.sql"
 )
 
+var testQuestionTypeInternal = []map[string]any{
+	{"icon": "circle-dot", "key": "single.choice", "name": "单选", "description": "有且仅有一个正确选项", "shortcut": ""},
+	{"icon": "list-checks", "key": "multiple.choice", "name": "多选", "description": "有多个正确选项", "shortcut": ""},
+	{"icon": "check-check", "key": "judgement.choice", "name": "判断", "description": "true or false问题", "shortcut": ""},
+	{"icon": "text-cursor-input", "key": "fill", "name": "填空", "description": "填入正确答案", "shortcut": ""},
+	{"icon": "align-left", "key": "descriptive", "name": "表述", "description": "简答, 计算, 陈述", "shortcut": ""},
+	{"icon": "code", "key": "program", "name": "程序", "description": "编写符合要求的程序", "shortcut": ""},
+}
+
 func testConfig(root string) stubConfig {
+	internal := make([]any, 0, len(testQuestionTypeInternal))
+	for _, entry := range testQuestionTypeInternal {
+		internal = append(internal, entry)
+	}
 	return stubConfig{
 		configKey: map[string]any{
 			"root":     "local://" + root,
 			"database": "ref://" + testDatabaseKey,
-			"titypes": []any{
-				"single.choice", "multiple.choice", "judgement.choice", "fill", "descriptive", "program",
-			},
 			"export": map[string]any{
 				"dir": "local://" + filepath.Join(root, "exports"),
 				"format": map[string]any{
@@ -58,6 +69,9 @@ func testConfig(root string) stubConfig {
 				"requiredDocuments":   []any{"preceding", "question", "following", "answer"},
 				"requireDocumentJSON": true,
 			},
+		},
+		serviceQuestionType.ConfigKey: map[string]any{
+			"internal": internal,
 		},
 	}
 }
@@ -178,9 +192,10 @@ func TestInitPreparesRoot(t *testing.T) {
 	if err != nil || !info.IsDir() {
 		t.Fatalf("root directory was not created: %v", err)
 	}
-	for _, titype := range serviceQuestionBank.SupportedTitypes {
-		if _, known := service.titypes[titype]; !known {
-			t.Errorf("titype %q was not kept by the service", titype)
+	for _, entry := range testQuestionTypeInternal {
+		qtype, _ := entry["key"].(string)
+		if _, known := service.qtypes[qtype]; !known {
+			t.Errorf("qtype %q was not kept by the service", qtype)
 		}
 	}
 
@@ -240,8 +255,8 @@ func TestListSourcesAndChunks(t *testing.T) {
 		t.Fatalf("sources = %d, want 5", len(sources))
 	}
 	// The manifest spells it single_choice; the map turns it into the value the parser supports.
-	if sources[0].Titype != "single.choice" {
-		t.Errorf("first source titype = %q", sources[0].Titype)
+	if sources[0].Qtype != "single.choice" {
+		t.Errorf("first source qtype = %q", sources[0].Qtype)
 	}
 
 	chunks, err := service.ListChunks(serviceQuestionBank.ChunkQueryDto{UID: testUID, BankKey: key, SourceKey: sources[0].Key})
@@ -389,15 +404,15 @@ func TestVerifyReportsBrokenQuestion(t *testing.T) {
 	}
 }
 
-// TestVerifyReportsUnknownTitype checks that a source whose mapped type is not in the configured set is reported.
-func TestVerifyReportsUnknownTitype(t *testing.T) {
+// TestVerifyReportsUnknownQtype checks that a source whose mapped type is not in the configured set is reported.
+func TestVerifyReportsUnknownQtype(t *testing.T) {
 	copyRoot := copyBank(t, exampleBank(t))
 	manifestPath := filepath.Join(copyRoot, "manifest.yaml")
 	content, err := os.ReadFile(manifestPath)
 	if err != nil {
 		t.Fatalf("read manifest: %v", err)
 	}
-	updated := strings.Replace(string(content), `titype: "single_choice"`, `titype: "unknown.type"`, 1)
+	updated := strings.Replace(string(content), `qtype: "single_choice"`, `qtype: "unknown.type"`, 1)
 	if updated == string(content) {
 		t.Fatal("example manifest does not carry the expected source type")
 	}
@@ -420,12 +435,12 @@ func TestVerifyReportsUnknownTitype(t *testing.T) {
 	}
 	found := false
 	for _, finding := range result.Findings {
-		if finding.Scope == "source" && strings.Contains(finding.Message, "unknown titype") {
+		if finding.Scope == "source" && strings.Contains(finding.Message, "unknown qtype") {
 			found = true
 		}
 	}
 	if !found {
-		t.Errorf("no finding names the unknown titype: %+v", result.Findings)
+		t.Errorf("no finding names the unknown qtype: %+v", result.Findings)
 	}
 }
 

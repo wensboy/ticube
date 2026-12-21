@@ -45,39 +45,16 @@ var Errors = []interError.Option{
 	{Key: ErrKeyNotAuthenticated, Code: interError.ErrCodeNotExist, Msg: "questionbank: not signed in"},
 }
 
-// Titypes the parser supports, as the design doc encodes them.
-const (
-	TitypeSingleChoice    = "single.choice"
-	TitypeMultipleChoice  = "multiple.choice"
-	TitypeJudgementChoice = "judgement.choice"
-	TitypeFill            = "fill"
-	TitypeDescriptive     = "descriptive"
-	TitypeProgram         = "program"
-)
-
-// SupportedTitypes lists the question types a bank may declare after its map has been applied.
-var SupportedTitypes = []string{
-	TitypeSingleChoice,
-	TitypeMultipleChoice,
-	TitypeJudgementChoice,
-	TitypeFill,
-	TitypeDescriptive,
-	TitypeProgram,
-}
-
-// Config is the runtime.services.questionbank subtree.
+// Config is the runtime.services.questionBank subtree.
 //
-// It is the service's whole tuning surface: the directory its file system work lives under, the standard question
-// types the code supports, what an export falls back on, and which documents a question must have to pass a check.
-// Nothing below is hard coded in the implementation, so a build can ship a different arrangement without a code change.
+// It is the service's whole tuning surface: the directory its file system work lives under, the database that holds
+// its rows, what an export falls back on, and which documents a question must have to pass a check. Question type
+// definitions live under the question type service instead.
 type Config struct {
 	// Root is the root directory the service reads and writes banks under, written as a local:// resource path.
 	Root string `json:"root"`
 	// Database is a ref resource naming the database instance that holds the question bank rows.
 	Database string `json:"database"`
-	// Titypes lists the standard question types the code supports. However a bank spells a type, the manifest's map
-	// has to resolve it onto one of these values.
-	Titypes []string `json:"titypes"`
 	// Export holds the export values the interface echoes and the writer falls back on.
 	Export ExportConfig `json:"export"`
 	// Verify holds the rules a bank is checked against.
@@ -142,8 +119,8 @@ type SourceDto struct {
 	Key         string `json:"key"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
-	// Titype is the question type after the manifest's map has been applied.
-	Titype string `json:"titype"`
+	// Qtype is the question type after the manifest's map has been applied.
+	Qtype string `json:"qtype"`
 	// Count is how many questions the source holds.
 	Count int `json:"count"`
 }
@@ -151,8 +128,8 @@ type SourceDto struct {
 // ChunkDto is one question: its four documents, and the practice marks a reader puts on it.
 type ChunkDto struct {
 	ID string `json:"id"`
-	// Titype is the source's type, repeated here because a question is listed without its source.
-	Titype string `json:"titype"`
+	// Qtype is the source's type, repeated here because a question is listed without its source.
+	Qtype string `json:"qtype"`
 	// Question is the first line of the question document, which is what a list row prints.
 	Question string `json:"question"`
 	// The four documents as the JSON text they are stored as.

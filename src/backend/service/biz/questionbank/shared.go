@@ -16,7 +16,7 @@ func filepathAbs(path string) (string, error) {
 }
 
 // configKey is the subtree the service reads.
-const configKey = "default.runtime.services.questionbank"
+const configKey = "default.runtime.services.questionBank"
 
 // documentNames are the four files every question directory holds, in the order the manifest names them.
 var documentNames = []string{"preceding", "question", "following", "answer"}
@@ -107,12 +107,12 @@ func resolveLocalPath(value string) (string, error) {
 	return resource.FsPath()
 }
 
-// mappedTitype applies the bank's map, answering the value as written when the map does not name it.
+// mappedQtype applies the bank's map, answering the value as written when the map does not name it.
 //
 // A bank may spell a type several ways - single_choice, coding, code - while the code supports one spelling of each.
 // An unmapped spelling is passed through rather than dropped: the parser checks the result against the configured
 // standard set and reports an unknown type as a finding.
-func mappedTitype(bank map[string]string, value string) string {
+func mappedQtype(bank map[string]string, value string) string {
 	if mapped, ok := bank[value]; ok && mapped != "" {
 		return mapped
 	}

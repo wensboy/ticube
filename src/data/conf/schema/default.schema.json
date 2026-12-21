@@ -612,14 +612,13 @@
                                 }
                             }
                         },
-                        "questionbank": {
+                        "questionBank": {
                             "type": "object",
                             "additionalProperties": false,
                             "description": "Question bank service configuration.",
                             "required": [
                                 "root",
                                 "database",
-                                "titypes",
                                 "export"
                             ],
                             "properties": {
@@ -632,22 +631,6 @@
                                     "type": "string",
                                     "pattern": "^ref://.+",
                                     "description": "A ref resource naming the database instance that holds the question bank rows. The service resolves it through the engine that exposes it rather than reading a connection string of its own."
-                                },
-                                "titypes": {
-                                    "type": "array",
-                                    "description": "Question types the code supports. However a bank spells its types, every question source has to map onto one of these values.",
-                                    "minItems": 1,
-                                    "items": {
-                                        "type": "string",
-                                        "enum": [
-                                            "single.choice",
-                                            "multiple.choice",
-                                            "judgement.choice",
-                                            "fill",
-                                            "descriptive",
-                                            "program"
-                                        ]
-                                    }
                                 },
                                 "export": {
                                     "type": "object",
@@ -695,6 +678,55 @@
                                                     ],
                                                     "description": "Archive format the dialog preselects."
                                                 }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "questionType": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "description": "Question type service configuration.",
+                            "required": [
+                                "internal"
+                            ],
+                            "properties": {
+                                "internal": {
+                                    "type": "array",
+                                    "description": "Built-in question types defined by configuration. When the enableInternal setting is on, the service maps them into the list beside the user rows.",
+                                    "items": {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "required": [
+                                            "icon",
+                                            "key",
+                                            "name",
+                                            "description",
+                                            "shortcut"
+                                        ],
+                                        "properties": {
+                                            "icon": {
+                                                "type": "string",
+                                                "description": "Icon name or path used to draw the type mark."
+                                            },
+                                            "key": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Unique key a question bank source qtype maps onto."
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "minLength": 1,
+                                                "description": "Display name of the question type."
+                                            },
+                                            "description": {
+                                                "type": "string",
+                                                "description": "Short description shown under the name."
+                                            },
+                                            "shortcut": {
+                                                "type": "string",
+                                                "description": "Keyboard shortcut hint printed beside the type."
                                             }
                                         }
                                     }

@@ -12,14 +12,15 @@ import (
 
 // testParser builds the directory parser with the same rules the service runs with.
 func testParser() *DirectoryParser {
-	titypes := make(map[string]struct{}, len(serviceQuestionBank.SupportedTitypes))
-	for _, titype := range serviceQuestionBank.SupportedTitypes {
-		titypes[titype] = struct{}{}
+	keys := []string{"single.choice", "multiple.choice", "judgement.choice", "fill", "descriptive", "program"}
+	qtypes := make(map[string]struct{}, len(keys))
+	for _, qtype := range keys {
+		qtypes[qtype] = struct{}{}
 	}
 	return NewDirectoryParser(serviceQuestionBank.VerifyConfig{
 		RequiredDocuments:   documentNames,
 		RequireDocumentJSON: true,
-	}, titypes)
+	}, qtypes)
 }
 
 // TestDirectoryParserRoundTrip checks that the directory parser serializes a bank into an object and deserializes that
@@ -60,8 +61,8 @@ func TestDirectoryParserRoundTrip(t *testing.T) {
 	if !reflect.DeepEqual(expected.config, actual.config) {
 		t.Errorf("config changed: %+v vs %+v", expected.config, actual.config)
 	}
-	if !reflect.DeepEqual(expected.titypesMap, actual.titypesMap) {
-		t.Errorf("titypesMap changed: %v vs %v", expected.titypesMap, actual.titypesMap)
+	if !reflect.DeepEqual(expected.qtypesMap, actual.qtypesMap) {
+		t.Errorf("qtypesMap changed: %v vs %v", expected.qtypesMap, actual.qtypesMap)
 	}
 	if expected.qsourcesPath != actual.qsourcesPath {
 		t.Errorf("qsources path changed: %q vs %q", expected.qsourcesPath, actual.qsourcesPath)
@@ -72,7 +73,7 @@ func TestDirectoryParserRoundTrip(t *testing.T) {
 	for index, source := range expected.sources {
 		rebuilt := actual.sources[index]
 		if source.key != rebuilt.key || source.name != rebuilt.name || source.path != rebuilt.path ||
-			source.description != rebuilt.description || source.titype != rebuilt.titype {
+			source.description != rebuilt.description || source.qtype != rebuilt.qtype {
 			t.Errorf("source %d changed:\nfirst  = %+v\nsecond = %+v", index, *source, *rebuilt)
 		}
 		if !reflect.DeepEqual(source.groups, rebuilt.groups) {

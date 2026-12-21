@@ -16,6 +16,7 @@ import (
 	domainEngine "github.com/wensboy/ticube/backend/domain/engine"
 	domainService "github.com/wensboy/ticube/backend/domain/service"
 	serviceQuestionBank "github.com/wensboy/ticube/backend/domain/service/biz/questionbank"
+	serviceQuestionType "github.com/wensboy/ticube/backend/domain/service/biz/questiontype"
 	"github.com/wensboy/ticube/backend/internal/cast"
 	interConfig "github.com/wensboy/ticube/backend/internal/config"
 	interError "github.com/wensboy/ticube/backend/internal/error"
@@ -35,7 +36,7 @@ type QuestionBankService struct {
 	config    serviceQuestionBank.Config
 	root      string
 	exportDir string
-	titypes   map[string]struct{}
+	qtypes    map[string]struct{}
 	parser    *DirectoryParser
 	db        *sqlx.DB
 	banks     []*bankRecord
@@ -47,7 +48,7 @@ var _ serviceQuestionBank.Client = (*QuestionBankService)(nil)
 
 // NewQuestionBankService builds an uninitialised service.
 func NewQuestionBankService() *QuestionBankService {
-	return &QuestionBankService{byKey: map[string]*bankRecord{}, titypes: map[string]struct{}{}}
+	return &QuestionBankService{byKey: map[string]*bankRecord{}, qtypes: map[string]struct{}{}}
 }
 
 // Group implements domainService.Service.
@@ -66,7 +67,6 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 	}
 
 	defaults := serviceQuestionBank.Config{
-		Titypes: serviceQuestionBank.SupportedTitypes,
 		Export: serviceQuestionBank.ExportConfig{
 			Format: serviceQuestionBank.ExportFormatConfig{
 				Available: []string{"zip", "tar.gz", "tar"},
@@ -108,13 +108,19 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 		exportDir = resolved
 	}
 
-	titypes := make(map[string]struct{}, len(config.Titypes))
-	for _, titype := range config.Titypes {
-		if value := strings.TrimSpace(titype); value != "" {
-			titypes[value] = struct{}{}
+	// Question type definitions live under the question type service; the bank reads its configured internal list
+	// straight from configContext so verification knows the keys a source qtype may map onto.
+	var typeConfig serviceQuestionType.Config
+	if sCtx.AppCtx != nil && sCtx.AppCtx.ConfigContext != nil {
+		typeConfig = domainContext.Decode[serviceQuestionType.Config](sCtx.AppCtx.ConfigContext, serviceQuestionType.ConfigKey)
+	}
+	qtypes := make(map[string]struct{}, len(typeConfig.Internal))
+	for _, qtype := range typeConfig.InternalKeys() {
+		if value := strings.TrimSpace(qtype); value != "" {
+			qtypes[value] = struct{}{}
 		}
 	}
-	if len(titypes) == 0 {
+	if len(qtypes) == 0 {
 		return interError.Retrieve(serviceQuestionBank.ErrKeyConfigInvalid).
 			Wrap(fmt.Errorf("no question type is configured"))
 	}
@@ -150,12 +156,12 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 			Wrap(fmt.Errorf("database %q is not a database pool", databaseKey))
 	}
 
-	parser := NewDirectoryParser(config.Verify, titypes)
+	parser := NewDirectoryParser(config.Verify, qtypes)
 	s.mu.Lock()
 	s.config = config
 	s.root = root
 	s.exportDir = exportDir
-	s.titypes = titypes
+	s.qtypes = qtypes
 	s.parser = parser
 	s.db = pool
 	s.mu.Unlock()
@@ -208,7 +214,7 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 
 	slog.Default().Warn("question bank service ready",
 		"group", "questionbank", "root", root, "database", databaseKey,
-		"titypes", len(titypes), "banks", len(s.banks))
+		"qtypes", len(qtypes), "banks", len(s.banks))
 	return nil
 }
 
@@ -223,9 +229,6 @@ func mergeConfig(defaults, configured serviceQuestionBank.Config) serviceQuestio
 	}
 	if strings.TrimSpace(merged.Database) == "" {
 		merged.Database = defaults.Database
-	}
-	if len(merged.Titypes) == 0 {
-		merged.Titypes = defaults.Titypes
 	}
 	if strings.TrimSpace(merged.Export.Dir) == "" {
 		merged.Export.Dir = defaults.Export.Dir
@@ -326,7 +329,7 @@ func (s *QuestionBankService) ListSources(query serviceQuestionBank.BankQueryDto
 			Key:         source.key,
 			Name:        source.name,
 			Description: source.description,
-			Titype:      source.titype,
+			Qtype:       source.qtype,
 			Count:       len(source.chunks),
 		})
 	}
@@ -771,7 +774,7 @@ func sourceOf(bank *bankRecord, sourceKeyValue string) (*sourceRecord, bool) {
 func chunkDto(chunk *chunkRecord) serviceQuestionBank.ChunkDto {
 	return serviceQuestionBank.ChunkDto{
 		ID:            chunk.id,
-		Titype:        chunk.titype,
+		Qtype:         chunk.qtype,
 		Question:      chunk.question,
 		Preceding:     chunk.preceding,
 		Prompt:        chunk.prompt,

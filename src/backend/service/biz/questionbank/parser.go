@@ -26,7 +26,7 @@ type manifestMeta struct {
 	Description string            `yaml:"description,omitempty"`
 	Version     string            `yaml:"version,omitempty"`
 	Author      string            `yaml:"author,omitempty"`
-	TitypesMap  map[string]string `yaml:"titypesMap,omitempty"`
+	QtypesMap   map[string]string `yaml:"qtypesMap,omitempty"`
 	Tags        []string          `yaml:"tags,omitempty"`
 	CreatedAt   string            `yaml:"created_at,omitempty"`
 	UpdatedAt   string            `yaml:"updated_at,omitempty"`
@@ -42,7 +42,7 @@ type manifestSource struct {
 	Name         string               `yaml:"name"`
 	Path         string               `yaml:"path"`
 	Description  string               `yaml:"description,omitempty"`
-	Titype       string               `yaml:"titype"`
+	Qtype        string               `yaml:"qtype"`
 	QChunks      []manifestChunk      `yaml:"qchunks"`
 	QChunkGroups []manifestChunkGroup `yaml:"qchunkGroups,omitempty"`
 }
@@ -92,7 +92,7 @@ type bankRecord struct {
 	// findings are the problems the last parse found; an empty list means the bank passed.
 	findings []serviceQuestionBank.VerifyFindingDto
 	// the remaining fields keep the manifest layout so a round trip can rebuild it.
-	titypesMap   map[string]string
+	qtypesMap    map[string]string
 	qsourcesPath string
 	metaRest     map[string]any
 	createdAt    string
@@ -104,7 +104,7 @@ type sourceRecord struct {
 	key         string
 	name        string
 	description string
-	titype      string
+	qtype       string
 	path        string
 	chunks      []*chunkRecord
 	groups      []manifestChunkGroup
@@ -114,7 +114,7 @@ type sourceRecord struct {
 // it. The marks are the only part that changes while the application runs; everything else is what the disk said.
 type chunkRecord struct {
 	id            string
-	titype        string
+	qtype         string
 	question      string
 	preceding     string
 	prompt        string
@@ -134,15 +134,15 @@ type chunkRecord struct {
 // DirectoryParser implements serviceQuestionBank.Parser for the directory layout: manifest.yaml at the root, each
 // source under qsources/<source>, each question chunk under the source with its four documents side by side.
 type DirectoryParser struct {
-	verify  serviceQuestionBank.VerifyConfig
-	titypes map[string]struct{}
+	verify serviceQuestionBank.VerifyConfig
+	qtypes map[string]struct{}
 }
 
 var _ serviceQuestionBank.Parser[*bankRecord] = (*DirectoryParser)(nil)
 
 // NewDirectoryParser builds the directory parser with the rules a bank is checked against.
-func NewDirectoryParser(verify serviceQuestionBank.VerifyConfig, titypes map[string]struct{}) *DirectoryParser {
-	return &DirectoryParser{verify: verify, titypes: titypes}
+func NewDirectoryParser(verify serviceQuestionBank.VerifyConfig, qtypes map[string]struct{}) *DirectoryParser {
+	return &DirectoryParser{verify: verify, qtypes: qtypes}
 }
 
 // Serialize implements serviceQuestionBank.Parser: it reads a bank directory into a bank object, together with the
@@ -187,7 +187,7 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 			Verifier:   "strict",
 			UpdateMode: "manual",
 		},
-		titypesMap:   parsed.Meta.TitypesMap,
+		qtypesMap:    parsed.Meta.QtypesMap,
 		qsourcesPath: parsed.QSources.Path,
 		metaRest:     parsed.Meta.Rest,
 		createdAt:    parsed.Meta.CreatedAt,
@@ -213,16 +213,16 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 			key:         sourceKey(sourceIndex, source.Name),
 			name:        source.Name,
 			description: strings.TrimSpace(source.Description),
-			titype:      mappedTitype(parsed.Meta.TitypesMap, source.Titype),
+			qtype:       mappedQtype(parsed.Meta.QtypesMap, source.Qtype),
 			path:        source.Path,
 			groups:      source.QChunkGroups,
 		}
 
-		if _, known := p.titypes[entry.titype]; !known {
+		if _, known := p.qtypes[entry.qtype]; !known {
 			record.findings = append(record.findings, serviceQuestionBank.VerifyFindingDto{
 				Scope:   "source",
 				Key:     entry.key,
-				Message: fmt.Sprintf("unknown titype %q", entry.titype),
+				Message: fmt.Sprintf("unknown qtype %q", entry.qtype),
 			})
 		}
 
@@ -283,7 +283,7 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 
 			entry.chunks = append(entry.chunks, &chunkRecord{
 				id:        chunk.ID,
-				titype:    entry.titype,
+				qtype:     entry.qtype,
 				question:  firstText(documents["question"]),
 				preceding: documents["preceding"],
 				prompt:    documents["question"],
@@ -394,7 +394,7 @@ func manifestFor(bank *bankRecord) manifest {
 			Description: bank.meta.Description,
 			Version:     bank.meta.Version,
 			Author:      bank.meta.Author,
-			TitypesMap:  bank.titypesMap,
+			QtypesMap:   bank.qtypesMap,
 			Tags:        bank.meta.Tags,
 			CreatedAt:   bank.createdAt,
 			UpdatedAt:   bank.updatedAt,
@@ -418,7 +418,7 @@ func manifestFor(bank *bankRecord) manifest {
 			Name:         source.name,
 			Path:         sourcePath,
 			Description:  source.description,
-			Titype:       source.titype,
+			Qtype:        source.qtype,
 			QChunks:      make([]manifestChunk, 0, len(source.chunks)),
 			QChunkGroups: source.groups,
 		}

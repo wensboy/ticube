@@ -218,17 +218,9 @@
                     }
                 ]
             },
-            "questionbank": {
+            "questionBank": {
                 "root": "local://~/.config/ticube/qbank",
                 "database": "ref://sqlite3.devSqlite.sql.db.store.engines",
-                "titypes": [
-                    "single.choice",
-                    "multiple.choice",
-                    "judgement.choice",
-                    "fill",
-                    "descriptive",
-                    "program"
-                ],
                 "export": {
                     "dir": "local://~/.config/ticube/qbank/exports",
                     "format": {
@@ -240,6 +232,50 @@
                         "default": "tar"
                     }
                 }
+            },
+            "questionType": {
+                "internal": [
+                    {
+                        "icon": "circle-dot",
+                        "key": "single.choice",
+                        "name": "Single choice",
+                        "description": "Exactly one correct option",
+                        "shortcut": ""
+                    },
+                    {
+                        "icon": "list-checks",
+                        "key": "multiple.choice",
+                        "name": "Multiple choice",
+                        "description": "Multiple correct options",
+                        "shortcut": ""
+                    },
+                    {
+                        "icon": "check-check",
+                        "key": "judgement.choice",
+                        "name": "True or false",
+                        "description": "True or false question",
+                        "shortcut": ""
+                    },{
+                        "icon": "text-cursor-input",
+                        "key": "fill",
+                        "name": "Fill in the blank",
+                        "description": "Fill in the correct answer",
+                        "shortcut": ""
+                    },{
+                        "icon": "align-left",
+                        "key": "descriptive",
+                        "name": "Descriptive",
+                        "description": "Short answer, calculation, or explanation",
+                        "shortcut": ""
+                    },
+                    {
+                        "icon": "code",
+                        "key": "program",
+                        "name": "Programming",
+                        "description": "Write a program that meets the requirements",
+                        "shortcut": ""
+                    }
+                ]
             }
         }
     }
