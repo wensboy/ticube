@@ -10,6 +10,8 @@ export const dashboard = {
   },
   questionType: {
     questionTypes: '题型',
+    customQuestionTypes: '自定义题型',
+    internalQuestionTypes: '内置题型',
     addQuestionType: '添加题型',
     createTitle: '添加题型',
     update: '更新题型',

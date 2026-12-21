@@ -10,6 +10,8 @@ export const dashboard = {
   },
   questionType: {
     questionTypes: 'Question types',
+    customQuestionTypes: 'Custom question types',
+    internalQuestionTypes: 'Built-in question types',
     addQuestionType: 'Add question type',
     createTitle: 'Add question type',
     update: 'Update question type',

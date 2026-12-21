@@ -9,6 +9,7 @@ const questionTypes: QuestionTypeDto[] = [
     description: '每题一个正确选项',
     icon: '',
     shortcut: 'Mod+1',
+    internal: false,
   },
   {
     key: 'multiple.choice',
@@ -16,6 +17,7 @@ const questionTypes: QuestionTypeDto[] = [
     description: '每题可有多个正确选项',
     icon: '',
     shortcut: 'Mod+2',
+    internal: false,
   },
   {
     key: 'descriptive',
@@ -23,6 +25,7 @@ const questionTypes: QuestionTypeDto[] = [
     description: '用文字作答',
     icon: '',
     shortcut: 'Mod+3',
+    internal: false,
   },
   {
     key: 'judgement.choice',
@@ -30,6 +33,7 @@ const questionTypes: QuestionTypeDto[] = [
     description: '对给出的陈述判断真假',
     icon: '',
     shortcut: 'Mod+4',
+    internal: false,
   },
   {
     key: 'program',
@@ -37,6 +41,7 @@ const questionTypes: QuestionTypeDto[] = [
     description: '写一段代码作答',
     icon: '',
     shortcut: 'Mod+5',
+    internal: false,
   },
 ]
 
@@ -60,6 +65,7 @@ export function createQuestionTypeMock(input: QuestionTypeInput): QuestionTypeDt
     description: input.description,
     icon: input.icon ?? '',
     shortcut: input.shortcut,
+    internal: false,
   }
   questionTypes.push(created)
   return created
@@ -88,6 +94,7 @@ export function updateQuestionTypeMock(key: string, input: QuestionTypeInput): Q
     // was picked.
     icon: input.icon || questionTypes[index].icon,
     shortcut: input.shortcut,
+    internal: false,
   }
   questionTypes[index] = updated
   return updated
