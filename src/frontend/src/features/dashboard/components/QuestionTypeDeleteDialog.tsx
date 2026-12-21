@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { alertService } from "@/features/alerts/libs/alert"
 import { useQuestionTypeStore } from "@/features/dashboard/stores/useQuestionTypeStore"
 import { useText } from "@/locales"
 import type { QuestionTypeDto } from "@/services/biz/questiontype"
@@ -35,9 +36,11 @@ export function QuestionTypeDeleteDialog({
     }
     try {
       await remove(questionType.key)
+      alertService.success(messages.alerts.deleteSuccess.title, messages.alerts.deleteSuccess.content)
       onOpenChange(false)
     } catch {
       // A failed delete keeps the dialog open so the retry targets the same row.
+      alertService.fail(messages.alerts.deleteFailed.title, messages.alerts.deleteFailed.content)
     }
   }
 

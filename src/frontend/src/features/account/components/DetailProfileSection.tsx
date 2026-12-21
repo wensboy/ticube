@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Toggle } from '@/components/ui/toggle'
+import { alertService } from '@/features/alerts/libs/alert'
 import { SettingGroupCard } from '@/features/account/layouts/SettingGroupCard'
 import {
   detailProfileSchema,
@@ -95,15 +96,28 @@ export function DetailProfileSection() {
     reset(emptyValues)
   }
 
-  const submit = handleSubmit(async (values) => {
-    setCardError('')
-    try {
-      await save(values)
-      setEditMode(false)
-    } catch {
-      setCardError(saveFailed)
-    }
-  })
+  const submit = handleSubmit(
+    async (values) => {
+      setCardError('')
+      try {
+        await save(values)
+        alertService.success(
+          text.account.alerts.detailSuccess.title,
+          text.account.alerts.detailSuccess.content,
+        )
+        setEditMode(false)
+      } catch {
+        setCardError(saveFailed)
+        alertService.fail(
+          text.account.alerts.detailFailed.title,
+          text.account.alerts.detailFailed.content,
+        )
+      }
+    },
+    () => {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
+    },
+  )
 
   return (
     <SettingGroupCard

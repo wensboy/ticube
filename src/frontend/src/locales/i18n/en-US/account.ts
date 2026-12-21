@@ -76,6 +76,40 @@ export const account = {
     checkLabel: 'Confirm password',
     checkPlaceholder: 'Repeat the new password',
   },
+  alerts: {
+    profileSuccess: {
+      title: 'Profile saved',
+      content: 'Your profile changes have been saved.',
+    },
+    profileFailed: {
+      title: 'Profile save failed',
+      content: 'The profile could not be saved. Please try again.',
+    },
+    detailSuccess: {
+      title: 'Details saved',
+      content: 'Your detail changes have been saved.',
+    },
+    detailFailed: {
+      title: 'Detail save failed',
+      content: 'The details could not be saved. Please try again.',
+    },
+    passwordSuccess: {
+      title: 'Password changed',
+      content: 'Use the new password the next time you sign in.',
+    },
+    passwordFailed: {
+      title: 'Password change failed',
+      content: 'The current password is incorrect or the change could not be saved.',
+    },
+    deleteSuccess: {
+      title: 'Account deleted',
+      content: 'Your account and its data have been removed.',
+    },
+    deleteFailed: {
+      title: 'Account deletion failed',
+      content: 'The account could not be deleted. Check the password and try again.',
+    },
+  },
   errors: {
     uidRequired: 'UID is required.',
     nameRequired: 'Username is required.',

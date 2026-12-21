@@ -7,6 +7,7 @@ import { FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Toggle } from '@/components/ui/toggle'
+import { alertService } from '@/features/alerts/libs/alert'
 import { SettingGroupCard } from '@/features/account/layouts/SettingGroupCard'
 import { securitySchema, type SecurityValues } from '@/features/account/models/schema'
 import { readAuth } from '@/features/auth/libs/session'
@@ -29,24 +30,41 @@ export function SecuritySection() {
     mode: 'onBlur',
   })
 
-  const submit = handleSubmit(async (values) => {
-    clearErrors()
-    const auth = readAuth()
-    if (!auth) {
-      setError('oldPassword', { message: rejected })
-      return
-    }
-    try {
-      await userService.changePassword(auth, {
-        oldPassword: values.oldPassword,
-        newPassword: values.newPassword,
-      })
-      reset()
-      setEditMode(false)
-    } catch {
-      setError('oldPassword', { message: rejected })
-    }
-  })
+  const submit = handleSubmit(
+    async (values) => {
+      clearErrors()
+      const auth = readAuth()
+      if (!auth) {
+        setError('oldPassword', { message: rejected })
+        alertService.fail(
+          text.account.alerts.passwordFailed.title,
+          text.account.alerts.passwordFailed.content,
+        )
+        return
+      }
+      try {
+        await userService.changePassword(auth, {
+          oldPassword: values.oldPassword,
+          newPassword: values.newPassword,
+        })
+        alertService.success(
+          text.account.alerts.passwordSuccess.title,
+          text.account.alerts.passwordSuccess.content,
+        )
+        reset()
+        setEditMode(false)
+      } catch {
+        setError('oldPassword', { message: rejected })
+        alertService.fail(
+          text.account.alerts.passwordFailed.title,
+          text.account.alerts.passwordFailed.content,
+        )
+      }
+    },
+    () => {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
+    },
+  )
 
   return (
     <SettingGroupCard

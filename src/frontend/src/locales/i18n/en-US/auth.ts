@@ -29,6 +29,24 @@ export const auth = {
     hasAccount: 'Already have an account?',
     loginLink: 'Sign in',
   },
+  alerts: {
+    loginSuccess: {
+      title: 'Signed in',
+      content: 'Welcome back.',
+    },
+    loginFailed: {
+      title: 'Sign in failed',
+      content: 'Check your account and password and try again.',
+    },
+    signupSuccess: {
+      title: 'Account created',
+      content: 'Sign in with your new account to continue.',
+    },
+    signupFailed: {
+      title: 'Sign up failed',
+      content: 'The account could not be created. Please try again.',
+    },
+  },
   errors: {
     invalidAccount: 'Enter a valid account format.',
     nameRequired: 'Username is required.',

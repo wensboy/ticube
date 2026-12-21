@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { alertService } from '@/features/alerts/libs/alert'
 import { deleteAccountSchema, type DeleteAccountValues } from '@/features/account/models/schema'
 import { useDismissSession } from '@/features/auth/hooks/useDismissSession'
 import { readAuth } from '@/features/auth/libs/session'
@@ -41,23 +42,40 @@ export function DeleteAccountDialog({
     mode: 'onSubmit',
   })
 
-  const submit = handleSubmit(async (values) => {
-    const auth = readAuth()
-    if (!auth) {
-      setError('password', { message: rejected })
-      return
-    }
-    try {
-      await sessionService.unregister(auth, values.password)
-    } catch {
-      // A wrong password and a backend that cannot reach its tables read the same to the person retrying, so both
-      // are reported on the field they typed into.
-      setError('password', { message: rejected })
-      return
-    }
-    onOpenChange(false)
-    await dismiss()
-  })
+  const submit = handleSubmit(
+    async (values) => {
+      const auth = readAuth()
+      if (!auth) {
+        setError('password', { message: rejected })
+        alertService.fail(
+          text.account.alerts.deleteFailed.title,
+          text.account.alerts.deleteFailed.content,
+        )
+        return
+      }
+      try {
+        await sessionService.unregister(auth, values.password)
+      } catch {
+        // A wrong password and a backend that cannot reach its tables read the same to the person retrying, so both
+        // are reported on the field they typed into.
+        setError('password', { message: rejected })
+        alertService.fail(
+          text.account.alerts.deleteFailed.title,
+          text.account.alerts.deleteFailed.content,
+        )
+        return
+      }
+      alertService.success(
+        text.account.alerts.deleteSuccess.title,
+        text.account.alerts.deleteSuccess.content,
+      )
+      onOpenChange(false)
+      await dismiss()
+    },
+    () => {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
+    },
+  )
 
   return (
     <AlertDialog

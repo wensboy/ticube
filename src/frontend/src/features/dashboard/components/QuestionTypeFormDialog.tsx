@@ -22,6 +22,7 @@ import {
   InputGroupText,
 } from "@/components/ui/input-group"
 import { FileIcon } from "lucide-react"
+import { alertService } from "@/features/alerts/libs/alert"
 import { readShortcut } from "@/features/dashboard/libs/shortcut"
 import {
   buildCreateQuestionTypeSchema,
@@ -147,16 +148,26 @@ export function QuestionTypeFormDialog({
       try {
         if (editing) {
           await update(editing.key, values)
+          alertService.success(
+            messages.alerts.updateSuccess.title,
+            messages.alerts.updateSuccess.content,
+          )
         } else {
           await create(values)
+          alertService.success(
+            messages.alerts.createSuccess.title,
+            messages.alerts.createSuccess.content,
+          )
         }
         onOpenChange(false)
       } catch {
         // A failed write keeps the dialog open: the fields hold the only copy of what was typed, and closing would
         // throw the draft away before the backend that rejected it can be retried.
+        alertService.fail(messages.alerts.saveFailed.title, messages.alerts.saveFailed.content)
       }
     },
     (errors) => {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
       // Confirming with a required field blank moves the caret to the first one the dialog stacks, instead of
       // leaving the user to hunt for the red label further down.
       const firstInvalid = fieldsInOrder.find((field) => errors[field])

@@ -9,6 +9,24 @@ export const questionBank = {
   importFailed: '导入失败',
   importPathChosenHint: '所选目录需包含 manifest.yaml 与 qsources.',
   importPathHint: '必须选择一个目录.',
+  alerts: {
+    importSuccess: {
+      title: '题库导入成功',
+      content: '题库已添加到列表.',
+    },
+    importFailed: {
+      title: '题库导入失败',
+      content: '题库导入失败, 请稍后重试.',
+    },
+    exportSuccess: {
+      title: '题库导出成功',
+      content: '压缩包已写入目标目录.',
+    },
+    exportFailed: {
+      title: '题库导出失败',
+      content: '题库导出失败, 请稍后重试.',
+    },
+  },
   exportBankLabel: '题库',
   exportOptionsLabel: '选项',
   exportNameLabel: '目标名称',

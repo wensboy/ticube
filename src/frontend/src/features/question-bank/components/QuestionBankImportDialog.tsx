@@ -11,6 +11,7 @@ import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { FolderOpenIcon } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
+import { alertService } from '@/features/alerts/libs/alert'
 import { useImportedBankStore } from '@/features/question-bank/stores/useImportedBankStore'
 import { componentService } from '@/services/component'
 import { useText } from '@/locales'
@@ -57,8 +58,15 @@ export function QuestionBankImportDialog({
   }
 
   const submit = async () => {
+    if (!path.trim()) {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
+      return
+    }
     if (await importBank(path, pin)) {
+      alertService.success(messages.alerts.importSuccess.title, messages.alerts.importSuccess.content)
       onOpenChange(false)
+    } else {
+      alertService.fail(messages.alerts.importFailed.title, messages.alerts.importFailed.content)
     }
   }
 

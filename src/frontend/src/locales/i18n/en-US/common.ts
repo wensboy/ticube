@@ -14,4 +14,10 @@ export const common = {
     confirm: 'Confirm',
     cancel: 'Cancel',
   },
+  alerts: {
+    invalidForm: {
+      title: 'Check the form',
+      content: 'Some required fields are missing or invalid.',
+    },
+  },
 }

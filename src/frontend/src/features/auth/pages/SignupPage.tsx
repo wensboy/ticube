@@ -13,7 +13,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { useFieldHints } from '@/features/auth/hooks/useFieldHints'
 import { AuthLayout } from '@/features/auth/layouts/AuthLayout'
-import { reportError } from '@/features/notifications/libs/reportError'
+import { alertService } from '@/features/alerts/libs/alert'
 import { useText } from '@/locales'
 import { signupSchema, type SignupInput } from '@/services/auth'
 import { sessionService } from '@/services/session'
@@ -37,20 +37,29 @@ export function SignupPage() {
   const passwordError = isHintHidden('password') ? undefined : formState.errors.password
   const confirmError = isHintHidden('confirm') ? undefined : formState.errors.confirm
 
-  const onSubmit = handleSubmit(async (values) => {
-    try {
-      // Registration only creates the account. The person is sent to the sign in form and enters the password there,
-      // so nothing is written locally and the shell stays locked until a real sign in succeeds.
-      await sessionService.register({
-        uname: values.name,
-        account: values.email,
-        password: values.password,
-      })
-      await navigate({ to: '/login' })
-    } catch (error) {
-      reportError(error, text.auth.errors.loginFailed, 'auth.signup')
-    }
-  })
+  const onSubmit = handleSubmit(
+    async (values) => {
+      try {
+        // Registration only creates the account. The person is sent to the sign in form and enters the password there,
+        // so nothing is written locally and the shell stays locked until a real sign in succeeds.
+        await sessionService.register({
+          uname: values.name,
+          account: values.email,
+          password: values.password,
+        })
+        alertService.success(
+          text.auth.alerts.signupSuccess.title,
+          text.auth.alerts.signupSuccess.content,
+        )
+        await navigate({ to: '/login' })
+      } catch {
+        alertService.fail(text.auth.alerts.signupFailed.title, text.auth.alerts.signupFailed.content)
+      }
+    },
+    () => {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
+    },
+  )
 
   return (
     <AuthLayout>

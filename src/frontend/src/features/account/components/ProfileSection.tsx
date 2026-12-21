@@ -10,6 +10,7 @@ import { FieldError } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Toggle } from '@/components/ui/toggle'
+import { alertService } from '@/features/alerts/libs/alert'
 import { SettingGroupCard } from '@/features/account/layouts/SettingGroupCard'
 import { profileSchema, type ProfileValues } from '@/features/account/models/schema'
 import { useProfileStore } from '@/features/account/stores/profile'
@@ -76,15 +77,28 @@ export function ProfileSection() {
     reset({ uid: getValues('uid'), uname: '', uaccount: getValues('uaccount') })
   }
 
-  const submit = handleSubmit(async (values) => {
-    setCardError('')
-    try {
-      await save({ uname: values.uname, avatar })
-      setEditMode(false)
-    } catch {
-      setCardError(saveFailed)
-    }
-  })
+  const submit = handleSubmit(
+    async (values) => {
+      setCardError('')
+      try {
+        await save({ uname: values.uname, avatar })
+        alertService.success(
+          text.account.alerts.profileSuccess.title,
+          text.account.alerts.profileSuccess.content,
+        )
+        setEditMode(false)
+      } catch {
+        setCardError(saveFailed)
+        alertService.fail(
+          text.account.alerts.profileFailed.title,
+          text.account.alerts.profileFailed.content,
+        )
+      }
+    },
+    () => {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
+    },
+  )
 
   return (
     <SettingGroupCard

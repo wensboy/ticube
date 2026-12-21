@@ -19,6 +19,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { InputGroup, InputGroupAddon, InputGroupButton } from '@/components/ui/input-group'
 import { FolderOpenIcon } from 'lucide-react'
+import { alertService } from '@/features/alerts/libs/alert'
 import { MiddleEllipsis } from '@/components/middle-ellipsis'
 import {
   Select,
@@ -121,18 +122,21 @@ export function QuestionBankExportDialog({
   }
 
   const submit = async () => {
-    if (!bankKey) {
+    if (!bankKey || !name.trim() || !path.trim() || !format) {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
       return
     }
     setPending(true)
     setError('')
     try {
       await questionBankService.exportBank({ bankKey, path, name, format })
+      alertService.success(messages.alerts.exportSuccess.title, messages.alerts.exportSuccess.content)
       setPending(false)
       onOpenChange(false)
     } catch (failure) {
       // The backend answers with the reason it could not write; the dialog prints it as it came.
       setError(failure instanceof Error ? failure.message : String(failure))
+      alertService.fail(messages.alerts.exportFailed.title, messages.alerts.exportFailed.content)
       setPending(false)
     }
   }

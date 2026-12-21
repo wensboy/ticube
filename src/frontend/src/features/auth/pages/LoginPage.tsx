@@ -1,4 +1,3 @@
-import { reportError } from '@/features/notifications/libs/reportError'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from 'react-hook-form'
@@ -13,6 +12,7 @@ import {
 } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { useFieldHints } from '@/features/auth/hooks/useFieldHints'
+import { alertService } from '@/features/alerts/libs/alert'
 import { AuthLayout } from '@/features/auth/layouts/AuthLayout'
 import { writeAuth } from '@/features/auth/libs/session'
 import { useText } from '@/locales'
@@ -36,15 +36,24 @@ export function LoginPage() {
   const emailError = isHintHidden('email') ? undefined : formState.errors.email
   const passwordError = isHintHidden('password') ? undefined : formState.errors.password
 
-  const onSubmit = handleSubmit(async (values) => {
-    try {
-      const session = await sessionService.login({ account: values.email, password: values.password })
-      writeAuth({ uid: session.uid, account: session.account })
-      await navigate({ to: '/' })
-    } catch (error) {
-      reportError(error, text.auth.errors.loginFailed, 'auth.login')
-    }
-  })
+  const onSubmit = handleSubmit(
+    async (values) => {
+      try {
+        const session = await sessionService.login({ account: values.email, password: values.password })
+        writeAuth({ uid: session.uid, account: session.account })
+        alertService.success(
+          text.auth.alerts.loginSuccess.title,
+          text.auth.alerts.loginSuccess.content,
+        )
+        await navigate({ to: '/' })
+      } catch {
+        alertService.fail(text.auth.alerts.loginFailed.title, text.auth.alerts.loginFailed.content)
+      }
+    },
+    () => {
+      alertService.warn(text.common.alerts.invalidForm.title, text.common.alerts.invalidForm.content)
+    },
+  )
 
   return (
     <AuthLayout>

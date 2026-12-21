@@ -29,6 +29,24 @@ export const auth = {
     hasAccount: '已有账户?',
     loginLink: '登录',
   },
+  alerts: {
+    loginSuccess: {
+      title: '登录成功',
+      content: '欢迎回来.',
+    },
+    loginFailed: {
+      title: '登录失败',
+      content: '请检查账号与密码后重试.',
+    },
+    signupSuccess: {
+      title: '注册成功',
+      content: '请使用新账号登录.',
+    },
+    signupFailed: {
+      title: '注册失败',
+      content: '账户创建失败, 请稍后重试.',
+    },
+  },
   errors: {
     invalidAccount: '请输入有效的邮箱地址.',
     nameRequired: '用户名不能为空.',

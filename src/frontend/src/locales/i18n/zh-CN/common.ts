@@ -15,4 +15,10 @@ export const common = {
     confirm: '确认',
     cancel: '取消',
   },
+  alerts: {
+    invalidForm: {
+      title: '请检查表单',
+      content: '部分必填项缺失或格式不正确.',
+    },
+  },
 }

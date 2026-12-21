@@ -9,6 +9,24 @@ export const questionBank = {
   importFailed: 'Import failed',
   importPathChosenHint: 'The chosen directory must hold manifest.yaml and qsources.',
   importPathHint: 'A directory is required.',
+  alerts: {
+    importSuccess: {
+      title: 'Question bank imported',
+      content: 'The question bank has been added to the shelf.',
+    },
+    importFailed: {
+      title: 'Import failed',
+      content: 'The question bank could not be imported. Please try again.',
+    },
+    exportSuccess: {
+      title: 'Question bank exported',
+      content: 'The archive has been written to the target directory.',
+    },
+    exportFailed: {
+      title: 'Export failed',
+      content: 'The question bank could not be exported. Please try again.',
+    },
+  },
   exportBankLabel: 'Question bank',
   exportOptionsLabel: 'Options',
   exportNameLabel: 'Target name',

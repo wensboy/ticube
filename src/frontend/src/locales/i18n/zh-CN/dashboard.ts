@@ -35,6 +35,28 @@ export const dashboard = {
       descriptionTooLong: (max: number) => `描述最多 ${max} 个字符`,
       iconFormat: '仅支持 SVG 文件',
     },
+    alerts: {
+      createSuccess: {
+        title: '题型已创建',
+        content: '新题型已可以使用.',
+      },
+      updateSuccess: {
+        title: '题型已更新',
+        content: '修改已保存.',
+      },
+      saveFailed: {
+        title: '保存失败',
+        content: '题型保存失败, 请稍后重试.',
+      },
+      deleteSuccess: {
+        title: '题型已删除',
+        content: '该题型已移除.',
+      },
+      deleteFailed: {
+        title: '删除失败',
+        content: '题型删除失败, 请稍后重试.',
+      },
+    },
   },
   user: {
     account: '账户',

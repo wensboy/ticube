@@ -35,6 +35,28 @@ export const dashboard = {
       descriptionTooLong: (max: number) => `Description is limited to ${max} characters`,
       iconFormat: 'Only SVG files are supported',
     },
+    alerts: {
+      createSuccess: {
+        title: 'Question type created',
+        content: 'The new question type is ready to use.',
+      },
+      updateSuccess: {
+        title: 'Question type updated',
+        content: 'The changes have been saved.',
+      },
+      saveFailed: {
+        title: 'Save failed',
+        content: 'The question type could not be saved. Please try again.',
+      },
+      deleteSuccess: {
+        title: 'Question type deleted',
+        content: 'The question type has been removed.',
+      },
+      deleteFailed: {
+        title: 'Delete failed',
+        content: 'The question type could not be removed. Please try again.',
+      },
+    },
   },
   user: {
     account: 'Account',

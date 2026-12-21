@@ -76,6 +76,40 @@ export const account = {
     checkLabel: '确认密码',
     checkPlaceholder: '再次输入新密码',
   },
+  alerts: {
+    profileSuccess: {
+      title: '资料已保存',
+      content: '个人资料修改已保存.',
+    },
+    profileFailed: {
+      title: '资料保存失败',
+      content: '个人资料保存失败, 请稍后重试.',
+    },
+    detailSuccess: {
+      title: '详细资料已保存',
+      content: '详细资料修改已保存.',
+    },
+    detailFailed: {
+      title: '详细资料保存失败',
+      content: '详细资料保存失败, 请稍后重试.',
+    },
+    passwordSuccess: {
+      title: '密码已修改',
+      content: '下次登录请使用新密码.',
+    },
+    passwordFailed: {
+      title: '密码修改失败',
+      content: '当前密码不正确或修改未能保存.',
+    },
+    deleteSuccess: {
+      title: '账号已注销',
+      content: '账号及其数据已移除.',
+    },
+    deleteFailed: {
+      title: '账号注销失败',
+      content: '账号注销失败, 请检查密码后重试.',
+    },
+  },
   errors: {
     uidRequired: 'UID 不能为空.',
     nameRequired: '用户名不能为空.',
