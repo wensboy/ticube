@@ -22,22 +22,22 @@ const bankMetaSchema = z.object({
   syncStatus: statusSchema,
 })
 
-// The backend DTO still names the wire field titype; the interface reads it as questionType, so the schema renames
-// it once here and every caller above only sees questionType.
+// The backend DTO names the wire field qtype; the interface reads it as questionType, so the schema renames it once
+// here and every caller above only sees questionType.
 const sourceSchema = z
   .object({
     key: z.string(),
     name: z.string(),
     description: z.string().default(''),
-    titype: z.string().default(''),
+    qtype: z.string().default(''),
     count: z.number().default(0),
   })
-  .transform(({ titype, ...rest }) => ({ ...rest, questionType: titype }))
+  .transform(({ qtype, ...rest }) => ({ ...rest, questionType: qtype }))
 
 const chunkSchema = z
   .object({
     id: z.string(),
-    titype: z.string().default(''),
+    qtype: z.string().default(''),
     question: z.string().default(''),
     preceding: z.string().default(''),
     prompt: z.string().default(''),
@@ -48,7 +48,7 @@ const chunkSchema = z
     lastPracticed: z.string().default(''),
     practiceCount: z.number().default(0),
   })
-  .transform(({ titype, ...rest }) => ({ ...rest, questionType: titype }))
+  .transform(({ qtype, ...rest }) => ({ ...rest, questionType: qtype }))
 
 const exportFormatSchema = z.object({
   available: z.array(z.string()).nullable().transform((value) => value ?? []),
