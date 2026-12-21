@@ -183,6 +183,9 @@
         },
         "performance": {
             "refreshInterval": "1 s"
+        },
+        "questionType": {
+            "enableInternal": false
         }
     },
     "account": {},

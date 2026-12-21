@@ -11,4 +11,5 @@ const (
 	GroupComponent    = "service::component"
 	GroupMock         = "service::mock"
 	GroupQuestionBank = "service::biz::questionbank"
+	GroupQuestionType = "service::biz::questiontype"
 )

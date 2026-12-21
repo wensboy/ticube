@@ -190,7 +190,8 @@
         "availableLanguages",
         "log",
         "notification",
-        "performance"
+        "performance",
+        "questionType"
       ],
       "properties": {
         "language": {
@@ -411,6 +412,23 @@
                 "h"
               ],
               "x-number": "^\\d+(\\.\\d+)?"
+            }
+          }
+        },
+        "questionType": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Question type preferences.",
+          "required": [
+            "enableInternal"
+          ],
+          "properties": {
+            "enableInternal": {
+              "type": "boolean",
+              "description": "Whether built-in question types are enabled.",
+              "x-i18n-description": {
+                "zh-CN": "是否启用内置题型."
+              }
             }
           }
         }

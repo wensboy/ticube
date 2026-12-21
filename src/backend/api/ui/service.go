@@ -9,6 +9,7 @@ import (
 	domainService "github.com/wensboy/ticube/backend/domain/service"
 	"github.com/wensboy/ticube/backend/internal/cast"
 	serviceQuestionBankImpl "github.com/wensboy/ticube/backend/service/biz/questionbank"
+	serviceQuestionTypeImpl "github.com/wensboy/ticube/backend/service/biz/questiontype"
 	serviceUserImpl "github.com/wensboy/ticube/backend/service/biz/user"
 	serviceComponentImpl "github.com/wensboy/ticube/backend/service/component"
 	serviceHelpImpl "github.com/wensboy/ticube/backend/service/help"
@@ -83,8 +84,13 @@ func RegisterService(cfg domainContext.ConfigContext, sr *domainRuntime.ServiceR
 	// ticube biz services: 所有 ticube 相关的 biz 服务在下面创建
 	userService := serviceUserImpl.NewUserService()
 	questionBankService := serviceQuestionBankImpl.NewQuestionBankService()
-	services = append(services, questionBankService, userService)
-	appServices = append(appServices, application.NewService(questionBankService), application.NewService(userService))
+	questionTypeService := serviceQuestionTypeImpl.NewQuestionTypeService()
+	services = append(services, questionBankService, questionTypeService, userService)
+	appServices = append(appServices,
+		application.NewService(questionBankService),
+		application.NewService(questionTypeService),
+		application.NewService(userService),
+	)
 	sr.Register(services...)
 	return application.Options{
 		Services: appServices,
