@@ -42,8 +42,9 @@ function PanelBlock({
 }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
-      {/* One header strip per panel: the label, and whatever controls belong to this block. The frame around all three
-          panels is drawn once, by the group that holds them - a border per panel would draw it three times. */}
+      {/* One header strip per panel: the label, and whatever controls belong to this block. The outer edges come from
+          the shell - the sidebar edge on the left, the page header above and the footer below - so the panels carry
+          only their internal dividers; an outer border here would double those lines. */}
       <div className="shrink-0 border-b border-border">
         <div className="flex h-8 items-center justify-between gap-2 px-3">
           <p className="min-w-0 truncate text-xs text-muted-foreground">{title}</p>
@@ -100,7 +101,7 @@ export function BoardEmpty({ panels }: { panels: PanelState }) {
   )
 
   return (
-    <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0 overflow-hidden border border-border">
+    <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0 overflow-hidden">
       {panels.left ? (
         <ResizablePanel id="preceding" defaultSize="50" minSize="20">
           <PanelBlock title={messages.panels.preceding} bodyClassName={emptyBodyClassName}>
@@ -326,7 +327,7 @@ export function BoardBody({
   }
 
   return (
-    <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0 overflow-hidden border border-border">
+    <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0 overflow-hidden">
       {panels.left ? (
         <ResizablePanel
           id="preceding"
