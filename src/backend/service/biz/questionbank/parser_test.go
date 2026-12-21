@@ -61,8 +61,8 @@ func TestDirectoryParserRoundTrip(t *testing.T) {
 	if !reflect.DeepEqual(expected.config, actual.config) {
 		t.Errorf("config changed: %+v vs %+v", expected.config, actual.config)
 	}
-	if !reflect.DeepEqual(expected.qtypesMap, actual.qtypesMap) {
-		t.Errorf("qtypesMap changed: %v vs %v", expected.qtypesMap, actual.qtypesMap)
+	if !reflect.DeepEqual(expected.qtypes, actual.qtypes) {
+		t.Errorf("qtypes changed: %v vs %v", expected.qtypes, actual.qtypes)
 	}
 	if expected.qsourcesPath != actual.qsourcesPath {
 		t.Errorf("qsources path changed: %q vs %q", expected.qsourcesPath, actual.qsourcesPath)
@@ -117,9 +117,9 @@ func TestDirectoryParserPreservesExtraMeta(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read manifest: %v", err)
 	}
-	updated := strings.Replace(string(content), "  author: \"wens\"", "  author: \"wens\"\n  catalog: \"custom\"", 1)
+	updated := strings.Replace(string(content), "  extra:\n", "  extra:\n    catalog: \"custom\"\n", 1)
 	if updated == string(content) {
-		t.Fatal("example manifest does not carry the expected author line")
+		t.Fatal("example manifest does not carry the expected extra section")
 	}
 	if err := os.WriteFile(manifestPath, []byte(updated), 0o644); err != nil {
 		t.Fatalf("write manifest: %v", err)
@@ -142,7 +142,34 @@ func TestDirectoryParserPreservesExtraMeta(t *testing.T) {
 	if err != nil {
 		t.Fatalf("serialize rebuilt bank: %v", err)
 	}
-	if second.metaRest["catalog"] != first.metaRest["catalog"] {
-		t.Errorf("extra meta changed: %v vs %v", first.metaRest, second.metaRest)
+	if !reflect.DeepEqual(second.meta.Extra, first.meta.Extra) {
+		t.Errorf("extra meta changed: %v vs %v", first.meta.Extra, second.meta.Extra)
+	}
+}
+
+// TestDirectoryParserReadsManifestFormat checks that the named meta fields, the extra metadata map and the top level
+// qtypes map are read from the manifest layout the example bank ships, and that a chunk group's qchunk override wins
+// over the fields the chunk declares itself.
+func TestDirectoryParserReadsManifestFormat(t *testing.T) {
+	bank, err := testParser().Serialize(exampleBank(t))
+	if err != nil {
+		t.Fatalf("serialize example bank: %v", err)
+	}
+
+	if bank.meta.Version != "1.0.0" || bank.meta.Author != "wens" {
+		t.Errorf("version/author = %q/%q", bank.meta.Version, bank.meta.Author)
+	}
+	if bank.meta.Extra["created_time"] != "2026-12-03 20:26:12+08:00" {
+		t.Errorf("extra created_time = %v", bank.meta.Extra["created_time"])
+	}
+	if bank.qtypes["single_choice"] != "single.choice" {
+		t.Errorf("qtypes single_choice = %q", bank.qtypes["single_choice"])
+	}
+	if len(bank.sources) == 0 || len(bank.sources[0].chunks) == 0 {
+		t.Fatalf("sources = %d", len(bank.sources))
+	}
+	// QC-001 declares /qc-001/assets while its group overrides assets to /assets; the group wins.
+	if got := bank.sources[0].chunks[0].assets; got != "/assets" {
+		t.Errorf("chunk assets = %q, want group override /assets", got)
 	}
 }

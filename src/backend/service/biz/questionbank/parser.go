@@ -14,23 +14,21 @@ import (
 
 // manifest is the structure of manifest.yaml a directory bank carries.
 //
-// Only the fields the parser understands are modelled explicitly; the inline map keeps whatever else meta declares so
-// a round trip does not drop a bank's own metadata.
+// Named meta fields are parsed field by field; the extra map keeps the additional metadata as it was written, which
+// is what the interface renders in its extra table.
 type manifest struct {
-	Meta     manifestMeta     `yaml:"meta"`
-	QSources manifestQSources `yaml:"qsources"`
+	Meta     manifestMeta      `yaml:"meta"`
+	Qtypes   map[string]string `yaml:"qtypes,omitempty"`
+	QSources manifestQSources  `yaml:"qsources"`
 }
 
 type manifestMeta struct {
-	Name        string            `yaml:"name"`
-	Description string            `yaml:"description,omitempty"`
-	Version     string            `yaml:"version,omitempty"`
-	Author      string            `yaml:"author,omitempty"`
-	QtypesMap   map[string]string `yaml:"qtypesMap,omitempty"`
-	Tags        []string          `yaml:"tags,omitempty"`
-	CreatedAt   string            `yaml:"created_at,omitempty"`
-	UpdatedAt   string            `yaml:"updated_at,omitempty"`
-	Rest        map[string]any    `yaml:",inline"`
+	Name        string         `yaml:"name"`
+	Description string         `yaml:"description,omitempty"`
+	Version     string         `yaml:"version,omitempty"`
+	Author      string         `yaml:"author,omitempty"`
+	Tags        []string       `yaml:"tags,omitempty"`
+	Extra       map[string]any `yaml:"extra,omitempty"`
 }
 
 type manifestQSources struct {
@@ -73,6 +71,34 @@ type manifestChunkOverride struct {
 	Answer    string `yaml:"answer,omitempty"`
 }
 
+// applyChunkGroup folds the group's qchunk override onto one chunk of that group. The group wins for every field it
+// names, which is how a chunk group shares resources or documents across its chunks.
+func applyChunkGroup(chunk manifestChunk, groups map[string]manifestChunkGroup) manifestChunk {
+	if chunk.Group == "" {
+		return chunk
+	}
+	group, found := groups[chunk.Group]
+	if !found {
+		return chunk
+	}
+	if strings.TrimSpace(group.QChunk.Assets) != "" {
+		chunk.Assets = group.QChunk.Assets
+	}
+	if strings.TrimSpace(group.QChunk.Preceding) != "" {
+		chunk.Preceding = group.QChunk.Preceding
+	}
+	if strings.TrimSpace(group.QChunk.Question) != "" {
+		chunk.Question = group.QChunk.Question
+	}
+	if strings.TrimSpace(group.QChunk.Following) != "" {
+		chunk.Following = group.QChunk.Following
+	}
+	if strings.TrimSpace(group.QChunk.Answer) != "" {
+		chunk.Answer = group.QChunk.Answer
+	}
+	return chunk
+}
+
 // documentPaths remembers the relative file names a chunk declared in the manifest.
 type documentPaths struct {
 	preceding string
@@ -92,11 +118,8 @@ type bankRecord struct {
 	// findings are the problems the last parse found; an empty list means the bank passed.
 	findings []serviceQuestionBank.VerifyFindingDto
 	// the remaining fields keep the manifest layout so a round trip can rebuild it.
-	qtypesMap    map[string]string
+	qtypes       map[string]string
 	qsourcesPath string
-	metaRest     map[string]any
-	createdAt    string
-	updatedAt    string
 }
 
 // sourceRecord is one question source of a bank.
@@ -170,6 +193,11 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 		return nil, fmt.Errorf("parse manifest: %w", err)
 	}
 
+	extra := parsed.Meta.Extra
+	if extra == nil {
+		extra = map[string]any{}
+	}
+
 	record := &bankRecord{
 		meta: serviceQuestionBank.BankMetaDto{
 			Key:          slug(parsed.Meta.Name),
@@ -179,7 +207,7 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 			Author:       parsed.Meta.Author,
 			Tags:         parsed.Meta.Tags,
 			Path:         source,
-			Extra:        extraOf(parsed.Meta.Rest, parsed.Meta.CreatedAt, parsed.Meta.UpdatedAt),
+			Extra:        extra,
 			SyncStatus:   "ok",
 			VerifyStatus: "ok",
 		},
@@ -187,11 +215,8 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 			Verifier:   "strict",
 			UpdateMode: "manual",
 		},
-		qtypesMap:    parsed.Meta.QtypesMap,
+		qtypes:       parsed.Qtypes,
 		qsourcesPath: parsed.QSources.Path,
-		metaRest:     parsed.Meta.Rest,
-		createdAt:    parsed.Meta.CreatedAt,
-		updatedAt:    parsed.Meta.UpdatedAt,
 	}
 
 	if record.meta.Key == "" {
@@ -213,7 +238,7 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 			key:         sourceKey(sourceIndex, source.Name),
 			name:        source.Name,
 			description: strings.TrimSpace(source.Description),
-			qtype:       mappedQtype(parsed.Meta.QtypesMap, source.Qtype),
+			qtype:       mappedQtype(parsed.Qtypes, source.Qtype),
 			path:        source.Path,
 			groups:      source.QChunkGroups,
 		}
@@ -228,8 +253,16 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 
 		sourceRoot := resolvePath(sourcesRoot, source.Path)
 		seen := map[string]bool{}
+		groups := make(map[string]manifestChunkGroup, len(source.QChunkGroups))
+		for _, group := range source.QChunkGroups {
+			if group.ID != "" {
+				groups[group.ID] = group
+			}
+		}
 
-		for _, chunk := range source.QChunks {
+		for _, rawChunk := range source.QChunks {
+			// A group's qchunk overrides the fields it names on every chunk in that group; the chunk keeps the rest.
+			chunk := applyChunkGroup(rawChunk, groups)
 			if seen[chunk.ID] {
 				record.findings = append(record.findings, serviceQuestionBank.VerifyFindingDto{
 					Scope:   "chunk",
@@ -394,12 +427,10 @@ func manifestFor(bank *bankRecord) manifest {
 			Description: bank.meta.Description,
 			Version:     bank.meta.Version,
 			Author:      bank.meta.Author,
-			QtypesMap:   bank.qtypesMap,
 			Tags:        bank.meta.Tags,
-			CreatedAt:   bank.createdAt,
-			UpdatedAt:   bank.updatedAt,
-			Rest:        bank.metaRest,
+			Extra:       bank.meta.Extra,
 		},
+		Qtypes: bank.qtypes,
 		QSources: manifestQSources{
 			Path:    bank.qsourcesPath,
 			Sources: make([]manifestSource, 0, len(bank.sources)),
@@ -454,18 +485,6 @@ func documentPath(declared, content, name string) string {
 		return ""
 	}
 	return "/" + name + ".json"
-}
-
-// extraOf collects the meta keys the interface has no column for into the string map it renders as a table.
-func extraOf(rest map[string]any, createdAt, updatedAt string) map[string]string {
-	extra := map[string]string{
-		"created_at": createdAt,
-		"updated_at": updatedAt,
-	}
-	for key, value := range rest {
-		extra[key] = fmt.Sprintf("%v", value)
-	}
-	return extra
 }
 
 // isJSON answers whether the text parses as a JSON document.

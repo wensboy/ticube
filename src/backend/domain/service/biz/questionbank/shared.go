@@ -95,8 +95,8 @@ type BankMetaDto struct {
 	Path string `json:"path"`
 	// Pin is whether the bank is pinned to the top of the shelf.
 	Pin bool `json:"pin"`
-	// Extra holds every meta key the interface has no column for.
-	Extra map[string]string `json:"extra"`
+	// Extra holds the manifest's additional metadata, which the interface renders as a table.
+	Extra map[string]any `json:"extra"`
 	// Sources is how many question sources the bank holds.
 	Sources int `json:"sources"`
 	// Chunks is how many questions it holds across every source.
