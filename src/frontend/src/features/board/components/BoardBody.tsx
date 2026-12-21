@@ -8,6 +8,7 @@ import {
   ContainerSheetContent,
 } from '@/components/container-sheet'
 import { Button } from '@/components/ui/button'
+import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AnswerToolbar, I18nSwitcher, RichTextEditor } from '@/editor/richtext'
@@ -71,28 +72,40 @@ function PanelBlock({
  */
 export function BoardEmpty({ panels }: { panels: PanelState }) {
   const messages = useText().board
-  const hint = <p className="px-3 py-4 text-sm text-muted-foreground">{messages.selectSource}</p>
+  // The hint is an empty state rather than a line of body text: each block keeps its frame so the board still reads as
+  // three panels, and the sentence sits in the middle of the space it is waiting to fill.
+  const emptyBodyClassName = 'flex min-h-0 flex-1'
+  const hint = (
+    <Empty className="min-h-0 flex-1">
+      <EmptyHeader>
+        <EmptyDescription>{messages.selectSource}</EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  )
 
   const rightColumn = (
     <ResizablePanelGroup orientation="vertical" className="h-full min-h-0">
       <ResizablePanel id="question" defaultSize="50" minSize="20">
-        <PanelBlock title={messages.panels.question}>{hint}</PanelBlock>
+        <PanelBlock title={messages.panels.question} bodyClassName={emptyBodyClassName}>
+          {hint}
+        </PanelBlock>
       </ResizablePanel>
       <ResizableHandle />
       <ResizablePanel id="following" defaultSize="50" minSize="20">
-        <PanelBlock title={messages.panels.following}>{hint}</PanelBlock>
+        <PanelBlock title={messages.panels.following} bodyClassName={emptyBodyClassName}>
+          {hint}
+        </PanelBlock>
       </ResizablePanel>
     </ResizablePanelGroup>
   )
 
   return (
-    <ResizablePanelGroup
-      orientation="horizontal"
-      className="h-full min-h-0 overflow-hidden border border-border"
-    >
+    <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0 overflow-hidden border border-border">
       {panels.left ? (
         <ResizablePanel id="preceding" defaultSize="50" minSize="20">
-          <PanelBlock title={messages.panels.preceding}>{hint}</PanelBlock>
+          <PanelBlock title={messages.panels.preceding} bodyClassName={emptyBodyClassName}>
+            {hint}
+          </PanelBlock>
         </ResizablePanel>
       ) : null}
       {panels.left ? <ResizableHandle /> : null}
@@ -313,10 +326,7 @@ export function BoardBody({
   }
 
   return (
-    <ResizablePanelGroup
-      orientation="horizontal"
-      className="h-full min-h-0 overflow-hidden border border-border"
-    >
+    <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0 overflow-hidden border border-border">
       {panels.left ? (
         <ResizablePanel
           id="preceding"
