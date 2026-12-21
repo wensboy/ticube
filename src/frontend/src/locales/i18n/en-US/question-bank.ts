@@ -107,6 +107,8 @@ export const questionBank = {
   tabConfig: 'Config',
   metaNameLabel: 'Name',
   metaDescriptionLabel: 'Description',
+  metaVersionLabel: 'Version',
+  metaAuthorLabel: 'Author',
   metaTagsLabel: 'Tags',
   metaPathLabel: 'Path',
   metaExtraLabel: 'Extra',

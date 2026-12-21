@@ -67,6 +67,10 @@ export type QuestionBank = {
   name: string
   /** description is the summary the row prints under its name. */
   description: string
+  /** version is the manifest's declared version string. */
+  version: string
+  /** author is the manifest's declared author. */
+  author: string
   /** tags are free labels the row prints as badges. */
   tags: string[]
   /**
@@ -82,8 +86,8 @@ export type QuestionBank = {
   sources: QuestionSource[]
   /** path is the absolute directory the bank was imported from. */
   path: string
-  /** extra holds the manifest meta keys the interface has no column for, rendered as a table. */
-  extra: Record<string, string>
+  /** extra holds the manifest's additional metadata, rendered as a table. */
+  extra: Record<string, unknown>
   /** config is the program side control set. */
   config: BankConfig
 }

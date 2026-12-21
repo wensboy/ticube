@@ -14,7 +14,7 @@ const bankMetaSchema = z.object({
   tags: z.array(z.string()).nullable().transform((value) => value ?? []),
   path: z.string().default(''),
   pin: z.boolean().default(false),
-  extra: z.record(z.string(), z.string()).nullable().transform((value) => value ?? {}),
+  extra: z.record(z.string(), z.unknown()).nullable().transform((value) => value ?? {}),
   sources: z.number().default(0),
   chunks: z.number().default(0),
   syncedAt: z.string().default(''),

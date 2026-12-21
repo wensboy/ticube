@@ -10,7 +10,9 @@ export const networkingBank: SeedBank = {
   description: '传输层契约、路由与分片、HTTP 与 DNS 的请求路径。',
   tags: ['核心', '协议'],
   path: '/banks/networking',
-  extra: { author: 'wens', version: '1.0.0', created_at: '2026-12-14 09:20:00+08:00' },
+  version: '1.0.0',
+  author: 'wens',
+  extra: { created_time: '2026-12-14 09:20:00+08:00' },
   sources: [
     {
       key: 'net-single',

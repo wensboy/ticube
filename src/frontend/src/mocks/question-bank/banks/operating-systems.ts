@@ -10,7 +10,9 @@ export const operatingSystemsBank: SeedBank = {
   description: '进程与线程、调度与死锁、虚拟内存与文件系统。',
   tags: ['核心', '系统'],
   path: '/banks/operating-systems',
-  extra: { author: 'wens', version: '1.0.0', created_at: '2026-12-14 09:30:00+08:00' },
+  version: '1.0.0',
+  author: 'wens',
+  extra: { created_time: '2026-12-14 09:30:00+08:00' },
   sources: [
     {
       key: 'os-single',

@@ -85,6 +85,8 @@ export function bankOf(seed: SeedBank): QuestionBank {
     key: seed.key,
     name: seed.name,
     description: seed.description,
+    version: seed.version,
+    author: seed.author,
     tags: seed.tags,
     syncStatus: 'ok',
     verifyStatus: 'ok',

@@ -11,7 +11,9 @@ export const computerOrganizationBank: SeedBank = {
   description: '存储层次、指令流水线、总线与 I/O，以及数据在机器中的表示。',
   tags: ['核心', '硬件'],
   path: '/banks/computer-organization',
-  extra: { author: 'wens', version: '1.0.0', created_at: '2026-12-14 09:10:00+08:00' },
+  version: '1.0.0',
+  author: 'wens',
+  extra: { created_time: '2026-12-14 09:10:00+08:00' },
   sources: [
     {
       key: 'co-single',

@@ -101,6 +101,8 @@ export function toQuestionBank(
     key: meta.key,
     name: meta.name,
     description: meta.description,
+    version: meta.version,
+    author: meta.author,
     tags: meta.tags,
     pinnedAt: meta.pin ? 1 : undefined,
     syncStatus: syncStatusOf(meta.syncStatus),

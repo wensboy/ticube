@@ -53,10 +53,12 @@ export type SeedBank = {
   key: string
   name: string
   description: string
+  version: string
+  author: string
   tags: string[]
   /** path is the directory the bank was imported from. */
   path: string
-  /** extra holds the manifest keys the interface has no column for. */
-  extra: Record<string, string>
+  /** extra holds the manifest's additional metadata, rendered as a table. */
+  extra: Record<string, unknown>
   sources: SeedSource[]
 }

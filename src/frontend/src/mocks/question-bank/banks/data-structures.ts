@@ -11,7 +11,9 @@ export const dataStructuresBank: SeedBank = {
   description: '线性结构、树与图、排序与查找，以及由它们构成的经典问题。',
   tags: ['核心', '面试'],
   path: '/banks/data-structures',
-  extra: { author: 'wens', version: '1.0.0', created_at: '2026-12-14 09:00:00+08:00' },
+  version: '1.0.0',
+  author: 'wens',
+  extra: { created_time: '2026-12-14 09:00:00+08:00' },
   sources: [
     {
       key: 'ds-single',

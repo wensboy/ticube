@@ -107,6 +107,8 @@ export const questionBank = {
   tabConfig: '配置',
   metaNameLabel: '名称',
   metaDescriptionLabel: '描述',
+  metaVersionLabel: '版本',
+  metaAuthorLabel: '作者',
   metaTagsLabel: '标签',
   metaPathLabel: '路径',
   metaExtraLabel: '拓展信息',
