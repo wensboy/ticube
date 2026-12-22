@@ -4,7 +4,6 @@ import type { ReactNode } from 'react'
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -91,7 +90,7 @@ export function SettingsDialog() {
                     <Breadcrumb>
                       <BreadcrumbList>
                         <BreadcrumbItem className="hidden md:block">
-                          <BreadcrumbLink href="#">{text.settings.title}</BreadcrumbLink>
+                          <span>{text.settings.title}</span>
                         </BreadcrumbItem>
                         <BreadcrumbSeparator className="hidden md:block" />
                         <BreadcrumbItem>
