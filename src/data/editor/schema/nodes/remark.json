@@ -1,0 +1,24 @@
+{
+    "$comment": "Standard ProseMirror SchemaSpec fragment. Mirrors src/frontend/src/editor/richtext/nodes/remark. Remark is an optional block of the following document: the question's own note, holding prose with inline math, block formulas and translated text. The board renders it read-only in its remark drawer.",
+    "nodes": {
+        "remark": {
+            "group": "block",
+            "content": "(paragraph | blockMath | i18nGroup | i18nParagraph)+",
+            "defining": true,
+            "isolating": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-remark]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-remark": ""
+                },
+                0
+            ],
+            "notes": "The question's own note inside the following document. It may hold prose with inline math, block formulas and translated text; the board renders it in the remark area and keeps its structure read-only."
+        }
+    }
+}

@@ -40,6 +40,7 @@ export {
   multipleChoiceExtensions,
 } from '@/editor/richtext/nodes/multiple-choice'
 export { ProgramAnswer, programAnswerExtensions } from '@/editor/richtext/nodes/program'
+export { Remark, remarkExtensions } from '@/editor/richtext/nodes/remark'
 export { ChoiceOptionRow } from '@/editor/richtext/nodes/shared/ChoiceOptionRow'
 export { SingleChoiceItem, SingleChoiceList, singleChoiceExtensions } from '@/editor/richtext/nodes/single-choice'
 

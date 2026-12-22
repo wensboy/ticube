@@ -1,5 +1,5 @@
 {
-    "$comment": "What the following surface may hold: the answer area itself. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/, and this is the only surface that carries the answer nodes. Menus: the selection menu only. Two rules hold for the whole document: exactly one answer node, and no block beside it - its view draws the frame and the toolbar the answer is written in, so an edit that would remove it, or a paste that would add a second, is refused. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
+    "$comment": "What the following surface may hold: the answer area itself. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/, and this is the only surface that carries the answer nodes. Menus: the selection menu only. Two rules hold for the whole document: exactly one answer node, and no block beside it except the optional remark node - the answer node's view draws the frame and the toolbar the answer is written in, so an edit that would remove it, or a paste that would add a second, is refused. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
     "nodes": {
         "singleChoiceList": {
             "group": "block",
@@ -479,6 +479,25 @@
                 0
             ],
             "notes": "The smallest translatable unit: a run of words in one language inside a paragraph that may be written in another. A node rather than a mark, because a mark would be inherited by whatever is typed next to it."
+        },
+        "remark": {
+            "group": "block",
+            "content": "(paragraph | blockMath | i18nGroup | i18nParagraph)+",
+            "defining": true,
+            "isolating": true,
+            "parseDOM": [
+                {
+                    "tag": "div[data-remark]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-remark": ""
+                },
+                0
+            ],
+            "notes": "The question's own note inside the following document. It may hold prose with inline math, block formulas and translated text; the board renders it in the remark area and keeps its structure read-only."
         }
     }
 }

@@ -1,6 +1,6 @@
 import type { Editor, JSONContent } from '@tiptap/react'
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   ContainerSheet,
@@ -12,6 +12,7 @@ import { Empty, EmptyDescription, EmptyHeader } from '@/components/ui/empty'
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AnswerToolbar, I18nSwitcher, RichTextEditor } from '@/editor/richtext'
+import { remarkContentDoc, remarkNodeOf, withRemark, withoutRemark } from '@/features/board/libs/remark'
 import type { PanelState, QuestionDocs } from '@/features/board/models/board'
 import type { BoardQuestion } from '@/features/board/models/question'
 import { useText } from '@/locales'
@@ -151,8 +152,13 @@ export function BoardBody({
   // that block while it is open, and gives it back when it closes.
   const [sheetHost, setSheetHost] = useState<HTMLDivElement | null>(null)
   const [remarkOpen, setRemarkOpen] = useState(false)
+  // The remark node travels inside the following document; the answer editor only sees the rest of it and the drawer
+  // renders the node's content on its own when the trigger opens it.
+  const remarkNode = useMemo(() => remarkNodeOf(docs.following), [docs.following])
+  const followingDoc = useMemo(() => withoutRemark(docs.following), [docs.following])
+  const remarkDoc = useMemo(() => remarkContentDoc(remarkNode), [remarkNode])
   // Only a written answer has text controls; options and the judgement pair do not.
-  const written = docs.following.content?.[0]?.type === 'descriptiveInput'
+  const written = followingDoc.content?.[0]?.type === 'descriptiveInput'
 
   // 题参考 is the widest of the four areas - notes, marks and quotes - so it takes the reference preset.
   const preceding = (
@@ -248,17 +254,30 @@ export function BoardBody({
       onBodyElement={setSheetHost}
     >
       {/* The drawer is anchored to this block: it opens over the top of the answer instead of beside it, so the note
-          and the writing never compete for the same space. */}
+          and the writing never compete for the same space. Its body is an editor so the remark node's formulas,
+          translations and annotations render exactly as the document wrote them. */}
       <ContainerSheet open={remarkOpen} onOpenChange={setRemarkOpen}>
         <ContainerSheetContent container={sheetHost} side="top" className="p-0">
-          {/* No title and no controls: the remark is a resource of the question, read like a paragraph of it. */}
           <ContainerSheetBody className="px-3 py-2">
-            {question.remark ? (
-              question.remark.split(/\n{2,}/).map((paragraph) => (
-                <p key={paragraph} className="text-sm text-muted-foreground">
-                  {paragraph}
-                </p>
-              ))
+            {remarkDoc ? (
+              <RichTextEditor
+                preset="remark"
+                i18nScope="following"
+                value={remarkDoc}
+                editable={false}
+                annotatable
+                ariaLabel={messages.remark}
+                className="gap-0"
+                contentClassName="border-0 bg-transparent px-0 py-0 [&_.tiptap]:min-h-0"
+                onChange={(doc) =>
+                  onDocChange('following')(
+                    withRemark(docs.following, {
+                      ...(remarkNode ?? { type: 'remark' }),
+                      content: doc.content ?? [],
+                    }),
+                  )
+                }
+              />
             ) : (
               <p className="text-sm text-muted-foreground">{messages.remarkEmpty}</p>
             )}
@@ -280,8 +299,8 @@ export function BoardBody({
         <RichTextEditor
           preset="response"
           i18nScope="following"
-          value={docs.following}
-          onChange={onDocChange('following')}
+          value={followingDoc}
+          onChange={(doc) => onDocChange('following')(withRemark(doc, remarkNode))}
           ariaLabel={messages.panels.following}
           className="min-h-full"
           contentClassName="min-h-full border-0 bg-transparent px-0 py-0 [&_.tiptap]:min-h-full"

@@ -191,7 +191,7 @@ function optionBlock(text: string, translated?: string): JSONContent {
   }
 }
 
-export function docFromFollowing(question: BoardQuestion): JSONContent {
+function buildFollowingDoc(question: BoardQuestion): JSONContent {
   if (question.questionType === 'judgement.choice') {
     // Two answers, both unmarked: which one is correct is business data, so the document only holds the options the
     // reader sees.
@@ -249,6 +249,26 @@ export function docFromFollowing(question: BoardQuestion): JSONContent {
           }
         }),
       },
+    ],
+  }
+}
+
+/**
+ * docFromFollowing builds the following document, with the question's remark as a top-level remark node when it has
+ * one. The board splits that node out of the answer editor and renders it in the remark area on demand.
+ */
+export function docFromFollowing(question: BoardQuestion): JSONContent {
+  const doc = buildFollowingDoc(question)
+  const remark = question.remark.trim()
+  if (!remark) {
+    return doc
+  }
+  const remarkDoc = docFromText(remark)
+  return {
+    ...doc,
+    content: [
+      { type: 'remark', content: remarkDoc.content ?? [] },
+      ...(doc.content ?? []),
     ],
   }
 }

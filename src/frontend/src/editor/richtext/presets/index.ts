@@ -4,14 +4,20 @@ import { Color, FontSize, TextStyle } from '@tiptap/extension-text-style'
 import { TextAlign } from '@tiptap/extension-text-align'
 import { Link } from '@tiptap/extension-link'
 import type { Extensions } from '@tiptap/react'
-import { answerExtensions, contentExtensions } from '@/editor/richtext/nodes'
+import {
+  answerExtensions,
+  contentExtensions,
+  i18nExtensions,
+  mathematicsExtensions,
+  remarkExtensions,
+} from '@/editor/richtext/nodes'
 
 /**
  * EditorPreset names an editing surface the product has, not a feature that uses it. The four areas a question is
  * made of share one document model and differ only in which menus they offer, which is what keeps the core here
  * single instead of four near copies.
  */
-export type EditorPreset = 'reference' | 'stem' | 'response' | 'answer'
+export type EditorPreset = 'reference' | 'stem' | 'response' | 'answer' | 'remark'
 
 /** PresetMenus says which menus an area mounts. */
 export type PresetMenus = {
@@ -30,6 +36,8 @@ const presetMenus: Record<EditorPreset, PresetMenus> = {
   response: { bubble: true, slash: true },
   // 答案与解析: prose that explains, no block insertion.
   answer: { bubble: true, slash: false },
+  // 备注: the question's own note, read-only with annotation marks only.
+  remark: { bubble: true, slash: false },
 }
 
 /** menusFor answers which menus an area mounts. */
@@ -88,8 +96,13 @@ export function extensionsFor(preset: EditorPreset): Extensions {
   const content = [...prose, ...contentExtensions]
 
   // Size and colour are marks on the text, and the bubble menu offers them wherever prose is written, so every surface
-  // carries them. The writing area additionally brings its answer nodes.
+  // carries them. The writing area additionally brings its answer nodes and the remark block.
   const styled = [...content, TextStyle, Color, FontSize, TextAlign.configure({ types: ['heading', 'paragraph'] })]
 
-  return preset === 'response' ? [...styled, ...answerExtensions] : styled
+  if (preset === 'remark') {
+    // The remark note only carries prose, formulas and translated text; the bubble menu still offers the marks.
+    return [...prose, ...mathematicsExtensions, ...i18nExtensions, TextStyle, Color]
+  }
+
+  return preset === 'response' ? [...styled, ...answerExtensions, ...remarkExtensions] : styled
 }
