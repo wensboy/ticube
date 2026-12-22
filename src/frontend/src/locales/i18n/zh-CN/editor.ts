@@ -35,7 +35,7 @@ export const editor = {
   imageUploadHint: '最多 3 个文件, 每个 5MB',
   imageUploadCancel: '取消上传',
   editMath: '编辑公式',
-  mathPlaceholder: '输入 LaTeX',
+  clearMath: '清除公式',
   selectOption: '选择该选项',
   slashLabel: '插入内容块',
   commands: {

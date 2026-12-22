@@ -79,9 +79,9 @@ export function buildSlashCommands(labels: Dictionary['editor']['commands']): Sl
       label: labels.mathInline,
       icon: <SigmaIcon />,
       keywords: ['math', 'formula', 'latex', 'katex', 'inline'],
-      // A formula needs its LaTeX from somewhere; until an insertion dialog exists the command drops a starter
-      // expression, which is also the shortest way to see that the node renders.
-      run: (editor) => editor.chain().focus().insertInlineMath({ latex: 'E = mc^2' }).run(),
+      // A new formula starts empty and shows its placeholder; the edit action opens the source field.
+      run: (editor) =>
+        editor.chain().focus().insertContent({ type: 'inlineMath', attrs: { latex: '' } }).run(),
     },
     {
       key: 'mathBlock',
@@ -89,11 +89,7 @@ export function buildSlashCommands(labels: Dictionary['editor']['commands']): Sl
       icon: <SigmaIcon />,
       keywords: ['math', 'formula', 'latex', 'katex', 'block'],
       run: (editor) =>
-        editor
-          .chain()
-          .focus()
-          .insertBlockMath({ latex: '\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}' })
-          .run(),
+        editor.chain().focus().insertContent({ type: 'blockMath', attrs: { latex: '' } }).run(),
     },
     {
       key: 'image',

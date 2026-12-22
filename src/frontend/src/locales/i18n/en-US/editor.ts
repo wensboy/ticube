@@ -35,7 +35,7 @@ export const editor = {
   imageUploadHint: 'Maximum 3 files, 5MB each',
   imageUploadCancel: 'Cancel upload',
   editMath: 'Edit formula',
-  mathPlaceholder: 'Enter LaTeX',
+  clearMath: 'Clear formula',
   selectOption: 'Select this option',
   slashLabel: 'Insert block',
   commands: {

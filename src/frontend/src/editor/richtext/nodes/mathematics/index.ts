@@ -13,6 +13,9 @@ import { MathView } from '@/editor/richtext/nodes/mathematics/MathView'
  * formula into its source, Enter renders it again.
  */
 export const InlineMathematics = InlineMath.extend({
+  // Non-static formulas can be dragged to another position; the node view only attaches a drag handle to those.
+  draggable: true,
+
   addAttributes() {
     return {
       ...this.parent?.(),
@@ -32,6 +35,9 @@ export const InlineMathematics = InlineMath.extend({
 })
 
 export const BlockMathematics = BlockMath.extend({
+  // Non-static formulas can be dragged to another position; the node view only attaches a drag handle to those.
+  draggable: true,
+
   addAttributes() {
     return {
       ...this.parent?.(),
