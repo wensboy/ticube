@@ -16,6 +16,7 @@ export const editor = {
   zoomIn: '放大',
   zoomOut: '缩小',
   zoomReset: '恢复最大宽度',
+  removeImage: '移除图片',
   linkTool: '链接',
   linkPlaceholder: '粘贴链接…',
   linkEdit: '编辑链接',

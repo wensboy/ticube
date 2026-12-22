@@ -18,7 +18,7 @@ type Uploaded = { name: string; size: number }
  * The transfer is simulated - the build has no upload endpoint - but the states, the progress and the cancellation are
  * the ones the real one will have.
  */
-export function ImageUploadView({ editor, getPos }: NodeViewProps) {
+export function ImageUploadView({ editor, getPos, deleteNode }: NodeViewProps) {
   const text = useText()
   const messages = text.editor
   const [upload, setUpload] = useState<Uploaded | null>(null)
@@ -129,7 +129,7 @@ export function ImageUploadView({ editor, getPos }: NodeViewProps) {
     <NodeViewWrapper className="my-2 block" contentEditable={false}>
       <div
         className={cn(
-          'flex flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border px-3 py-6 text-center',
+          'relative flex flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border px-3 py-6 text-center',
           'hover:bg-accent/40',
         )}
         onDragOver={(event) => event.preventDefault()}
@@ -141,6 +141,15 @@ export function ImageUploadView({ editor, getPos }: NodeViewProps) {
           }
         }}
       >
+        <button
+          type="button"
+          aria-label={messages.removeImage}
+          className="absolute top-2 right-2 inline-flex size-6 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => deleteNode()}
+        >
+          <XIcon className="size-3.5" />
+        </button>
         <button
           type="button"
           className="flex flex-col items-center gap-1"

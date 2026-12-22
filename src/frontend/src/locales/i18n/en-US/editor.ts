@@ -16,6 +16,7 @@ export const editor = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   zoomReset: 'Back to full width',
+  removeImage: 'Remove image',
   linkTool: 'Link',
   linkPlaceholder: 'Paste a link…',
   linkEdit: 'Edit link',
