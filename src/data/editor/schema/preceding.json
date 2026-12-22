@@ -1,13 +1,14 @@
 {
-    "$comment": "What the preceding surface may hold: the reference material a question is read against. Built-in prose - paragraphs, headings, lists, quotes, code blocks, rules and their marks - is allowed and is not repeated here; the nodes below are the ones this surface adds to it. The definitions are copied verbatim from nodes/, so a document written against this file is written against the same schema the editor builds. Menus: the selection menu only. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
+    "$comment": "What the preceding surface may hold: the reference material a question is read against. Built-in prose - paragraphs, headings, lists, quotes, code blocks, rules and their marks - is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/, so a document written against this file is written against the same schema the editor builds. Menus: the selection menu and the slash command palette. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
     "nodes": {
         "inlineMath": {
             "group": "inline",
             "inline": true,
             "atom": true,
+            "draggable": true,
             "attrs": {
                 "latex": {
-                    "default": null,
+                    "default": "",
                     "description": "The formula source."
                 },
                 "static": {
@@ -30,9 +31,10 @@
         "blockMath": {
             "group": "block",
             "atom": true,
+            "draggable": true,
             "attrs": {
                 "latex": {
-                    "default": null,
+                    "default": "",
                     "description": "The formula source."
                 },
                 "static": {
@@ -104,6 +106,74 @@
                 "img"
             ],
             "notes": "Not selectable and not draggable: a press on it cannot turn it into an editable object."
+        },
+        "dynamicImage": {
+            "group": "block",
+            "selectable": true,
+            "draggable": true,
+            "attrs": {
+                "src": {
+                    "default": null
+                },
+                "alt": {
+                    "default": null
+                },
+                "title": {
+                    "default": null
+                },
+                "height": {
+                    "default": null
+                },
+                "width": {
+                    "default": 60,
+                    "description": "Share of the column, in percent. The picture's own controls clamp it between 20 and 100."
+                },
+                "align": {
+                    "default": "center",
+                    "values": [
+                        "left",
+                        "center",
+                        "right",
+                        "stretch"
+                    ]
+                },
+                "caption": {
+                    "default": ""
+                },
+                "captionPosition": {
+                    "default": "below",
+                    "values": [
+                        "above",
+                        "below"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "img[src]"
+                }
+            ],
+            "toDOM": [
+                "img"
+            ]
+        },
+        "imageUpload": {
+            "group": "block",
+            "atom": true,
+            "selectable": true,
+            "attrs": {},
+            "parseDOM": [
+                {
+                    "tag": "div[data-image-upload]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-image-upload": ""
+                }
+            ],
+            "notes": "Holds no data: once the file has been read it is replaced in place by a dynamicImage."
         },
         "dataChart": {
             "group": "block",

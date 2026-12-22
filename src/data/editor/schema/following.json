@@ -1,5 +1,5 @@
 {
-    "$comment": "What the following surface may hold: the answer area itself. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/, and this is the only surface that carries the answer nodes. Menus: the selection menu only. Two rules hold for the whole document: exactly one answer node, and no block beside it except the optional remark node - the answer node's view draws the frame and the toolbar the answer is written in, so an edit that would remove it, or a paste that would add a second, is refused. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
+    "$comment": "What the following surface may hold: the answer area itself. Built-in prose is allowed and is not repeated here; the nodes below are the ones this surface adds to it, copied verbatim from nodes/, and this is the only surface that carries the answer nodes. Menus: the selection menu and the slash command palette. Two rules hold for the whole document: exactly one answer node, and no block beside it except the optional remark node - the answer node's view draws the frame and the toolbar the answer is written in, so an edit that would remove it, or a paste that would add a second, is refused. A node decides for itself what a reader may do with it: its own attributes carry whether it can be annotated, edited or selected.",
     "nodes": {
         "singleChoiceList": {
             "group": "block",
@@ -204,9 +204,10 @@
             "group": "inline",
             "inline": true,
             "atom": true,
+            "draggable": true,
             "attrs": {
                 "latex": {
-                    "default": null,
+                    "default": "",
                     "description": "The formula source."
                 },
                 "static": {
@@ -229,9 +230,10 @@
         "blockMath": {
             "group": "block",
             "atom": true,
+            "draggable": true,
             "attrs": {
                 "latex": {
-                    "default": null,
+                    "default": "",
                     "description": "The formula source."
                 },
                 "static": {

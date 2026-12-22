@@ -176,9 +176,10 @@
             "group": "inline",
             "inline": true,
             "atom": true,
+            "draggable": true,
             "attrs": {
                 "latex": {
-                    "default": null,
+                    "default": "",
                     "description": "The formula source."
                 },
                 "static": {
@@ -201,9 +202,10 @@
         "blockMath": {
             "group": "block",
             "atom": true,
+            "draggable": true,
             "attrs": {
                 "latex": {
-                    "default": null,
+                    "default": "",
                     "description": "The formula source."
                 },
                 "static": {
@@ -275,6 +277,74 @@
                 "img"
             ],
             "notes": "Not selectable and not draggable: a press on it cannot turn it into an editable object."
+        },
+        "dynamicImage": {
+            "group": "block",
+            "selectable": true,
+            "draggable": true,
+            "attrs": {
+                "src": {
+                    "default": null
+                },
+                "alt": {
+                    "default": null
+                },
+                "title": {
+                    "default": null
+                },
+                "height": {
+                    "default": null
+                },
+                "width": {
+                    "default": 60,
+                    "description": "Share of the column, in percent. The picture's own controls clamp it between 20 and 100."
+                },
+                "align": {
+                    "default": "center",
+                    "values": [
+                        "left",
+                        "center",
+                        "right",
+                        "stretch"
+                    ]
+                },
+                "caption": {
+                    "default": ""
+                },
+                "captionPosition": {
+                    "default": "below",
+                    "values": [
+                        "above",
+                        "below"
+                    ]
+                }
+            },
+            "parseDOM": [
+                {
+                    "tag": "img[src]"
+                }
+            ],
+            "toDOM": [
+                "img"
+            ]
+        },
+        "imageUpload": {
+            "group": "block",
+            "atom": true,
+            "selectable": true,
+            "attrs": {},
+            "parseDOM": [
+                {
+                    "tag": "div[data-image-upload]"
+                }
+            ],
+            "toDOM": [
+                "div",
+                {
+                    "data-image-upload": ""
+                }
+            ],
+            "notes": "Holds no data: once the file has been read it is replaced in place by a dynamicImage."
         },
         "dataChart": {
             "group": "block",
