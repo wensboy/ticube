@@ -97,7 +97,7 @@ export function AnswerToolbar({ editor, className }: { editor: Editor; className
       className={cn(
         // The bar is a row of the panel, above the scrolling body: it needs no sticky and no stacking order, because
         // nothing can scroll over it.
-        'flex h-8 shrink-0 items-center gap-1 border-y border-border bg-muted/30 px-2',
+        'flex h-8 shrink-0 items-center gap-1 border-b border-border bg-muted/30 px-2',
         className,
       )}
       // The bar is furniture: it sits inside a content node view, so without this the editing surface treats it as
