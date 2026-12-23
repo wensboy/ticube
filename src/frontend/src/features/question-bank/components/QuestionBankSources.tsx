@@ -45,6 +45,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { QuestionBank, QuestionChunk, QuestionSource } from '@/features/question-bank/models/bank'
 import { cn } from '@/lib/utils'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { questionBankService } from '@/services/biz/questionbank'
 import { useText } from '@/locales'
 
 /** ChunkMarks is the two marks a question carries, as edited by the table. */
@@ -132,12 +133,32 @@ export function QuestionBankSources({ bank }: { bank: QuestionBank }) {
   // should survive closing the row it was made in.
   const [marks, setMarks] = useState<Record<string, ChunkMarks>>({})
 
-  const toggleMark = (sourceKey: string, chunk: QuestionChunk, field: keyof ChunkMarks) => {
+  const toggleMark = async (sourceKey: string, chunk: QuestionChunk, field: keyof ChunkMarks) => {
     const key = `${sourceKey}:${chunk.id}`
-    setMarks((existing) => {
-      const current = existing[key] ?? { collected: chunk.collected, marked: chunk.marked }
-      return { ...existing, [key]: { ...current, [field]: !current[field] } }
-    })
+    const current = marks[key] ?? { collected: chunk.collected, marked: chunk.marked }
+    const next = !current[field]
+    try {
+      const updated =
+        field === 'collected'
+          ? await questionBankService.collectChunk({
+              bankKey: bank.key,
+              sourceKey,
+              chunkId: chunk.id,
+              on: next,
+            })
+          : await questionBankService.markChunk({
+              bankKey: bank.key,
+              sourceKey,
+              chunkId: chunk.id,
+              on: next,
+            })
+      setMarks((existing) => ({
+        ...existing,
+        [key]: { collected: updated.collected, marked: updated.marked },
+      }))
+    } catch {
+      // A failed write leaves the row as it was instead of showing a mark the database did not keep.
+    }
   }
 
   if (bank.sources.length === 0) {
