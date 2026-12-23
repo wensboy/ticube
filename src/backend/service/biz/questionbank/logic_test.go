@@ -38,6 +38,8 @@ const (
 	testDatabaseKey = "sqlite3.devSqlite.sql.db.store.engines"
 	// questionBankMigration is applied by the tests themselves so the rows the service writes land in real tables.
 	questionBankMigration = "../../../../data/migrate/sqlite/3_question_bank.up.sql"
+	// questionSourceMigration creates the source and chunk tables the service aligns during import and sync.
+	questionSourceMigration = "../../../../data/migrate/sqlite/5_question_source.up.sql"
 )
 
 var testQuestionTypeInternal = []map[string]any{
@@ -124,6 +126,7 @@ func openTestDatabase(t *testing.T) (*sqlx.DB, domainEngine.Engine) {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 	applyMigration(t, db, questionBankMigration)
+	applyMigration(t, db, questionSourceMigration)
 
 	engine := engineStoreImpl.NewSQL()
 	if !engine.Register(testDatabaseKey, engineStore.DriverSQLite3, db) {

@@ -209,6 +209,12 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 			bank.meta.VerifyStatus = statusOfDB(state.Verified)
 			bank.meta.SyncStatus = statusOfDB(state.Synced)
 		}
+		if parseErr == nil {
+			if markErr := s.applyStoredMarks(bank); markErr != nil {
+				return interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).
+					Wrap(fmt.Errorf("read question marks: %w", markErr))
+			}
+		}
 		s.add(bank, true)
 	}
 
@@ -580,6 +586,8 @@ func (s *QuestionBankService) SyncBank(query serviceQuestionBank.BankQueryDto) (
 	reloaded.meta.SyncedAt = time.Now().Format(time.RFC3339)
 
 	if err := s.persistBank(reloaded, nil); err != nil {
+		// The filesystem could not be aligned with the database, so the stored sync outcome must not stay ok.
+		_ = s.saveBankState(bank.id, dbStateOf(bank.meta.VerifyStatus), dbStateOf("failed"))
 		return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
 	}
 	s.add(reloaded, true)
@@ -588,41 +596,46 @@ func (s *QuestionBankService) SyncBank(query serviceQuestionBank.BankQueryDto) (
 
 // CollectChunk implements serviceQuestionBank.Client.
 func (s *QuestionBankService) CollectChunk(input serviceQuestionBank.ChunkMarkInputDto) (serviceQuestionBank.ChunkDto, error) {
-	chunk, err := s.chunkOf(input.UID, input.BankKey, input.SourceKey, input.ChunkID)
+	bank, source, chunk, err := s.chunkOf(input.UID, input.BankKey, input.SourceKey, input.ChunkID)
 	if err != nil {
 		return serviceQuestionBank.ChunkDto{}, err
 	}
-	chunk.collected = input.On
+	if err := s.setChunkMark(bank, source, chunk, "collected", input.On); err != nil {
+		return serviceQuestionBank.ChunkDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
+	}
 	return chunkDto(chunk), nil
 }
 
 // MarkChunk implements serviceQuestionBank.Client.
 func (s *QuestionBankService) MarkChunk(input serviceQuestionBank.ChunkMarkInputDto) (serviceQuestionBank.ChunkDto, error) {
-	chunk, err := s.chunkOf(input.UID, input.BankKey, input.SourceKey, input.ChunkID)
+	bank, source, chunk, err := s.chunkOf(input.UID, input.BankKey, input.SourceKey, input.ChunkID)
 	if err != nil {
 		return serviceQuestionBank.ChunkDto{}, err
 	}
-	chunk.marked = input.On
+	if err := s.setChunkMark(bank, source, chunk, "marked", input.On); err != nil {
+		return serviceQuestionBank.ChunkDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
+	}
 	return chunkDto(chunk), nil
 }
 
-// chunkOf answers one question of one source, or the error key that says which part is missing.
-func (s *QuestionBankService) chunkOf(uid, bankKey, sourceKeyValue, chunkID string) (*chunkRecord, error) {
+// chunkOf answers one question of one source together with its owning bank and source, or the error key that says
+// which part is missing.
+func (s *QuestionBankService) chunkOf(uid, bankKey, sourceKeyValue, chunkID string) (*bankRecord, *sourceRecord, *chunkRecord, error) {
 	bank, err := s.record(uid, bankKey)
 	if err != nil {
-		return nil, err
+		return nil, nil, nil, err
 	}
 	source, found := sourceOf(bank, sourceKeyValue)
 	if !found {
-		return nil, interError.Retrieve(serviceQuestionBank.ErrKeySourceNotFound).
+		return nil, nil, nil, interError.Retrieve(serviceQuestionBank.ErrKeySourceNotFound).
 			Wrap(fmt.Errorf("source %q is not part of bank %q", sourceKeyValue, bankKey))
 	}
 	for _, chunk := range source.chunks {
 		if chunk.id == chunkID {
-			return chunk, nil
+			return bank, source, chunk, nil
 		}
 	}
-	return nil, interError.Retrieve(serviceQuestionBank.ErrKeyChunkNotFound).
+	return nil, nil, nil, interError.Retrieve(serviceQuestionBank.ErrKeyChunkNotFound).
 		Wrap(fmt.Errorf("question %q is not part of source %q", chunkID, sourceKeyValue))
 }
 

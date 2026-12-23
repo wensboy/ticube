@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jmoiron/sqlx"
@@ -200,6 +201,9 @@ func (s *QuestionBankService) persistBank(bank *bankRecord, analysis *serviceQue
 	if err := ensureConfigDao(ctx, tx, row.ID, at); err != nil {
 		return fmt.Errorf("write bank config row: %w", err)
 	}
+	if err := reconcileQuestionSourcesTx(ctx, tx, row.ID, bank, at); err != nil {
+		return fmt.Errorf("align question sources: %w", err)
+	}
 	if analysis != nil {
 		record, err := encodeRecord(*analysis)
 		if err != nil {
@@ -267,13 +271,343 @@ func (s *QuestionBankService) setBankPin(uid string, bankID int64, pin bool) err
 	return nil
 }
 
-// softDeleteBank hides one bank row owned by uid behind deleted_at.
+// softDeleteBank hides one bank row owned by uid behind deleted_at together with its source and chunk rows.
 func (s *QuestionBankService) softDeleteBank(uid string, bankID int64) error {
 	if s.db == nil {
 		return fmt.Errorf("question bank database is not ready")
 	}
-	if err := softDeleteBankDao(context.Background(), s.db, uid, bankID, time.Now().Unix()); err != nil {
+	ctx := context.Background()
+	at := time.Now().Unix()
+	tx, err := s.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin bank delete transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE question_chunks SET deleted_at = ?, updated_at = ?
+		 WHERE deleted_at IS NULL AND question_source_id IN (
+			SELECT id FROM question_sources WHERE question_bank_id = ? AND deleted_at IS NULL
+		 )`, at, at, bankID); err != nil {
+		return fmt.Errorf("delete bank chunks: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE question_sources SET deleted_at = ?, updated_at = ?
+		 WHERE question_bank_id = ? AND deleted_at IS NULL`, at, at, bankID); err != nil {
+		return fmt.Errorf("delete bank sources: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE question_banks SET deleted_at = ?, updated_at = ? WHERE id = ? AND uid = ? AND deleted_at IS NULL`,
+		at, at, bankID, uid); err != nil {
 		return fmt.Errorf("delete bank row: %w", err)
 	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit bank delete transaction: %w", err)
+	}
 	return nil
+}
+
+// practicedAtLabel turns the stored unix timestamp into the RFC3339 label a chunk DTO carries; zero means never
+// practiced and answers the empty string.
+func practicedAtLabel(value int64) string {
+	if value <= 0 {
+		return ""
+	}
+	return time.Unix(value, 0).Format(time.RFC3339)
+}
+
+// practicedTimestamp is the inverse of practicedAtLabel for writing a chunk row's timestamp column.
+func practicedTimestamp(label string) int64 {
+	if strings.TrimSpace(label) == "" {
+		return 0
+	}
+	parsed, err := time.Parse(time.RFC3339, label)
+	if err != nil {
+		return 0
+	}
+	return parsed.Unix()
+}
+
+// applyChunkMarks copies the persisted practice columns of a chunk row onto the in memory record.
+func applyChunkMarks(chunk *chunkRecord, row QuestionChunkDao) {
+	chunk.collected = row.Collected != 0
+	chunk.marked = row.Marked != 0
+	chunk.lastPracticed = practicedAtLabel(row.LastPracticed)
+	chunk.practiceCount = int(row.PracticedCount)
+}
+
+// applyStoredMarks loads the practice columns of a bank's persisted sources and chunks onto its parsed records.
+func (s *QuestionBankService) applyStoredMarks(bank *bankRecord) error {
+	if s.db == nil || bank.id == 0 || len(bank.sources) == 0 {
+		return nil
+	}
+	ctx := context.Background()
+	sources := make([]QuestionSourceDao, 0)
+	if err := s.db.SelectContext(ctx, &sources,
+		`SELECT id, question_bank_id, name, description, question_type, created_at, updated_at, deleted_at
+		FROM question_sources WHERE question_bank_id = ? AND deleted_at IS NULL`, bank.id); err != nil {
+		return err
+	}
+	sourceIDByName := make(map[string]int64, len(sources))
+	for _, row := range sources {
+		sourceIDByName[row.Name] = row.ID
+	}
+	for _, source := range bank.sources {
+		sourceID, found := sourceIDByName[source.name]
+		if !found {
+			continue
+		}
+		chunks := make([]QuestionChunkDao, 0)
+		if err := s.db.SelectContext(ctx, &chunks,
+			`SELECT id, question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked,
+				created_at, updated_at, deleted_at
+			FROM question_chunks WHERE question_source_id = ? AND deleted_at IS NULL`, sourceID); err != nil {
+			return err
+		}
+		chunkByID := make(map[string]QuestionChunkDao, len(chunks))
+		for _, row := range chunks {
+			chunkByID[row.QchunkID] = row
+		}
+		for _, chunk := range source.chunks {
+			if row, ok := chunkByID[chunk.id]; ok {
+				applyChunkMarks(chunk, row)
+			}
+		}
+	}
+	return nil
+}
+
+// reconcileQuestionSourcesTx aligns the persisted question_sources and question_chunks rows of one bank with the
+// filesystem source of truth represented by bank.
+//
+// Sources are matched by name inside the bank and chunks by qchunk_id inside the source. Missing rows are added and
+// descriptive source columns are updated in place; after all additions, rows no longer present in bank are soft
+// deleted, so a changed identifier is handled as add first, delete afterwards. Existing chunk rows keep their practice
+// columns and those values are copied back onto bank so the in memory index matches the database.
+func reconcileQuestionSourcesTx(ctx context.Context, tx *sqlx.Tx, bankID int64, bank *bankRecord, at int64) error {
+	existingSources := make([]QuestionSourceDao, 0)
+	if err := tx.SelectContext(ctx, &existingSources,
+		`SELECT id, question_bank_id, name, description, question_type, created_at, updated_at, deleted_at
+		FROM question_sources WHERE question_bank_id = ? AND deleted_at IS NULL`, bankID); err != nil {
+		return err
+	}
+	sourceByName := make(map[string]QuestionSourceDao, len(existingSources))
+	for _, row := range existingSources {
+		sourceByName[row.Name] = row
+	}
+
+	existingChunks := make([]QuestionChunkDao, 0)
+	if err := tx.SelectContext(ctx, &existingChunks,
+		`SELECT c.id, c.question_source_id, c.qchunk_id, c.last_practiced, c.practiced_count, c.collected, c.marked,
+			c.created_at, c.updated_at, c.deleted_at
+		FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.question_bank_id = ? AND s.deleted_at IS NULL AND c.deleted_at IS NULL`, bankID); err != nil {
+		return err
+	}
+	chunksBySource := make(map[int64]map[string]QuestionChunkDao)
+	for _, row := range existingChunks {
+		if chunksBySource[row.QuestionSourceID] == nil {
+			chunksBySource[row.QuestionSourceID] = map[string]QuestionChunkDao{}
+		}
+		chunksBySource[row.QuestionSourceID][row.QchunkID] = row
+	}
+
+	liveSourceNames := make(map[string]struct{}, len(bank.sources))
+	for _, source := range bank.sources {
+		name := strings.TrimSpace(source.name)
+		if name == "" {
+			return fmt.Errorf("question source name is empty")
+		}
+		if _, duplicate := liveSourceNames[name]; duplicate {
+			return fmt.Errorf("duplicate question source name %q", name)
+		}
+		liveSourceNames[name] = struct{}{}
+
+		sourceID := int64(0)
+		if row, found := sourceByName[name]; found {
+			sourceID = row.ID
+			if row.Description != source.description || row.QuestionType != source.qtype {
+				if _, err := tx.ExecContext(ctx,
+					`UPDATE question_sources SET description = ?, question_type = ?, updated_at = ? WHERE id = ?`,
+					source.description, source.qtype, at, row.ID); err != nil {
+					return err
+				}
+			}
+		} else {
+			result, err := tx.ExecContext(ctx,
+				`INSERT INTO question_sources (question_bank_id, name, description, question_type, created_at, updated_at)
+				VALUES (?, ?, ?, ?, ?, ?)`,
+				bankID, name, source.description, source.qtype, at, at)
+			if err != nil {
+				return err
+			}
+			newID, err := result.LastInsertId()
+			if err != nil {
+				return err
+			}
+			sourceID = newID
+		}
+
+		liveChunkIDs := make(map[string]struct{}, len(source.chunks))
+		currentChunks := chunksBySource[sourceID]
+		for _, chunk := range source.chunks {
+			chunkID := strings.TrimSpace(chunk.id)
+			if chunkID == "" {
+				return fmt.Errorf("question chunk id is empty in source %q", name)
+			}
+			if _, duplicate := liveChunkIDs[chunkID]; duplicate {
+				// The parser already reports duplicate ids; the database keeps one live row per key.
+				continue
+			}
+			liveChunkIDs[chunkID] = struct{}{}
+
+			if row, found := currentChunks[chunkID]; found {
+				applyChunkMarks(chunk, row)
+				continue
+			}
+			result, err := tx.ExecContext(ctx,
+				`INSERT INTO question_chunks (question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked, created_at, updated_at)
+				VALUES (?, ?, 0, 0, 0, 0, ?, ?)`,
+				sourceID, chunkID, at, at)
+			if err != nil {
+				return err
+			}
+			newID, err := result.LastInsertId()
+			if err != nil {
+				return err
+			}
+			applyChunkMarks(chunk, QuestionChunkDao{
+				ID:               newID,
+				QuestionSourceID: sourceID,
+				QchunkID:         chunkID,
+				CreatedAt:        at,
+				UpdatedAt:        at,
+			})
+		}
+
+		// Remove what the filesystem no longer declares only after every new chunk has been added.
+		for chunkID, row := range currentChunks {
+			if _, stillLive := liveChunkIDs[chunkID]; stillLive {
+				continue
+			}
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE question_chunks SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL`,
+				at, at, row.ID); err != nil {
+				return err
+			}
+		}
+	}
+
+	// Remove sources no longer declared by the filesystem after all new and updated sources are in place.
+	for name, row := range sourceByName {
+		if _, stillLive := liveSourceNames[name]; stillLive {
+			continue
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE question_chunks SET deleted_at = ?, updated_at = ?
+			 WHERE question_source_id = ? AND deleted_at IS NULL`, at, at, row.ID); err != nil {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE question_sources SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL`,
+			at, at, row.ID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ensureQuestionSourceTx answers the live row id of one source, inserting it when a bank predates the source tables.
+func ensureQuestionSourceTx(ctx context.Context, tx *sqlx.Tx, bankID int64, source *sourceRecord, at int64) (int64, error) {
+	var id int64
+	err := tx.GetContext(ctx, &id,
+		`SELECT id FROM question_sources WHERE question_bank_id = ? AND name = ? AND deleted_at IS NULL LIMIT 1`,
+		bankID, source.name)
+	if err == nil {
+		return id, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return 0, err
+	}
+	result, err := tx.ExecContext(ctx,
+		`INSERT INTO question_sources (question_bank_id, name, description, question_type, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?)`,
+		bankID, source.name, source.description, source.qtype, at, at)
+	if err != nil {
+		return 0, err
+	}
+	return result.LastInsertId()
+}
+
+// setChunkMark writes one of the two mark columns of a chunk to the database and onto the in memory record.
+func (s *QuestionBankService) setChunkMark(bank *bankRecord, source *sourceRecord, chunk *chunkRecord, field string, on bool) error {
+	if s.db == nil {
+		return fmt.Errorf("question bank database is not ready")
+	}
+	ctx := context.Background()
+	at := time.Now().Unix()
+	tx, err := s.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin chunk mark transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	sourceID, err := ensureQuestionSourceTx(ctx, tx, bank.id, source, at)
+	if err != nil {
+		return fmt.Errorf("write question source: %w", err)
+	}
+
+	var row QuestionChunkDao
+	err = tx.GetContext(ctx, &row,
+		`SELECT id, question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked, created_at, updated_at, deleted_at
+		FROM question_chunks WHERE question_source_id = ? AND qchunk_id = ? AND deleted_at IS NULL LIMIT 1`,
+		sourceID, chunk.id)
+	if errors.Is(err, sql.ErrNoRows) {
+		collected := boolToInt(chunk.collected)
+		marked := boolToInt(chunk.marked)
+		if field == "collected" {
+			collected = boolToInt(on)
+		} else {
+			marked = boolToInt(on)
+		}
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO question_chunks (question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+			sourceID, chunk.id, practicedTimestamp(chunk.lastPracticed), chunk.practiceCount, collected, marked, at, at); err != nil {
+			return fmt.Errorf("write question chunk: %w", err)
+		}
+	} else if err != nil {
+		return fmt.Errorf("read question chunk: %w", err)
+	} else if field == "collected" {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE question_chunks SET collected = ?, updated_at = ? WHERE id = ?`,
+			boolToInt(on), at, row.ID); err != nil {
+			return err
+		}
+	} else {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE question_chunks SET marked = ?, updated_at = ? WHERE id = ?`,
+			boolToInt(on), at, row.ID); err != nil {
+			return err
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit chunk mark transaction: %w", err)
+	}
+	if field == "collected" {
+		chunk.collected = on
+	} else {
+		chunk.marked = on
+	}
+	return nil
+}
+
+// boolToInt maps a boolean column to the 0/1 integer sqlite stores.
+func boolToInt(value bool) int64 {
+	if value {
+		return 1
+	}
+	return 0
 }

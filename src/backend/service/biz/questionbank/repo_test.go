@@ -1,6 +1,7 @@
 package serviceQuestionBankImpl
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -199,6 +200,21 @@ func TestImportPersistsRowsAndPin(t *testing.T) {
 			t.Errorf("%s rows after import = %d, want 1", table, count)
 		}
 	}
+	var sourceCount, chunkCount int
+	if err := db.Get(&sourceCount, `SELECT COUNT(*) FROM question_sources WHERE question_bank_id = ? AND deleted_at IS NULL`, bankRow.ID); err != nil {
+		t.Fatalf("count sources: %v", err)
+	}
+	if sourceCount != 5 {
+		t.Errorf("question_sources rows after import = %d, want 5", sourceCount)
+	}
+	if err := db.Get(&chunkCount, `SELECT COUNT(*) FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.question_bank_id = ? AND s.deleted_at IS NULL AND c.deleted_at IS NULL`, bankRow.ID); err != nil {
+		t.Fatalf("count chunks: %v", err)
+	}
+	if chunkCount != 8 {
+		t.Errorf("question_chunks rows after import = %d, want 8", chunkCount)
+	}
 
 	var verified, synced string
 	if err := db.QueryRow(`SELECT verified, synced FROM question_bank_states WHERE question_bank_id = ?`, bankRow.ID).
@@ -248,6 +264,19 @@ func TestImportPersistsRowsAndPin(t *testing.T) {
 	}
 	if deletedAt == 0 {
 		t.Error("deleted row has no deleted_at stamp")
+	}
+	for _, table := range []string{"question_sources", "question_chunks"} {
+		var live int
+		query := `SELECT COUNT(*) FROM question_sources WHERE deleted_at IS NULL`
+		if table == "question_chunks" {
+			query = `SELECT COUNT(*) FROM question_chunks WHERE deleted_at IS NULL`
+		}
+		if err := db.Get(&live, query); err != nil {
+			t.Fatalf("count live %s: %v", table, err)
+		}
+		if live != 0 {
+			t.Errorf("live %s rows after bank delete = %d, want 0", table, live)
+		}
 	}
 }
 
@@ -364,5 +393,301 @@ func TestBanksScopedByUID(t *testing.T) {
 	}
 	if owners != 2 {
 		t.Errorf("distinct owners = %d, want 2", owners)
+	}
+}
+
+// TestMarksPersistAcrossRestart checks that the mark columns are written to question_chunks and read back when a new
+// service instance loads the same bank.
+func TestMarksPersistAcrossRestart(t *testing.T) {
+	source := copyBank(t, exampleBank(t))
+	db, engine := openTestDatabase(t)
+	root := filepath.Join(t.TempDir(), "qbank")
+
+	start := func() *QuestionBankService {
+		service := NewQuestionBankService()
+		appCtx := &domainContext.AppContext{ConfigContext: testConfig(root)}
+		if err := service.Init(domainService.ServiceContext{
+			AppCtx:  appCtx,
+			Engines: map[string]domainEngine.Engine{domainEngine.StoreDb: engine},
+		}); err != nil {
+			t.Fatalf("init service: %v", err)
+		}
+		return service
+	}
+
+	service := start()
+	meta, err := service.ImportBank(serviceQuestionBank.ImportInputDto{UID: testUID, Path: source})
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	sources, err := service.ListSources(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: meta.Key})
+	if err != nil {
+		t.Fatalf("list sources: %v", err)
+	}
+	chunks, err := service.ListChunks(serviceQuestionBank.ChunkQueryDto{UID: testUID, BankKey: meta.Key, SourceKey: sources[0].Key})
+	if err != nil {
+		t.Fatalf("list chunks: %v", err)
+	}
+	chunkID := chunks[0].ID
+	if _, err := service.CollectChunk(serviceQuestionBank.ChunkMarkInputDto{
+		UID: testUID, BankKey: meta.Key, SourceKey: sources[0].Key, ChunkID: chunkID, On: true,
+	}); err != nil {
+		t.Fatalf("collect: %v", err)
+	}
+	if _, err := service.MarkChunk(serviceQuestionBank.ChunkMarkInputDto{
+		UID: testUID, BankKey: meta.Key, SourceKey: sources[0].Key, ChunkID: chunkID, On: true,
+	}); err != nil {
+		t.Fatalf("mark: %v", err)
+	}
+
+	var collected, marked, lastPracticed, practicedCount int64
+	if err := db.QueryRow(`SELECT c.collected, c.marked, c.last_practiced, c.practiced_count
+		FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.name = ? AND c.qchunk_id = ? AND c.deleted_at IS NULL`,
+		sources[0].Name, chunkID).Scan(&collected, &marked, &lastPracticed, &practicedCount); err != nil {
+		t.Fatalf("read chunk marks: %v", err)
+	}
+	if collected != 1 || marked != 1 || lastPracticed != 0 || practicedCount != 0 {
+		t.Errorf("chunk row marks = %d/%d/%d/%d", collected, marked, lastPracticed, practicedCount)
+	}
+
+	restarted := start()
+	reloaded, err := restarted.ListChunks(serviceQuestionBank.ChunkQueryDto{
+		UID: testUID, BankKey: meta.Key, SourceKey: sources[0].Key,
+	})
+	if err != nil {
+		t.Fatalf("list chunks after restart: %v", err)
+	}
+	if !reloaded[0].Collected || !reloaded[0].Marked {
+		t.Errorf("marks did not survive restart: %+v", reloaded[0])
+	}
+}
+
+// TestSyncAlignsSourcesAndChunksWithFilesystem edits a bank on disk so a source description and qtype change, a new
+// source and chunk appear, a chunk id changes and an old source is removed, then checks that one sync aligns the
+// database while preserving the marks of surviving chunks.
+func TestSyncAlignsSourcesAndChunksWithFilesystem(t *testing.T) {
+	source := copyBank(t, exampleBank(t))
+	service, db := newServiceWithDB(t, "")
+	meta, err := service.ImportBank(serviceQuestionBank.ImportInputDto{UID: testUID, Path: source})
+	if err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	var bankID int64
+	if err := db.Get(&bankID, `SELECT id FROM question_banks WHERE uid = ? AND deleted_at IS NULL`, testUID); err != nil {
+		t.Fatalf("read bank id: %v", err)
+	}
+
+	// Mark QC-002 of source 2 before syncing so we can assert the mark survives the alignment.
+	sources, err := service.ListSources(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: meta.Key})
+	if err != nil {
+		t.Fatalf("list sources: %v", err)
+	}
+	source2Key := ""
+	for _, item := range sources {
+		if item.Name == "example_qsource_2" {
+			source2Key = item.Key
+		}
+	}
+	if source2Key == "" {
+		t.Fatal("source 2 was not indexed")
+	}
+	if _, err := service.CollectChunk(serviceQuestionBank.ChunkMarkInputDto{
+		UID: testUID, BankKey: meta.Key, SourceKey: source2Key, ChunkID: "QC-002", On: true,
+	}); err != nil {
+		t.Fatalf("collect surviving chunk: %v", err)
+	}
+	if _, err := service.MarkChunk(serviceQuestionBank.ChunkMarkInputDto{
+		UID: testUID, BankKey: meta.Key, SourceKey: source2Key, ChunkID: "QC-002", On: true,
+	}); err != nil {
+		t.Fatalf("mark surviving chunk: %v", err)
+	}
+
+	// Change the directory contents after import.
+	manifestPath := filepath.Join(source, "manifest.yaml")
+	content, err := os.ReadFile(manifestPath)
+	if err != nil {
+		t.Fatalf("read manifest: %v", err)
+	}
+	text := string(content)
+	text = strings.Replace(text, `"单选题源, 每题一个正确选项"`, `"更新后的单选题源"`, 1)
+	text = strings.Replace(text, `qtype: "descriptive"`, `qtype: "program"`, 1)
+
+	chunkBlock := `        - id: "QC-003"
+          path: "/qc-003"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+`
+	anchor := "      qchunkGroups:"
+	if strings.Count(text, anchor) != 1 {
+		t.Fatalf("expected one qchunkGroups anchor, got %d", strings.Count(text, anchor))
+	}
+	text = strings.Replace(text, anchor, chunkBlock+anchor, 1)
+
+	start := strings.Index(text, `    - name: "example_qsource_2"`)
+	end := strings.Index(text, `    - name: "example_qsource_3"`)
+	if start < 0 || end < 0 || end <= start {
+		t.Fatal("could not locate the second source block")
+	}
+	second := text[start:end]
+	second = strings.Replace(second, `        - id: "QC-001"`, `        - id: "QC-100"`, 1)
+	text = text[:start] + second + text[end:]
+
+	start5 := strings.Index(text, `    - name: "example_qsource_5"`)
+	if start5 < 0 {
+		t.Fatal("could not locate source 5")
+	}
+	text = text[:start5] + `    - name: "example_qsource_6"
+      path: "/emp_6"
+      description: |
+        "新增题源"
+      qtype: "fill"
+      qchunks:
+        - id: "QC-001"
+          path: "/qc-001"
+          preceding: "/preceding.json"
+          quetion: "/question.json"
+          following: "/following.json"
+          answer: "/answer.json"
+`
+	if err := os.WriteFile(manifestPath, []byte(text), 0o644); err != nil {
+		t.Fatalf("write manifest: %v", err)
+	}
+	copyChunkDir(t, source, "emp_1", "qc-002", "emp_1", "qc-003")
+	copyChunkDir(t, source, "emp_4", "qc-001", "emp_6", "qc-001")
+
+	// Sync after the filesystem changed.
+	synced, err := service.SyncBank(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: meta.Key})
+	if err != nil {
+		t.Fatalf("sync: %v", err)
+	}
+	if synced.SyncStatus != "ok" {
+		t.Errorf("sync status = %q", synced.SyncStatus)
+	}
+
+	// Source rows: five live sources, updated metadata, old source soft deleted.
+	var liveSourceNames []string
+	if err := db.Select(&liveSourceNames, `SELECT name FROM question_sources
+		WHERE question_bank_id = ? AND deleted_at IS NULL ORDER BY name`, bankID); err != nil {
+		t.Fatalf("read live sources: %v", err)
+	}
+	wantNames := []string{"example_qsource_1", "example_qsource_2", "example_qsource_3", "example_qsource_4", "example_qsource_6"}
+	if strings.Join(liveSourceNames, ",") != strings.Join(wantNames, ",") {
+		t.Errorf("live sources = %v, want %v", liveSourceNames, wantNames)
+	}
+	var description, qtype string
+	if err := db.QueryRow(`SELECT description, question_type FROM question_sources
+		WHERE question_bank_id = ? AND name = ? AND deleted_at IS NULL`,
+		bankID, "example_qsource_1").Scan(&description, &qtype); err != nil {
+		t.Fatalf("read source 1: %v", err)
+	}
+	if description != "更新后的单选题源" || qtype != "single.choice" {
+		t.Errorf("source 1 = %q / %q", description, qtype)
+	}
+	if err := db.Get(&qtype, `SELECT question_type FROM question_sources
+		WHERE question_bank_id = ? AND name = ? AND deleted_at IS NULL`, bankID, "example_qsource_4"); err != nil {
+		t.Fatalf("read source 4: %v", err)
+	}
+	if qtype != "program" {
+		t.Errorf("source 4 qtype = %q, want program", qtype)
+	}
+	var deletedSource int64
+	if err := db.Get(&deletedSource, `SELECT deleted_at FROM question_sources
+		WHERE question_bank_id = ? AND name = ?`, bankID, "example_qsource_5"); err != nil {
+		t.Fatalf("read removed source: %v", err)
+	}
+	if deletedSource == 0 {
+		t.Error("removed source was not soft deleted")
+	}
+
+	// Chunk rows: count matches the filesystem, renamed chunk is added then old soft deleted, marks preserved.
+	var liveChunks int
+	if err := db.Get(&liveChunks, `SELECT COUNT(*) FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.question_bank_id = ? AND s.deleted_at IS NULL AND c.deleted_at IS NULL`, bankID); err != nil {
+		t.Fatalf("count live chunks: %v", err)
+	}
+	if liveChunks != 9 {
+		t.Errorf("live chunks = %d, want 9", liveChunks)
+	}
+	var renamedLive, oldDeleted int
+	if err := db.Get(&renamedLive, `SELECT COUNT(*) FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.question_bank_id = ? AND s.name = ? AND c.qchunk_id = ? AND c.deleted_at IS NULL`,
+		bankID, "example_qsource_2", "QC-100"); err != nil {
+		t.Fatalf("read renamed chunk: %v", err)
+	}
+	if err := db.Get(&oldDeleted, `SELECT COUNT(*) FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.question_bank_id = ? AND s.name = ? AND c.qchunk_id = ? AND c.deleted_at IS NOT NULL`,
+		bankID, "example_qsource_2", "QC-001"); err != nil {
+		t.Fatalf("read old chunk: %v", err)
+	}
+	if renamedLive != 1 || oldDeleted != 1 {
+		t.Errorf("renamed chunk live = %d, old deleted = %d", renamedLive, oldDeleted)
+	}
+	var collected, marked int64
+	if err := db.QueryRow(`SELECT c.collected, c.marked FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.question_bank_id = ? AND s.name = ? AND c.qchunk_id = ? AND c.deleted_at IS NULL`,
+		bankID, "example_qsource_2", "QC-002").Scan(&collected, &marked); err != nil {
+		t.Fatalf("read surviving chunk marks: %v", err)
+	}
+	if collected != 1 || marked != 1 {
+		t.Errorf("surviving chunk marks = %d/%d, want 1/1", collected, marked)
+	}
+	var newChunkCollected int64
+	if err := db.Get(&newChunkCollected, `SELECT c.collected FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.question_bank_id = ? AND s.name = ? AND c.qchunk_id = ? AND c.deleted_at IS NULL`,
+		bankID, "example_qsource_1", "QC-003"); err != nil {
+		t.Fatalf("read new chunk: %v", err)
+	}
+	if newChunkCollected != 0 {
+		t.Error("new chunk was not inserted with empty marks")
+	}
+
+	// The in memory index answers the same state the database now holds.
+	chunks, err := service.ListChunks(serviceQuestionBank.ChunkQueryDto{
+		UID: testUID, BankKey: meta.Key, SourceKey: source2Key,
+	})
+	if err != nil {
+		t.Fatalf("list chunks after sync: %v", err)
+	}
+	seen := map[string]serviceQuestionBank.ChunkDto{}
+	for _, chunk := range chunks {
+		seen[chunk.ID] = chunk
+	}
+	if _, ok := seen["QC-001"]; ok {
+		t.Error("old chunk id stayed in the in memory index")
+	}
+	if q := seen["QC-100"]; q.ID == "" {
+		t.Error("renamed chunk is missing from the in memory index")
+	}
+	if q := seen["QC-002"]; !q.Collected || !q.Marked {
+		t.Errorf("surviving in memory marks = %+v", q)
+	}
+}
+
+// copyChunkDir copies the four documents of one question chunk to another source/chunk directory under root.
+func copyChunkDir(t *testing.T, root, fromSource, fromChunk, toSource, toChunk string) {
+	t.Helper()
+
+	from := filepath.Join(root, "qsources", fromSource, fromChunk)
+	to := filepath.Join(root, "qsources", toSource, toChunk)
+	if err := os.MkdirAll(to, 0o755); err != nil {
+		t.Fatalf("mkdir chunk dir: %v", err)
+	}
+	for _, name := range documentNames {
+		data, err := os.ReadFile(filepath.Join(from, name+".json"))
+		if err != nil {
+			t.Fatalf("read %s/%s: %v", from, name, err)
+		}
+		if err := os.WriteFile(filepath.Join(to, name+".json"), data, 0o644); err != nil {
+			t.Fatalf("write %s/%s: %v", to, name, err)
+		}
 	}
 }

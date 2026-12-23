@@ -52,6 +52,34 @@ type QuestionBankConfigDao struct {
 	DeletedAt      sql.NullInt64 `json:"deletedAt" db:"deleted_at"`
 }
 
+// QuestionSourceDao maps a row of question_sources. QuestionBankID is a logical reference to question_banks.id; there
+// is no foreign key.
+type QuestionSourceDao struct {
+	ID             int64         `json:"id" db:"id"`
+	QuestionBankID int64         `json:"questionBankId" db:"question_bank_id"`
+	Name           string        `json:"name" db:"name"`
+	Description    string        `json:"description" db:"description"`
+	QuestionType   string        `json:"questionType" db:"question_type"`
+	CreatedAt      int64         `json:"createdAt" db:"created_at"`
+	UpdatedAt      int64         `json:"updatedAt" db:"updated_at"`
+	DeletedAt      sql.NullInt64 `json:"deletedAt" db:"deleted_at"`
+}
+
+// QuestionChunkDao maps a row of question_chunks. QuestionSourceID is a logical reference to question_sources.id;
+// there is no foreign key.
+type QuestionChunkDao struct {
+	ID               int64         `json:"id" db:"id"`
+	QuestionSourceID int64         `json:"questionSourceId" db:"question_source_id"`
+	QchunkID         string        `json:"qchunkId" db:"qchunk_id"`
+	LastPracticed    int64         `json:"lastPracticed" db:"last_practiced"`
+	PracticedCount   int64         `json:"practicedCount" db:"practiced_count"`
+	Collected        int64         `json:"collected" db:"collected"`
+	Marked           int64         `json:"marked" db:"marked"`
+	CreatedAt        int64         `json:"createdAt" db:"created_at"`
+	UpdatedAt        int64         `json:"updatedAt" db:"updated_at"`
+	DeletedAt        sql.NullInt64 `json:"deletedAt" db:"deleted_at"`
+}
+
 // encodeRecord writes value as compact JSON, which is the shape a question_bank_analysis.record carries: no
 // indentation, no extra spaces and no newlines. The usual compression is not applied at this stage.
 func encodeRecord(value any) ([]byte, error) {

@@ -237,7 +237,7 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 		entry := &sourceRecord{
 			key:         sourceKey(sourceIndex, source.Name),
 			name:        source.Name,
-			description: strings.TrimSpace(source.Description),
+			description: plainDescription(source.Description),
 			qtype:       mappedQtype(parsed.Qtypes, source.Qtype),
 			path:        source.Path,
 			groups:      source.QChunkGroups,
@@ -474,6 +474,19 @@ func manifestFor(bank *bankRecord) manifest {
 		layout.QSources.Sources = append(layout.QSources.Sources, sourceLayout)
 	}
 	return layout
+}
+
+// plainDescription trims a source description and drops the redundant surrounding quotes a manifest block scalar often
+// keeps, so the interface and the database store the readable text rather than a quoted literal.
+func plainDescription(value string) string {
+	trimmed := strings.TrimSpace(value)
+	if len(trimmed) >= 2 {
+		first, last := trimmed[0], trimmed[len(trimmed)-1]
+		if (first == '"' && last == '"') || (first == '\'' && last == '\'') {
+			trimmed = strings.TrimSpace(trimmed[1 : len(trimmed)-1])
+		}
+	}
+	return trimmed
 }
 
 // documentPath keeps the path the manifest declared, falling back to the conventional name when content needs a file.
