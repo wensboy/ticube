@@ -38,6 +38,8 @@ const (
 	testDatabaseKey = "sqlite3.devSqlite.sql.db.store.engines"
 	// questionBankMigration is applied by the tests themselves so the rows the service writes land in real tables.
 	questionBankMigration = "../../../../data/migrate/sqlite/3_question_bank.up.sql"
+	// questionStateMigration converts the state columns to the shared numeric scale.
+	questionStateMigration = "../../../../data/migrate/sqlite/6_question_bank_state_numeric.up.sql"
 	// questionSourceMigration creates the source and chunk tables the service aligns during import and sync.
 	questionSourceMigration = "../../../../data/migrate/sqlite/5_question_source.up.sql"
 )
@@ -126,6 +128,7 @@ func openTestDatabase(t *testing.T) (*sqlx.DB, domainEngine.Engine) {
 	}
 	t.Cleanup(func() { _ = db.Close() })
 	applyMigration(t, db, questionBankMigration)
+	applyMigration(t, db, questionStateMigration)
 	applyMigration(t, db, questionSourceMigration)
 
 	engine := engineStoreImpl.NewSQL()
@@ -239,8 +242,8 @@ func TestIndexAnswersImportedBank(t *testing.T) {
 	if bank.Chunks != 8 {
 		t.Errorf("chunks = %d, want 8", bank.Chunks)
 	}
-	if bank.VerifyStatus != "ok" {
-		t.Errorf("verify status = %q", bank.VerifyStatus)
+	if bank.VerifyStatus != serviceQuestionBank.StatusSuccess {
+		t.Errorf("verify status = %d", bank.VerifyStatus)
 	}
 }
 
@@ -385,15 +388,15 @@ func TestVerifyReportsBrokenQuestion(t *testing.T) {
 	if err != nil {
 		t.Fatalf("import: %v", err)
 	}
-	if meta.VerifyStatus != "partial" {
-		t.Errorf("verify status = %q, want partial", meta.VerifyStatus)
+	if meta.VerifyStatus != serviceQuestionBank.StatusPartial {
+		t.Errorf("verify status = %d, want partial", meta.VerifyStatus)
 	}
 
 	result, err := service.VerifyBank(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: meta.Key})
 	if err != nil {
 		t.Fatalf("verify: %v", err)
 	}
-	if result.Status != "partial" || len(result.Findings) == 0 {
+	if result.Status != serviceQuestionBank.StatusPartial || len(result.Findings) == 0 {
 		t.Errorf("verify result = %+v", result)
 	}
 	found := false
@@ -428,8 +431,8 @@ func TestVerifyReportsUnknownQtype(t *testing.T) {
 	if err != nil {
 		t.Fatalf("import: %v", err)
 	}
-	if meta.VerifyStatus != "partial" {
-		t.Errorf("verify status = %q, want partial", meta.VerifyStatus)
+	if meta.VerifyStatus != serviceQuestionBank.StatusPartial {
+		t.Errorf("verify status = %d, want partial", meta.VerifyStatus)
 	}
 
 	result, err := service.VerifyBank(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: meta.Key})
@@ -563,7 +566,7 @@ func TestSyncStampsTheMoment(t *testing.T) {
 	if err != nil {
 		t.Fatalf("sync: %v", err)
 	}
-	if synced.SyncStatus != "ok" || synced.SyncedAt == "" {
+	if synced.SyncStatus != serviceQuestionBank.StatusSuccess || synced.SyncedAt == "" {
 		t.Errorf("sync result = %+v", synced)
 	}
 }

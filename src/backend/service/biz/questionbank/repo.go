@@ -29,7 +29,7 @@ func (s *QuestionBankService) listBankDaos(ctx context.Context) ([]QuestionBankD
 // stateDaoOf reads the live state row of one bank, reporting nil when none was written yet.
 func (s *QuestionBankService) stateDaoOf(ctx context.Context, bankID int64) (*QuestionBankStateDao, error) {
 	var row QuestionBankStateDao
-	err := s.db.GetContext(ctx, &row, `SELECT id, question_bank_id, verified, synced, created_at, updated_at, deleted_at
+	err := s.db.GetContext(ctx, &row, `SELECT id, question_bank_id, sync_state, verified_state, created_at, updated_at, deleted_at
 		FROM question_bank_states WHERE question_bank_id = ? AND deleted_at IS NULL LIMIT 1`, bankID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -89,22 +89,22 @@ func upsertBankDao(ctx context.Context, tx *sqlx.Tx, bank *bankRecord, at int64)
 }
 
 // saveStateDao writes the live state row of a bank, replacing the outcome of the two checks.
-func saveStateDao(ctx context.Context, tx *sqlx.Tx, bankID int64, verified, synced string, at int64) error {
+func saveStateDao(ctx context.Context, tx *sqlx.Tx, bankID int64, syncState, verifiedState int, at int64) error {
 	var id int64
 	err := tx.GetContext(ctx, &id, `SELECT id FROM question_bank_states
 		WHERE question_bank_id = ? AND deleted_at IS NULL LIMIT 1`, bankID)
 	if err == nil {
 		_, err = tx.ExecContext(ctx,
-			`UPDATE question_bank_states SET verified = ?, synced = ?, updated_at = ? WHERE id = ?`,
-			verified, synced, at, id)
+			`UPDATE question_bank_states SET sync_state = ?, verified_state = ?, updated_at = ? WHERE id = ?`,
+			syncState, verifiedState, at, id)
 		return err
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
 	_, err = tx.ExecContext(ctx,
-		`INSERT INTO question_bank_states (question_bank_id, verified, synced, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
-		bankID, verified, synced, at, at)
+		`INSERT INTO question_bank_states (question_bank_id, sync_state, verified_state, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`,
+		bankID, syncState, verifiedState, at, at)
 	return err
 }
 
@@ -195,7 +195,7 @@ func (s *QuestionBankService) persistBank(bank *bankRecord, analysis *serviceQue
 	if err != nil {
 		return fmt.Errorf("write bank row: %w", err)
 	}
-	if err := saveStateDao(ctx, tx, row.ID, dbStateOf(bank.meta.VerifyStatus), dbStateOf(bank.meta.SyncStatus), at); err != nil {
+	if err := saveStateDao(ctx, tx, row.ID, bank.meta.SyncStatus, bank.meta.VerifyStatus, at); err != nil {
 		return fmt.Errorf("write bank state: %w", err)
 	}
 	if err := ensureConfigDao(ctx, tx, row.ID, at); err != nil {
@@ -223,7 +223,7 @@ func (s *QuestionBankService) persistBank(bank *bankRecord, analysis *serviceQue
 }
 
 // saveBankState updates the state row of an already persisted bank.
-func (s *QuestionBankService) saveBankState(bankID int64, verified, synced string) error {
+func (s *QuestionBankService) saveBankState(bankID int64, syncState, verifiedState int) error {
 	if s.db == nil {
 		return fmt.Errorf("question bank database is not ready")
 	}
@@ -235,7 +235,7 @@ func (s *QuestionBankService) saveBankState(bankID int64, verified, synced strin
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	if err := saveStateDao(ctx, tx, bankID, verified, synced, at); err != nil {
+	if err := saveStateDao(ctx, tx, bankID, syncState, verifiedState, at); err != nil {
 		return fmt.Errorf("write bank state: %w", err)
 	}
 	if err := tx.Commit(); err != nil {

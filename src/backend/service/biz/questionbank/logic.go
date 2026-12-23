@@ -189,8 +189,8 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 				Name:         row.Name,
 				Path:         row.Path,
 				Pin:          row.Pin != 0,
-				VerifyStatus: "failed",
-				SyncStatus:   "failed",
+				VerifyStatus: serviceQuestionBank.StatusFailed,
+				SyncStatus:   serviceQuestionBank.StatusFailed,
 			}}
 		} else {
 			bank.meta.Name = row.Name
@@ -206,8 +206,8 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 			bank.meta.Key = slug(filepath.Base(row.Path))
 		}
 		if state != nil {
-			bank.meta.VerifyStatus = statusOfDB(state.Verified)
-			bank.meta.SyncStatus = statusOfDB(state.Synced)
+			bank.meta.VerifyStatus = int(state.VerifiedState)
+			bank.meta.SyncStatus = int(state.SyncState)
 		}
 		if parseErr == nil {
 			if markErr := s.applyStoredMarks(bank); markErr != nil {
@@ -532,12 +532,12 @@ func (s *QuestionBankService) VerifyBank(query serviceQuestionBank.BankQueryDto)
 	// checking the stale index would only report what was true at import time.
 	checked, parseErr := s.parser.Serialize(bank.meta.Path)
 	if parseErr != nil {
-		if stateErr := s.saveBankState(bank.id, dbStateOf("failed"), dbStateOf(bank.meta.SyncStatus)); stateErr != nil {
+		if stateErr := s.saveBankState(bank.id, bank.meta.SyncStatus, serviceQuestionBank.StatusFailed); stateErr != nil {
 			return serviceQuestionBank.VerifyResultDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(stateErr)
 		}
 		return serviceQuestionBank.VerifyResultDto{
 			BankKey: query.BankKey,
-			Status:  "failed",
+			Status:  serviceQuestionBank.StatusFailed,
 			Findings: []serviceQuestionBank.VerifyFindingDto{
 				{Scope: "manifest", Message: parseErr.Error()},
 			},
@@ -546,7 +546,7 @@ func (s *QuestionBankService) VerifyBank(query serviceQuestionBank.BankQueryDto)
 
 	bank.meta.VerifyStatus = checked.meta.VerifyStatus
 	bank.findings = checked.findings
-	if stateErr := s.saveBankState(bank.id, dbStateOf(checked.meta.VerifyStatus), dbStateOf(bank.meta.SyncStatus)); stateErr != nil {
+	if stateErr := s.saveBankState(bank.id, bank.meta.SyncStatus, checked.meta.VerifyStatus); stateErr != nil {
 		return serviceQuestionBank.VerifyResultDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(stateErr)
 	}
 	return serviceQuestionBank.VerifyResultDto{
@@ -568,8 +568,8 @@ func (s *QuestionBankService) SyncBank(query serviceQuestionBank.BankQueryDto) (
 
 	reloaded, reloadErr := s.parser.Serialize(bank.meta.Path)
 	if reloadErr != nil {
-		bank.meta.SyncStatus = "failed"
-		if stateErr := s.saveBankState(bank.id, dbStateOf(bank.meta.VerifyStatus), dbStateOf("failed")); stateErr != nil {
+		bank.meta.SyncStatus = serviceQuestionBank.StatusFailed
+		if stateErr := s.saveBankState(bank.id, serviceQuestionBank.StatusFailed, bank.meta.VerifyStatus); stateErr != nil {
 			return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(stateErr)
 		}
 		return bank.meta, nil
@@ -582,12 +582,12 @@ func (s *QuestionBankService) SyncBank(query serviceQuestionBank.BankQueryDto) (
 	// Only the sync outcome belongs to this action; verification stays whatever the manual verify action last found.
 	reloaded.meta.VerifyStatus = bank.meta.VerifyStatus
 	reloaded.config = bank.config
-	reloaded.meta.SyncStatus = "ok"
+	reloaded.meta.SyncStatus = serviceQuestionBank.StatusSuccess
 	reloaded.meta.SyncedAt = time.Now().Format(time.RFC3339)
 
 	if err := s.persistBank(reloaded, nil); err != nil {
-		// The filesystem could not be aligned with the database, so the stored sync outcome must not stay ok.
-		_ = s.saveBankState(bank.id, dbStateOf(bank.meta.VerifyStatus), dbStateOf("failed"))
+		// The filesystem could not be aligned with the database, so the stored sync outcome must not stay success.
+		_ = s.saveBankState(bank.id, serviceQuestionBank.StatusFailed, bank.meta.VerifyStatus)
 		return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
 	}
 	s.add(reloaded, true)

@@ -83,6 +83,14 @@ type VerifyConfig struct {
 	RequireDocumentJSON bool `json:"requireDocumentJSON"`
 }
 
+// Status values shared by the sync and verification states: 0 unknown, 1 failed, 2 partial success, 3 success.
+const (
+	StatusUnknown = 0
+	StatusFailed  = 1
+	StatusPartial = 2
+	StatusSuccess = 3
+)
+
 // BankMetaDto is one bank's meta: what the manifest declared, plus what the index knows about it.
 type BankMetaDto struct {
 	Key         string   `json:"key"`
@@ -103,10 +111,10 @@ type BankMetaDto struct {
 	Chunks int `json:"chunks"`
 	// SyncedAt is when the bank was last synced, or empty while it never was.
 	SyncedAt string `json:"syncedAt"`
-	// Verified is the outcome of the last verification: ok, partial or failed.
-	VerifyStatus string `json:"verifyStatus"`
-	// SyncStatus is the outcome of the last sync: ok or failed.
-	SyncStatus string `json:"syncStatus"`
+	// VerifyStatus is the numeric outcome of the last verification: 0 unknown, 1 failed, 2 partial success, 3 success.
+	VerifyStatus int `json:"verifyStatus"`
+	// SyncStatus is the numeric outcome of the last sync on the same 0 to 3 scale.
+	SyncStatus int `json:"syncStatus"`
 }
 
 // BankListDto lists every bank the index holds.
@@ -208,8 +216,8 @@ type VerifyFindingDto struct {
 // VerifyResultDto is what a check found.
 type VerifyResultDto struct {
 	BankKey string `json:"bankKey"`
-	// Status is ok, partial or failed: ok with no findings, partial with findings that still leave the bank usable.
-	Status   string             `json:"status"`
+	// Status is the numeric verification outcome: 0 unknown, 1 failed, 2 partial success, 3 success.
+	Status   int                `json:"status"`
 	Findings []VerifyFindingDto `json:"findings"`
 }
 

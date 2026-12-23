@@ -132,32 +132,6 @@ func contains(list []string, value string) bool {
 // analysisGroupPractice is the analysis group the practice figures are stored under.
 const analysisGroupPractice = "practice"
 
-// dbStateOf turns a service status into the enum question_bank_states stores.
-func dbStateOf(status string) string {
-	switch status {
-	case "ok":
-		return "success"
-	case "partial":
-		return "part"
-	case "failed", "fail":
-		return "fail"
-	default:
-		return "error"
-	}
-}
-
-// statusOfDB reverses dbStateOf, so a row seeded by hand still answers the status the interface reads.
-func statusOfDB(value string) string {
-	switch value {
-	case "success":
-		return "ok"
-	case "part":
-		return "partial"
-	default:
-		return "failed"
-	}
-}
-
 // requireUID trims and checks the owner a call acts for. A call without an owner cannot reach a bank row, since the
 // question bank tables are scoped by users.uid.
 func requireUID(uid string) (string, error) {

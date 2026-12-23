@@ -23,8 +23,8 @@ type QuestionBankDao struct {
 type QuestionBankStateDao struct {
 	ID             int64         `json:"id" db:"id"`
 	QuestionBankID int64         `json:"questionBankId" db:"question_bank_id"`
-	Verified       string        `json:"verified" db:"verified"`
-	Synced         string        `json:"synced" db:"synced"`
+	SyncState      int64         `json:"syncState" db:"sync_state"`
+	VerifiedState  int64         `json:"verifiedState" db:"verified_state"`
 	CreatedAt      int64         `json:"createdAt" db:"created_at"`
 	UpdatedAt      int64         `json:"updatedAt" db:"updated_at"`
 	DeletedAt      sql.NullInt64 `json:"deletedAt" db:"deleted_at"`

@@ -31,8 +31,8 @@ func TestQuestionBankDatabaseRows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("bank id: %v", err)
 	}
-	if _, err := db.Exec(`INSERT INTO question_bank_states (question_bank_id, verified, synced, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?)`, bankID, "part", "success", at, at); err != nil {
+	if _, err := db.Exec(`INSERT INTO question_bank_states (question_bank_id, sync_state, verified_state, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?)`, bankID, serviceQuestionBank.StatusSuccess, serviceQuestionBank.StatusPartial, at, at); err != nil {
 		t.Fatalf("insert state row: %v", err)
 	}
 	seeded, err := encodeRecord(map[string]any{"note": "seed"})
@@ -66,8 +66,8 @@ func TestQuestionBankDatabaseRows(t *testing.T) {
 	if bank.Name != "seed-bank" || bank.Path != source || !bank.Pin {
 		t.Errorf("seeded bank = %+v", bank)
 	}
-	if bank.VerifyStatus != "partial" || bank.SyncStatus != "ok" {
-		t.Errorf("seeded statuses = %q / %q", bank.VerifyStatus, bank.SyncStatus)
+	if bank.VerifyStatus != serviceQuestionBank.StatusPartial || bank.SyncStatus != serviceQuestionBank.StatusSuccess {
+		t.Errorf("seeded statuses = %d / %d", bank.VerifyStatus, bank.SyncStatus)
 	}
 	if bank.Sources != 5 || bank.Chunks != 8 {
 		t.Errorf("seeded bank counts = %d sources / %d chunks", bank.Sources, bank.Chunks)
@@ -115,16 +115,16 @@ func TestQuestionBankDatabaseRows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("verify: %v", err)
 	}
-	if verified.Status != "ok" {
-		t.Errorf("verify status = %q", verified.Status)
+	if verified.Status != serviceQuestionBank.StatusSuccess {
+		t.Errorf("verify status = %d", verified.Status)
 	}
-	var stateVerified, stateSynced string
-	if err := db.QueryRow(`SELECT verified, synced FROM question_bank_states
-		WHERE question_bank_id = ? AND deleted_at IS NULL`, bankID).Scan(&stateVerified, &stateSynced); err != nil {
+	var stateSynced, stateVerified int64
+	if err := db.QueryRow(`SELECT sync_state, verified_state FROM question_bank_states
+		WHERE question_bank_id = ? AND deleted_at IS NULL`, bankID).Scan(&stateSynced, &stateVerified); err != nil {
 		t.Fatalf("read state: %v", err)
 	}
-	if stateVerified != "success" || stateSynced != "success" {
-		t.Errorf("state row = %q / %q", stateVerified, stateSynced)
+	if stateVerified != serviceQuestionBank.StatusSuccess || stateSynced != serviceQuestionBank.StatusSuccess {
+		t.Errorf("state row = %d / %d", stateVerified, stateSynced)
 	}
 
 	// Importing another bank writes its own bank, state and config rows.
@@ -216,13 +216,13 @@ func TestImportPersistsRowsAndPin(t *testing.T) {
 		t.Errorf("question_chunks rows after import = %d, want 8", chunkCount)
 	}
 
-	var verified, synced string
-	if err := db.QueryRow(`SELECT verified, synced FROM question_bank_states WHERE question_bank_id = ?`, bankRow.ID).
-		Scan(&verified, &synced); err != nil {
+	var synced, verified int64
+	if err := db.QueryRow(`SELECT sync_state, verified_state FROM question_bank_states WHERE question_bank_id = ?`, bankRow.ID).
+		Scan(&synced, &verified); err != nil {
 		t.Fatalf("read state: %v", err)
 	}
-	if verified != "success" || synced != "success" {
-		t.Errorf("import state = %q / %q", verified, synced)
+	if verified != serviceQuestionBank.StatusSuccess || synced != serviceQuestionBank.StatusSuccess {
+		t.Errorf("import state = %d / %d", verified, synced)
 	}
 	var record []byte
 	if err := db.Get(&record, `SELECT record FROM question_bank_analysis
@@ -292,8 +292,8 @@ func TestManualStatesAndUnreadableBank(t *testing.T) {
 		t.Fatalf("insert bank: %v", err)
 	}
 	bankID, _ := result.LastInsertId()
-	if _, err := db.Exec(`INSERT INTO question_bank_states (question_bank_id, verified, synced, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?)`, bankID, "part", "fail", at, at); err != nil {
+	if _, err := db.Exec(`INSERT INTO question_bank_states (question_bank_id, sync_state, verified_state, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?)`, bankID, serviceQuestionBank.StatusFailed, serviceQuestionBank.StatusPartial, at, at); err != nil {
 		t.Fatalf("insert state: %v", err)
 	}
 
@@ -313,35 +313,35 @@ func TestManualStatesAndUnreadableBank(t *testing.T) {
 	if len(list.Banks) != 1 || list.Banks[0].Key != "missing-bank" {
 		t.Fatalf("unreadable bank was not listed: %+v", list.Banks)
 	}
-	if list.Banks[0].VerifyStatus != "partial" || list.Banks[0].SyncStatus != "failed" {
-		t.Errorf("stored states = %q / %q", list.Banks[0].VerifyStatus, list.Banks[0].SyncStatus)
+	if list.Banks[0].VerifyStatus != serviceQuestionBank.StatusPartial || list.Banks[0].SyncStatus != serviceQuestionBank.StatusFailed {
+		t.Errorf("stored states = %d / %d", list.Banks[0].VerifyStatus, list.Banks[0].SyncStatus)
 	}
 
 	if _, err := service.SyncBank(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: "missing-bank"}); err != nil {
 		t.Fatalf("sync: %v", err)
 	}
-	var verified, synced string
-	if err := db.QueryRow(`SELECT verified, synced FROM question_bank_states
-		WHERE question_bank_id = ? AND deleted_at IS NULL`, bankID).Scan(&verified, &synced); err != nil {
+	var synced, verified int64
+	if err := db.QueryRow(`SELECT sync_state, verified_state FROM question_bank_states
+		WHERE question_bank_id = ? AND deleted_at IS NULL`, bankID).Scan(&synced, &verified); err != nil {
 		t.Fatalf("read state: %v", err)
 	}
-	if verified != "part" || synced != "fail" {
-		t.Errorf("sync changed verify or did not keep sync failed: %q / %q", verified, synced)
+	if verified != serviceQuestionBank.StatusPartial || synced != serviceQuestionBank.StatusFailed {
+		t.Errorf("sync changed verify or did not keep sync failed: %d / %d", verified, synced)
 	}
 
 	checked, err := service.VerifyBank(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: "missing-bank"})
 	if err != nil {
 		t.Fatalf("verify: %v", err)
 	}
-	if checked.Status != "failed" {
-		t.Errorf("verify status = %q, want failed", checked.Status)
+	if checked.Status != serviceQuestionBank.StatusFailed {
+		t.Errorf("verify status = %d, want failed", checked.Status)
 	}
-	if err := db.QueryRow(`SELECT verified, synced FROM question_bank_states
-		WHERE question_bank_id = ? AND deleted_at IS NULL`, bankID).Scan(&verified, &synced); err != nil {
+	if err := db.QueryRow(`SELECT sync_state, verified_state FROM question_bank_states
+		WHERE question_bank_id = ? AND deleted_at IS NULL`, bankID).Scan(&synced, &verified); err != nil {
 		t.Fatalf("read state: %v", err)
 	}
-	if verified != "fail" || synced != "fail" {
-		t.Errorf("verify state = %q / %q", verified, synced)
+	if verified != serviceQuestionBank.StatusFailed || synced != serviceQuestionBank.StatusFailed {
+		t.Errorf("verify state = %d / %d", verified, synced)
 	}
 }
 
@@ -564,8 +564,8 @@ func TestSyncAlignsSourcesAndChunksWithFilesystem(t *testing.T) {
 	if err != nil {
 		t.Fatalf("sync: %v", err)
 	}
-	if synced.SyncStatus != "ok" {
-		t.Errorf("sync status = %q", synced.SyncStatus)
+	if synced.SyncStatus != serviceQuestionBank.StatusSuccess {
+		t.Errorf("sync status = %d", synced.SyncStatus)
 	}
 
 	// Source rows: five live sources, updated metadata, old source soft deleted.

@@ -208,8 +208,8 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 			Tags:         parsed.Meta.Tags,
 			Path:         source,
 			Extra:        extra,
-			SyncStatus:   "ok",
-			VerifyStatus: "ok",
+			SyncStatus:   serviceQuestionBank.StatusSuccess,
+			VerifyStatus: serviceQuestionBank.StatusSuccess,
 		},
 		config: serviceQuestionBank.BankConfigDto{
 			Verifier:   "strict",
@@ -545,13 +545,12 @@ func findText(node any) string {
 	return ""
 }
 
-// verifyStatus turns the findings into the badge the interface prints: ok with none, failed when the bank has no
-// source at all, partial otherwise.
-func verifyStatus(findings []serviceQuestionBank.VerifyFindingDto) string {
+// verifyStatus turns the findings into the numeric badge the interface prints: success with none, partial otherwise.
+func verifyStatus(findings []serviceQuestionBank.VerifyFindingDto) int {
 	if len(findings) == 0 {
-		return "ok"
+		return serviceQuestionBank.StatusSuccess
 	}
-	return "partial"
+	return serviceQuestionBank.StatusPartial
 }
 
 // dedupeFindings drops the repeats a bank with several missing documents produces for the same question.
