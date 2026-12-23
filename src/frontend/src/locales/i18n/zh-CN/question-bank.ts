@@ -75,6 +75,7 @@ export const questionBank = {
   analysisWeekHeatmapLabel: '本周每小时刷题量',
   analysisWeekTooltip: (date: string, hour: number, value: number) => `${date} ${hour} 时: ${value}`,
   analysisTotal: '合计: {{value}}',
+  analysisQuestionsLabel: '题目',
   legendLess: '少',
   legendMore: '多',
   analysisYearTitle: '本年刷题',

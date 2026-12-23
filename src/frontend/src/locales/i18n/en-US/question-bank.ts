@@ -75,6 +75,7 @@ export const questionBank = {
   analysisWeekHeatmapLabel: 'Practice per hour past week',
   analysisWeekTooltip: (date: string, hour: number, value: number) => `${date} ${hour}:00: ${value}`,
   analysisTotal: 'Total: {{value}}',
+  analysisQuestionsLabel: 'Questions',
   legendLess: 'Less',
   legendMore: 'More',
   analysisYearTitle: 'Practice past year',

@@ -1,12 +1,16 @@
-import { Pie, PieChart } from 'recharts'
+import { useCallback, useState } from 'react'
+import { Label, Pie, PieChart, Sector } from 'recharts'
+import type { PieSectorShapeProps } from 'recharts'
 import type { ChartConfig } from '@/components/ui/chart'
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import {
-  ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import {
   Table,
   TableBody,
@@ -25,25 +29,156 @@ const pieColors = ['#3fb950', '#58a6ff', '#d29922', '#a371f7', '#db6d28', '#f778
 /** PieRow is one slice: an identity, the label it prints, and the amount it carries. */
 type PieRow = { key: string; name: string; value: number }
 
-// Donut draws one pie with its legend underneath. The legend is the footer that names what each slice is, which a
-// pie on its own cannot do.
-function Donut({ rows }: { rows: PieRow[] }) {
+type ColoredPieRow = PieRow & { color: string }
+
+// InteractiveDonut is the donut with a picker: the chosen slice expands with an outer arc, the centre prints its
+// question count, and the select carries the slice colours instead of a separate legend.
+function InteractiveDonut({
+  title,
+  rows,
+  centerLabel,
+}: {
+  title: string
+  rows: PieRow[]
+  centerLabel: string
+}) {
+  const coloredRows: ColoredPieRow[] = rows.map((row, index) => ({
+    ...row,
+    color: pieColors[index % pieColors.length],
+  }))
+  const selectableRows = coloredRows.filter((row) => row.value > 0)
+  const [selectedKey, setSelectedKey] = useState('')
+  const activeRow = selectableRows.find((row) => row.key === selectedKey) ?? selectableRows[0]
+  const activeKey = activeRow?.key ?? ''
+  const activeIndex = coloredRows.findIndex((row) => row.key === activeKey)
   const config: ChartConfig = Object.fromEntries(
-    rows.map((row, index) => [
-      row.key,
-      { label: row.name, color: pieColors[index % pieColors.length] },
-    ]),
+    coloredRows.map((row) => [row.key, { label: row.name, color: row.color }]),
   )
-  const data = rows.map((row) => ({ ...row, fill: `var(--color-${row.key})` }))
+  const data = coloredRows.map((row) => ({ ...row, fill: `var(--color-${row.key})` }))
+
+  const renderPieShape = useCallback(
+    ({ index, outerRadius = 0, ...props }: PieSectorShapeProps) => {
+      if (index === activeIndex) {
+        return (
+          <g>
+            <Sector {...props} outerRadius={outerRadius + 10} />
+            <Sector
+              {...props}
+              outerRadius={outerRadius + 25}
+              innerRadius={outerRadius + 12}
+            />
+          </g>
+        )
+      }
+
+      return <Sector {...props} outerRadius={outerRadius} />
+    },
+    [activeIndex],
+  )
 
   return (
-    <ChartContainer config={config} className="mx-auto aspect-square max-h-44">
-      <PieChart>
-        <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="name" />} />
-        <Pie data={data} dataKey="value" nameKey="name" innerRadius={28} outerRadius={52} strokeWidth={2} />
-        <ChartLegend content={<ChartLegendContent nameKey="name" />} />
-      </PieChart>
-    </ChartContainer>
+    <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex items-center justify-between gap-2">
+        <p className="min-w-0 truncate text-xs text-muted-foreground">{title}</p>
+        <Select
+          value={activeKey}
+          onValueChange={(value) => {
+            if (typeof value === 'string') {
+              setSelectedKey(value)
+            }
+          }}
+        >
+          <SelectTrigger
+            size="sm"
+            disabled={selectableRows.length === 0}
+            aria-label={title}
+            className="h-7 w-[150px] gap-1.5 rounded-lg px-2 text-xs"
+          >
+            <SelectValue>
+              {() =>
+                activeRow ? (
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span
+                      className="size-2.5 shrink-0 rounded-[2px]"
+                      style={{ backgroundColor: activeRow.color }}
+                    />
+                    <Tooltip>
+                      <TooltipTrigger render={<span className="min-w-0 flex-1 truncate" />}>
+                        {activeRow.name}
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-md break-all">{activeRow.name}</TooltipContent>
+                    </Tooltip>
+                  </span>
+                ) : null
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent align="end" alignItemWithTrigger={false} className="rounded-xl">
+            {selectableRows.map((row) => (
+              <SelectItem key={row.key} value={row.key} label={row.name} className="rounded-lg">
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  <span
+                    className="size-2.5 shrink-0 rounded-[2px]"
+                    style={{ backgroundColor: row.color }}
+                  />
+                  <Tooltip>
+                    <TooltipTrigger render={<span className="min-w-0 flex-1 truncate" />}>
+                      {row.name}
+                    </TooltipTrigger>
+                    <TooltipContent side="right" align="center" className="max-w-md break-all">
+                      {row.name}
+                    </TooltipContent>
+                  </Tooltip>
+                </span>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <ChartContainer config={config} className="mx-auto aspect-square w-full max-w-[280px]">
+        <PieChart>
+          <ChartTooltip cursor={false} content={<ChartTooltipContent hideLabel nameKey="name" />} />
+          <Pie
+            data={data}
+            dataKey="value"
+            nameKey="name"
+            innerRadius={60}
+            strokeWidth={5}
+            shape={renderPieShape}
+          >
+            <Label
+              content={({ viewBox }) => {
+                if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                  return (
+                    <text
+                      x={viewBox.cx}
+                      y={viewBox.cy}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                    >
+                      <tspan
+                        x={viewBox.cx}
+                        y={viewBox.cy}
+                        className="fill-foreground text-3xl font-bold"
+                      >
+                        {activeRow ? activeRow.value.toLocaleString() : '0'}
+                      </tspan>
+                      <tspan
+                        x={viewBox.cx}
+                        y={(viewBox.cy || 0) + 24}
+                        className="fill-muted-foreground"
+                      >
+                        {centerLabel}
+                      </tspan>
+                    </text>
+                  )
+                }
+              }}
+            />
+          </Pie>
+        </PieChart>
+      </ChartContainer>
+    </div>
   )
 }
 
@@ -74,12 +209,18 @@ export function SourceCoverageMetric({ analysis }: { analysis: QuestionBankAnaly
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">{messages.analysisPractisedSourcesLabel}</p>
-        <Donut rows={practisedRows} />
+        <InteractiveDonut
+          title={messages.analysisPractisedSourcesLabel}
+          rows={practisedRows}
+          centerLabel={messages.analysisQuestionsLabel}
+        />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-muted-foreground">{messages.analysisCoverageLabel}</p>
-        <Donut rows={coverageRows} />
+        <InteractiveDonut
+          title={messages.analysisCoverageLabel}
+          rows={coverageRows}
+          centerLabel={messages.analysisQuestionsLabel}
+        />
       </div>
     </div>
   )
@@ -91,11 +232,10 @@ export function PassRateMetric({ analysis }: { analysis: QuestionBankAnalysis })
   const text = useText()
   const messages = text.questionBank
 
-  // The legend names each source with its own rate, which is how the per source figure stays visible next to the
-  // average.
+  // The donut names each source and counts its passed questions; the per source rate belongs to the table below.
   const rows: PieRow[] = analysis.sources.map((source) => ({
     key: source.key,
-    name: `${source.name} · ${Math.round((source.passed / Math.max(1, source.answered)) * 100)}%`,
+    name: source.name,
     value: source.passed,
   }))
   const percent = Math.round(analysis.averagePassRate * 100)
@@ -104,11 +244,16 @@ export function PassRateMetric({ analysis }: { analysis: QuestionBankAnalysis })
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="min-w-0 flex-1">
-          <p className="text-xs text-muted-foreground">{messages.analysisPassedSourcesLabel}</p>
-          <Donut rows={rows} />
+          <InteractiveDonut
+            title={messages.analysisPassedSourcesLabel}
+            rows={rows}
+            centerLabel={messages.analysisQuestionsLabel}
+          />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="text-xs text-muted-foreground">{messages.analysisAverageLabel}</p>
+          <div className="flex h-7 items-center">
+            <p className="text-xs text-muted-foreground">{messages.analysisAverageLabel}</p>
+          </div>
           <div className="flex flex-1 items-center justify-center">
             <span className="text-3xl font-semibold tabular-nums">{percent}%</span>
           </div>
