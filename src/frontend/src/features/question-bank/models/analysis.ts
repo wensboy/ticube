@@ -1,11 +1,11 @@
-import type { BankSyncStatus, BankVerifyStatus } from '@/features/question-bank/models/bank'
+import type { BankStatus } from '@/features/question-bank/models/bank'
 
 /** StatusDay is one day of the sync and verify history. */
 export type StatusDay = {
   /** date is yyyy-MM-dd. */
   date: string
-  sync: BankSyncStatus
-  verify: BankVerifyStatus
+  sync: BankStatus
+  verify: BankStatus
 }
 
 /** HourCell is one hour of the past week. */

@@ -3,10 +3,9 @@ import type { BoardQuestion, BoardQuestionKind } from '@/features/board/models/q
 import { answerIndices } from '@/features/board/libs/verdicts'
 import type {
   BankConfig,
-  BankSyncStatus,
+  BankStatus,
   BankUpdateMode,
   BankVerifier,
-  BankVerifyStatus,
   QuestionBank,
   QuestionChunk,
   QuestionSource,
@@ -36,14 +35,9 @@ function parseDocument(text: string): JSONContent | undefined {
   }
 }
 
-/** syncStatusOf narrows the backend's sync status string onto the model union. */
-function syncStatusOf(value: string): BankSyncStatus {
-  return value === 'ok' ? 'ok' : 'failed'
-}
-
-/** verifyStatusOf narrows the backend's verify status string onto the model union. */
-function verifyStatusOf(value: string): BankVerifyStatus {
-  return value === 'ok' || value === 'partial' ? value : 'failed'
+/** bankStatusOf narrows a backend numeric status onto the shared 0 to 3 scale. */
+export function bankStatusOf(value: number): BankStatus {
+  return value === 1 || value === 2 || value === 3 ? value : 0
 }
 
 /** verifierOf narrows the backend's verifier string onto the model union. */
@@ -105,8 +99,8 @@ export function toQuestionBank(
     author: meta.author,
     tags: meta.tags,
     pinnedAt: meta.pin ? 1 : undefined,
-    syncStatus: syncStatusOf(meta.syncStatus),
-    verifyStatus: verifyStatusOf(meta.verifyStatus),
+    syncStatus: bankStatusOf(meta.syncStatus),
+    verifyStatus: bankStatusOf(meta.verifyStatus),
     sources: sources.map((view) => sourceOf(view.source, view.chunks)),
     path: meta.path,
     extra: meta.extra,

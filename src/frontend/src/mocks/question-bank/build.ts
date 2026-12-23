@@ -5,7 +5,7 @@ import {
   docFromReference,
   docFromText,
 } from '@/features/board/libs/questionDoc'
-import type { QuestionBank, QuestionChunk, QuestionSource } from '@/features/question-bank/models/bank'
+import { BANK_STATUS, type QuestionBank, type QuestionChunk, type QuestionSource } from '@/features/question-bank/models/bank'
 import type { SeedBank, SeedQuestion, SeedSource } from '@/mocks/question-bank/types'
 
 /**
@@ -88,8 +88,8 @@ export function bankOf(seed: SeedBank): QuestionBank {
     version: seed.version,
     author: seed.author,
     tags: seed.tags,
-    syncStatus: 'ok',
-    verifyStatus: 'ok',
+    syncStatus: BANK_STATUS.success,
+    verifyStatus: BANK_STATUS.success,
     sources: seed.sources.map(sourceOf),
     path: seed.path,
     extra: seed.extra,

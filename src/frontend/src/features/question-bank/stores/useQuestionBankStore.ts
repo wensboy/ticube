@@ -1,10 +1,9 @@
 import { create } from 'zustand'
 import { registerSourceQuestions } from '@/features/board/libs/questionSource'
 import type { BoardQuestion } from '@/features/board/models/question'
-import { loadQuestionBankView, toBankConfig } from '@/features/question-bank/libs/importer'
+import { bankStatusOf, loadQuestionBankView, toBankConfig } from '@/features/question-bank/libs/importer'
 import type {
   BankConfig,
-  BankVerifyStatus,
   QuestionBank,
 } from '@/features/question-bank/models/bank'
 import { questionBankService } from '@/services/biz/questionbank'
@@ -37,11 +36,6 @@ type QuestionBankStore = {
 // the first row takes over, and an empty shelf leaves nothing selected.
 function selectionAfter(banks: QuestionBank[], current: string): string {
   return banks.some((bank) => bank.key === current) ? current : (banks[0]?.key ?? '')
-}
-
-// verifyStatusOf narrows the status string the verify result carries onto the model union.
-function verifyStatusOf(value: string): BankVerifyStatus {
-  return value === 'ok' || value === 'partial' ? value : 'failed'
 }
 
 // registerLoadedQuestions puts the source questions into the board registry, so the board can open an imported bank
@@ -157,7 +151,7 @@ export const useQuestionBankStore = create<QuestionBankStore>((set, get) => ({
       set((state) => ({
         banks: state.banks.map((entry) =>
           entry.key === key
-            ? { ...entry, verifyStatus: verifyStatusOf(result.status) }
+            ? { ...entry, verifyStatus: bankStatusOf(result.status) }
             : entry,
         ),
         error: '',

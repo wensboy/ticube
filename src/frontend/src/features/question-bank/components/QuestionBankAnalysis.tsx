@@ -120,7 +120,7 @@ function StatusRow({
                   event,
                   messages.analysisStatusTooltip(
                     cell.activity.date,
-                    statuses[cell.activity.value] ?? messages.statusNoData,
+                    statuses[cell.activity.value] ?? messages.statusUnknown,
                   ),
                 )
               }
@@ -150,14 +150,8 @@ export function QuestionBankAnalysis({ bank }: { bank: QuestionBank }) {
 
   const analysis = useMemo(() => loadQuestionBankAnalysis(bank), [bank])
 
-  const syncData = analysis.statusDays.map((day) => ({
-    date: day.date,
-    value: day.sync === 'ok' ? 3 : 1,
-  }))
-  const verifyData = analysis.statusDays.map((day) => ({
-    date: day.date,
-    value: day.verify === 'ok' ? 3 : day.verify === 'partial' ? 2 : 1,
-  }))
+  const syncData = analysis.statusDays.map((day) => ({ date: day.date, value: day.sync }))
+  const verifyData = analysis.statusDays.map((day) => ({ date: day.date, value: day.verify }))
   const yearData = analysis.yearDays.map((day) => ({ date: day.date, value: day.value }))
 
   return (
@@ -166,14 +160,20 @@ export function QuestionBankAnalysis({ bank }: { bank: QuestionBank }) {
         <StatusRow
           label={messages.analysisSyncRow}
           data={syncData}
-          statuses={{ 3: messages.syncBadge, 1: messages.statusFailed }}
+          statuses={{
+            0: messages.statusUnknown,
+            3: messages.statusSuccess,
+            2: messages.statusPartial,
+            1: messages.statusFailed,
+          }}
           locale={dateLocale}
         />
         <StatusRow
           label={messages.analysisVerifyRow}
           data={verifyData}
           statuses={{
-            3: messages.verifyBadge,
+            0: messages.statusUnknown,
+            3: messages.statusSuccess,
             2: messages.statusPartial,
             1: messages.statusFailed,
           }}

@@ -1,8 +1,19 @@
+/** BankStatus is the numeric state shared by sync and verification. */
+export type BankStatus = 0 | 1 | 2 | 3
+
+/** BANK_STATUS names the shared status scale: 0 unknown, 1 failed, 2 partial success, 3 success. */
+export const BANK_STATUS = {
+  unknown: 0,
+  failed: 1,
+  partial: 2,
+  success: 3,
+} as const
+
 /** BankSyncStatus says whether the bank has a persisted mapping in the database. */
-export type BankSyncStatus = 'ok' | 'failed'
+export type BankSyncStatus = BankStatus
 
 /** BankVerifyStatus says how many of the bank's config files parsed. */
-export type BankVerifyStatus = 'ok' | 'partial' | 'failed'
+export type BankVerifyStatus = BankStatus
 
 /** QuestionChunk is one parsed question block inside a source. */
 export type QuestionChunk = {
@@ -78,9 +89,9 @@ export type QuestionBank = {
    * list floats pinned banks to the top, most recently pinned first.
    */
   pinnedAt?: number
-  /** syncStatus drives the synced badge: green when the mapping exists, red when the write failed. */
+  /** syncStatus is the numeric sync outcome: 0 unknown, 1 failed, 2 partial success, 3 success. */
   syncStatus: BankSyncStatus
-  /** verifyStatus drives the verified badge: green, amber or red depending on how many files parsed. */
+  /** verifyStatus is the numeric verification outcome on the same 0 to 3 scale. */
   verifyStatus: BankVerifyStatus
   /** sources are the origins the parser recognised; a bank that parsed none keeps an empty list. */
   sources: QuestionSource[]

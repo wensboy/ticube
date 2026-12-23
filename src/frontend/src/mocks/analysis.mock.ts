@@ -5,7 +5,7 @@ import type {
   SourcePractice,
   StatusDay,
 } from '@/features/question-bank/models/analysis'
-import type { BankSyncStatus, QuestionBank } from '@/features/question-bank/models/bank'
+import { BANK_STATUS, type BankStatus, type QuestionBank } from '@/features/question-bank/models/bank'
 
 // statusDaysCount is how much sync history the panel draws. Ninety days is what a status page usually keeps.
 const statusDaysCount = 90
@@ -43,7 +43,7 @@ function statusDaysFor(bank: QuestionBank, today: Date): StatusDay[] {
     date.setDate(date.getDate() - offset)
     const key = dateKey(date)
     const roll = hashOf(`${bank.key}:${key}`)
-    const sync: BankSyncStatus = roll > 0.06 ? 'ok' : 'failed'
+    const sync: BankStatus = roll > 0.06 ? BANK_STATUS.success : BANK_STATUS.failed
     days.push({ date: key, sync, verify: bank.verifyStatus })
   }
   return days

@@ -2,8 +2,8 @@ import { z } from 'zod'
 import { QuestionBankService as QuestionBankBinding } from '../../../bindings/github.com/wensboy/ticube/backend/service/biz/questionbank'
 import { readAuth } from '@/features/auth/libs/session'
 
-// statusesSchema validates the two status columns the backend writes for a bank.
-const statusSchema = z.string().default('')
+// statusSchema validates the numeric status the backend writes: 0 unknown, 1 failed, 2 partial success, 3 success.
+const statusSchema = z.number().int().min(0).max(3).default(0)
 
 const bankMetaSchema = z.object({
   key: z.string(),
@@ -68,7 +68,7 @@ const exportResultSchema = z.object({
 
 const verifyResultSchema = z.object({
   bankKey: z.string().default(''),
-  status: z.string().default(''),
+  status: statusSchema,
   findings: z
     .array(
       z.object({
@@ -108,7 +108,7 @@ const bankConfigSchema = z.object({
   updateInterval: z.number().default(0),
 })
 
-/** BankStatusDto is one of the two status strings the backend writes for a bank. */
+/** BankStatusDto is the numeric status the backend writes for a bank: 0 unknown, 1 failed, 2 partial success, 3 success. */
 export type BankStatusDto = z.infer<typeof statusSchema>
 
 /** BankMetaDto is one bank's meta: what the manifest declared, plus what the index knows about it. */
