@@ -36,7 +36,7 @@ import type { QuestionBankAnalysis } from '@/features/question-bank/models/analy
 import type { QuestionBank } from '@/features/question-bank/models/bank'
 import { useHeatmapTooltip } from '@/hooks/useHeatmapTooltip'
 import { useLocale, useText } from '@/locales'
-import { heatmapScale } from '@/lib/heatmap'
+import { heatmapOrangeScale } from '@/lib/heatmap'
 import { loadQuestionBankAnalysis } from '@/mocks'
 
 /**
@@ -184,7 +184,7 @@ export function QuestionBankAnalysis({ bank }: { bank: QuestionBank }) {
         <DateHeatmap
           data={analysis.weekHours}
           locale={dateLocale}
-          colors={{ scale: heatmapScale }}
+          colors={{ scale: heatmapOrangeScale }}
           labels={{
             cellLabel: messages.analysisWeekCellLabel,
             heatmapLabel: messages.analysisWeekHeatmapLabel,
@@ -222,7 +222,7 @@ export function QuestionBankAnalysis({ bank }: { bank: QuestionBank }) {
           data={yearData}
           weekStart={1}
           locale={dateLocale}
-          colors={{ scale: heatmapScale }}
+          colors={{ scale: heatmapOrangeScale }}
           labels={{
             cellLabel: messages.analysisYearCellLabel,
             heatmapLabel: messages.analysisYearHeatmapLabel,

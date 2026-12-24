@@ -5,3 +5,9 @@
  * rather than repeated at each call site.
  */
 export const heatmapScale = '#3fb950'
+
+/**
+ * heatmapOrangeScale is the orange base tone used by the question bank practice heatmaps. The heatmap component
+ * turns it into a light-to-strong scale through its opacity levels, so only the colour prop changes.
+ */
+export const heatmapOrangeScale = '#ffb900'
