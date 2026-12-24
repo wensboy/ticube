@@ -69,52 +69,17 @@ function PanelBlock({
 /**
  * BoardEmpty is the board before a source is chosen.
  *
- * The three blocks are drawn as they will be, each saying that a source has to be picked first: a blank surface reads
- * as a broken board, while an empty one that names the next step reads as the start.
+ * The whole practice area shows one centred hint instead of repeating it inside every panel: until a source is picked
+ * there is no question to split into blocks, so the empty state belongs to the surface as a whole.
  */
-export function BoardEmpty({ panels }: { panels: PanelState }) {
+export function BoardEmpty() {
   const messages = useText().board
-  // The hint is an empty state rather than a line of body text: each block keeps its frame so the board still reads as
-  // three panels, and the sentence sits in the middle of the space it is waiting to fill.
-  const emptyBodyClassName = 'flex min-h-0 flex-1'
-  const hint = (
+  return (
     <Empty className="min-h-0 flex-1">
       <EmptyHeader>
         <EmptyDescription>{messages.selectSource}</EmptyDescription>
       </EmptyHeader>
     </Empty>
-  )
-
-  const rightColumn = (
-    <ResizablePanelGroup orientation="vertical" className="h-full min-h-0">
-      <ResizablePanel id="question" defaultSize="50" minSize="20">
-        <PanelBlock title={messages.panels.question} bodyClassName={emptyBodyClassName}>
-          {hint}
-        </PanelBlock>
-      </ResizablePanel>
-      <ResizableHandle />
-      <ResizablePanel id="following" defaultSize="50" minSize="20">
-        <PanelBlock title={messages.panels.following} bodyClassName={emptyBodyClassName}>
-          {hint}
-        </PanelBlock>
-      </ResizablePanel>
-    </ResizablePanelGroup>
-  )
-
-  return (
-    <ResizablePanelGroup orientation="horizontal" className="h-full min-h-0 overflow-hidden">
-      {panels.left ? (
-        <ResizablePanel id="preceding" defaultSize="50" minSize="20">
-          <PanelBlock title={messages.panels.preceding} bodyClassName={emptyBodyClassName}>
-            {hint}
-          </PanelBlock>
-        </ResizablePanel>
-      ) : null}
-      {panels.left ? <ResizableHandle /> : null}
-      <ResizablePanel id="right" defaultSize={panels.left ? '50' : '100'} minSize="20">
-        {rightColumn}
-      </ResizablePanel>
-    </ResizablePanelGroup>
   )
 }
 
