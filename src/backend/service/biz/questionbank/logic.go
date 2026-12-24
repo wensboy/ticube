@@ -618,6 +618,18 @@ func (s *QuestionBankService) MarkChunk(input serviceQuestionBank.ChunkMarkInput
 	return chunkDto(chunk), nil
 }
 
+// PracticeChunk implements serviceQuestionBank.Client: one check on the board is one practice attempt.
+func (s *QuestionBankService) PracticeChunk(input serviceQuestionBank.ChunkPracticeInputDto) (serviceQuestionBank.ChunkDto, error) {
+	bank, source, chunk, err := s.chunkOf(input.UID, input.BankKey, input.SourceKey, input.ChunkID)
+	if err != nil {
+		return serviceQuestionBank.ChunkDto{}, err
+	}
+	if err := s.recordChunkPractice(bank, source, chunk); err != nil {
+		return serviceQuestionBank.ChunkDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
+	}
+	return chunkDto(chunk), nil
+}
+
 // chunkOf answers one question of one source together with its owning bank and source, or the error key that says
 // which part is missing.
 func (s *QuestionBankService) chunkOf(uid, bankKey, sourceKeyValue, chunkID string) (*bankRecord, *sourceRecord, *chunkRecord, error) {

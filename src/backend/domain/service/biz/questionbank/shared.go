@@ -232,6 +232,15 @@ type ChunkMarkInputDto struct {
 	On bool `json:"on"`
 }
 
+// ChunkPracticeInputDto names one question to stamp as practiced.
+type ChunkPracticeInputDto struct {
+	// UID identifies the owner of the bank.
+	UID       string `json:"uid"`
+	BankKey   string `json:"bankKey"`
+	SourceKey string `json:"sourceKey"`
+	ChunkID   string `json:"chunkId"`
+}
+
 // AnalysisDto is the practice figures of one bank.
 type AnalysisDto struct {
 	// Total is how many questions the bank holds.

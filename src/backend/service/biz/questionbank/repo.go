@@ -604,6 +604,62 @@ func (s *QuestionBankService) setChunkMark(bank *bankRecord, source *sourceRecor
 	return nil
 }
 
+// recordChunkPractice writes one practice attempt of a chunk to the database and onto the in memory record: the
+// timestamp becomes now and the count grows by one.
+func (s *QuestionBankService) recordChunkPractice(bank *bankRecord, source *sourceRecord, chunk *chunkRecord) error {
+	if s.db == nil {
+		return fmt.Errorf("question bank database is not ready")
+	}
+	ctx := context.Background()
+	now := time.Now()
+	at := now.Unix()
+	tx, err := s.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin chunk practice transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	sourceID, err := ensureQuestionSourceTx(ctx, tx, bank.id, source, at)
+	if err != nil {
+		return fmt.Errorf("write question source: %w", err)
+	}
+
+	var row QuestionChunkDao
+	err = tx.GetContext(ctx, &row,
+		`SELECT id, question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked, created_at, updated_at, deleted_at
+		FROM question_chunks WHERE question_source_id = ? AND qchunk_id = ? AND deleted_at IS NULL LIMIT 1`,
+		sourceID, chunk.id)
+	var practicedCount int64
+	if errors.Is(err, sql.ErrNoRows) {
+		practicedCount = int64(chunk.practiceCount) + 1
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO question_chunks (question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked, created_at, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+			sourceID, chunk.id, at, practicedCount, boolToInt(chunk.collected), boolToInt(chunk.marked), at, at); err != nil {
+			return fmt.Errorf("write question chunk: %w", err)
+		}
+	} else if err != nil {
+		return fmt.Errorf("read question chunk: %w", err)
+	} else {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE question_chunks SET last_practiced = ?, practiced_count = practiced_count + 1, updated_at = ? WHERE id = ?`,
+			at, at, row.ID); err != nil {
+			return fmt.Errorf("update chunk practice: %w", err)
+		}
+		if err := tx.GetContext(ctx, &practicedCount,
+			`SELECT practiced_count FROM question_chunks WHERE id = ?`, row.ID); err != nil {
+			return fmt.Errorf("read chunk practice: %w", err)
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit chunk practice transaction: %w", err)
+	}
+	chunk.lastPracticed = practicedAtLabel(at)
+	chunk.practiceCount = int(practicedCount)
+	return nil
+}
+
 // boolToInt maps a boolean column to the 0/1 integer sqlite stores.
 func boolToInt(value bool) int64 {
 	if value {

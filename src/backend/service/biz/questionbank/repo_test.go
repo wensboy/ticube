@@ -464,6 +464,72 @@ func TestMarksPersistAcrossRestart(t *testing.T) {
 	}
 }
 
+// TestPracticeChunkPersistsAttempt checks that recording a practice attempt stamps the chunk row's timestamp and grows
+// its practiced count by one, and that the list endpoint answers the updated values.
+func TestPracticeChunkPersistsAttempt(t *testing.T) {
+	service, db := newServiceWithDB(t, exampleBank(t))
+	banks, err := service.ListBanks(serviceQuestionBank.BankListQueryDto{UID: testUID})
+	if err != nil || len(banks.Banks) == 0 {
+		t.Fatalf("list banks: %v %+v", err, banks)
+	}
+	key := banks.Banks[0].Key
+	sources, err := service.ListSources(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: key})
+	if err != nil || len(sources) == 0 {
+		t.Fatalf("list sources: %v %+v", err, sources)
+	}
+	chunks, err := service.ListChunks(serviceQuestionBank.ChunkQueryDto{UID: testUID, BankKey: key, SourceKey: sources[0].Key})
+	if err != nil || len(chunks) == 0 {
+		t.Fatalf("list chunks: %v %+v", err, chunks)
+	}
+	chunkID := chunks[0].ID
+
+	first, err := service.PracticeChunk(serviceQuestionBank.ChunkPracticeInputDto{
+		UID: testUID, BankKey: key, SourceKey: sources[0].Key, ChunkID: chunkID,
+	})
+	if err != nil {
+		t.Fatalf("practice first: %v", err)
+	}
+	if first.PracticeCount != 1 || first.LastPracticed == "" {
+		t.Errorf("first practice = %+v", first)
+	}
+	second, err := service.PracticeChunk(serviceQuestionBank.ChunkPracticeInputDto{
+		UID: testUID, BankKey: key, SourceKey: sources[0].Key, ChunkID: chunkID,
+	})
+	if err != nil {
+		t.Fatalf("practice second: %v", err)
+	}
+	if second.PracticeCount != 2 || second.LastPracticed == "" {
+		t.Errorf("second practice = %+v", second)
+	}
+
+	var lastPracticed, practicedCount int64
+	if err := db.QueryRow(`SELECT c.last_practiced, c.practiced_count
+		FROM question_chunks c
+		JOIN question_sources s ON s.id = c.question_source_id
+		WHERE s.question_bank_id = (SELECT id FROM question_banks WHERE uid = ? AND deleted_at IS NULL LIMIT 1)
+			AND s.name = ? AND c.qchunk_id = ? AND c.deleted_at IS NULL`,
+		testUID, sources[0].Name, chunkID).Scan(&lastPracticed, &practicedCount); err != nil {
+		t.Fatalf("read practiced row: %v", err)
+	}
+	if lastPracticed <= 0 || practicedCount != 2 {
+		t.Errorf("stored practice = last %d count %d, want stamped and 2", lastPracticed, practicedCount)
+	}
+
+	listed, err := service.ListChunks(serviceQuestionBank.ChunkQueryDto{UID: testUID, BankKey: key, SourceKey: sources[0].Key})
+	if err != nil {
+		t.Fatalf("list chunks after practice: %v", err)
+	}
+	if listed[0].PracticeCount != 2 || listed[0].LastPracticed == "" {
+		t.Errorf("listed practiced chunk = %+v", listed[0])
+	}
+
+	if _, err := service.PracticeChunk(serviceQuestionBank.ChunkPracticeInputDto{
+		UID: testUID, BankKey: key, SourceKey: "no-such-source", ChunkID: chunkID,
+	}); err == nil {
+		t.Error("practice on an unknown source answered no error")
+	}
+}
+
 // TestSyncAlignsSourcesAndChunksWithFilesystem edits a bank on disk so a source description and qtype change, a new
 // source and chunk appear, a chunk id changes and an old source is removed, then checks that one sync aligns the
 // database while preserving the marks of surviving chunks.

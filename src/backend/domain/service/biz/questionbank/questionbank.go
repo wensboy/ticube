@@ -31,6 +31,8 @@ type Client interface {
 	CollectChunk(input ChunkMarkInputDto) (ChunkDto, error)
 	// MarkChunk records the practice mark of one question.
 	MarkChunk(input ChunkMarkInputDto) (ChunkDto, error)
+	// PracticeChunk records one practice attempt of one question, stamping the moment and incrementing its count.
+	PracticeChunk(input ChunkPracticeInputDto) (ChunkDto, error)
 	// Analysis answers the practice figures of one bank.
 	Analysis(query BankQueryDto) (AnalysisDto, error)
 	// BankConfig answers the program side controls of one bank.

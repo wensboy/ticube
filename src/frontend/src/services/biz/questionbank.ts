@@ -170,6 +170,13 @@ export type ChunkMarkInputDto = {
   on: boolean
 }
 
+/** ChunkPracticeInputDto names one question whose practice attempt is being recorded. */
+export type ChunkPracticeInputDto = {
+  bankKey: string
+  sourceKey: string
+  chunkId: string
+}
+
 function parse<T extends z.ZodTypeAny>(schema: T, value: unknown, label: string): z.infer<T> {
   const parsed = schema.safeParse(value)
   if (!parsed.success) {
@@ -219,6 +226,8 @@ export interface QuestionBankService {
   collectChunk(input: ChunkMarkInputDto): Promise<ChunkDto>
   /** markChunk records the practice mark of one question. */
   markChunk(input: ChunkMarkInputDto): Promise<ChunkDto>
+  /** practiceChunk records one practice attempt of one question and answers its updated chunk row. */
+  practiceChunk(input: ChunkPracticeInputDto): Promise<ChunkDto>
   /** analysis answers the practice figures of one bank. */
   analysis(bankKey: string): Promise<AnalysisDto>
   /** bankConfig answers the program side controls of one bank. */
@@ -291,6 +300,10 @@ export const questionBankService: QuestionBankService = {
 
   async markChunk(input) {
     return parse(chunkSchema, await QuestionBankBinding.MarkChunk({ ...input, uid: ownerUID() }), 'mark chunk')
+  },
+
+  async practiceChunk(input) {
+    return parse(chunkSchema, await QuestionBankBinding.PracticeChunk({ ...input, uid: ownerUID() }), 'practice chunk')
   },
 
   async analysis(bankKey) {
