@@ -10,12 +10,17 @@ import { loadBoardQuestions } from '@/mocks'
  */
 const imported = new Map<string, BoardQuestion[]>()
 
-/** registerSourceQuestions stores the questions of one imported source. */
-export function registerSourceQuestions(sourceKey: string, questions: BoardQuestion[]): void {
-  imported.set(sourceKey, questions)
+/** sourceRegistryKey scopes a source inside its bank: two banks may reuse the same source key. */
+function sourceRegistryKey(bankKey: string, sourceKey: string): string {
+  return `${bankKey}\x00${sourceKey}`
+}
+
+/** registerSourceQuestions stores the questions of one imported source under its bank and source keys. */
+export function registerSourceQuestions(bankKey: string, sourceKey: string, questions: BoardQuestion[]): void {
+  imported.set(sourceRegistryKey(bankKey, sourceKey), questions)
 }
 
 /** questionsOfSource answers the questions of one source, imported or built in. */
-export function questionsOfSource(sourceKey: string): BoardQuestion[] {
-  return imported.get(sourceKey) ?? loadBoardQuestions(sourceKey)
+export function questionsOfSource(bankKey: string, sourceKey: string): BoardQuestion[] {
+  return imported.get(sourceRegistryKey(bankKey, sourceKey)) ?? loadBoardQuestions(sourceKey)
 }

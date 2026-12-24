@@ -40,9 +40,9 @@ function selectionAfter(banks: QuestionBank[], current: string): string {
 
 // registerLoadedQuestions puts the source questions into the board registry, so the board can open an imported bank
 // without a second request.
-function registerLoadedQuestions(questions: Record<string, BoardQuestion[]>): void {
+function registerLoadedQuestions(bankKey: string, questions: Record<string, BoardQuestion[]>): void {
   for (const [sourceKey, sourceQuestions] of Object.entries(questions)) {
-    registerSourceQuestions(sourceKey, sourceQuestions)
+    registerSourceQuestions(bankKey, sourceKey, sourceQuestions)
   }
 }
 
@@ -51,7 +51,7 @@ async function loadShelf(): Promise<QuestionBank[]> {
   const metas = await questionBankService.listBanks()
   const loaded = await Promise.all(metas.map((meta) => loadQuestionBankView(meta)))
   for (const view of loaded) {
-    registerLoadedQuestions(view.questions)
+    registerLoadedQuestions(view.bank.key, view.questions)
   }
   return loaded.map((view) => view.bank)
 }
@@ -135,7 +135,7 @@ export const useQuestionBankStore = create<QuestionBankStore>((set, get) => ({
     try {
       const meta = await questionBankService.syncBank(key)
       const view = await loadQuestionBankView(meta)
-      registerLoadedQuestions(view.questions)
+      registerLoadedQuestions(view.bank.key, view.questions)
       set((state) => ({
         banks: state.banks.map((entry) => (entry.key === key ? view.bank : entry)),
         error: '',

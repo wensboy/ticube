@@ -34,7 +34,7 @@ export const useImportedBankStore = create<ImportedBankStore>((set) => ({
       const meta = await questionBankService.importBank({ path, pin, replace: true })
       const view = await loadQuestionBankView(meta)
       for (const [sourceKey, sourceQuestions] of Object.entries(view.questions)) {
-        registerSourceQuestions(sourceKey, sourceQuestions)
+        registerSourceQuestions(view.bank.key, sourceKey, sourceQuestions)
       }
 
       // The shelf takes the bank and opens it: importing is the act of wanting to look at it.

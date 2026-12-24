@@ -26,6 +26,7 @@ import { questionsOfSource } from '@/features/board/libs/questionSource'
 import { useBoardStore } from '@/features/board/stores/useBoardStore'
 import { useQuestionBankStore } from '@/features/question-bank/stores/useQuestionBankStore'
 import { useQuestionTypeStore } from '@/features/dashboard/stores/useQuestionTypeStore'
+import { questionBankService } from '@/services/biz/questionbank'
 
 // openPanels is the state the board starts in: every block on, which is the layout the question is written for.
 const openPanels: PanelState = { left: true, up: true, bottom: true }
@@ -81,13 +82,16 @@ export function BoardPage() {
     [banks, questionType],
   )
 
-  const sourceKey = sourceOf[questionType] ?? ''
-  const activeSource = sourceOptions.find((option) => option.value.endsWith(`/${sourceKey}`))?.value ?? ''
+  const sourceRef = sourceOf[questionType] ?? ''
+  const activeSource = sourceOptions.some((option) => option.value === sourceRef) ? sourceRef : ''
+  const sourceSeparator = activeSource.indexOf('/')
+  const bankKey = sourceSeparator >= 0 ? activeSource.slice(0, sourceSeparator) : ''
+  const sourceKey = sourceSeparator >= 0 ? activeSource.slice(sourceSeparator + 1) : activeSource
 
   // The board opens one source at a time: its own questions, in the order the bank lists them.
   const questions = useMemo(
-    () => (sourceKey ? questionsOfSource(sourceKey) : []),
-    [sourceKey],
+    () => (bankKey && sourceKey ? questionsOfSource(bankKey, sourceKey) : []),
+    [bankKey, sourceKey],
   )
 
   const index = Math.min(indexOf[questionType] ?? 0, Math.max(questions.length - 1, 0))
@@ -96,6 +100,18 @@ export function BoardPage() {
   // A written answer opens the answer panel; a choice question is checked in place, by drawing the verdict on the
   // options themselves. Both are the same button, because it is the same act: ask for the answer.
   const written = question?.questionType === 'descriptive' || question?.questionType === 'program'
+
+  // A successful check on the board is one practice attempt of the current chunk.
+  const recordPractice = () => {
+    if (!question || !bankKey || !sourceKey) {
+      return
+    }
+    void questionBankService
+      .practiceChunk({ bankKey, sourceKey, chunkId: question.id })
+      .catch(() => {
+        // A failed practice write must not block the check result the reader asked for.
+      })
+  }
 
   useEffect(() => {
     setVerified(false)
@@ -203,7 +219,7 @@ export function BoardPage() {
           onTogglePanel={togglePanel}
           options={sourceOptions}
           sourceValue={activeSource}
-          onSourceChange={(value) => selectSource(questionType, value.split('/')[1] ?? '')}
+          onSourceChange={(value) => selectSource(questionType, value)}
           mode={mode}
           onModeChange={setMode}
           index={0}
@@ -228,6 +244,7 @@ export function BoardPage() {
         onVerify={() => {
           if (!verified) {
             if (written) {
+              recordPractice()
               setVerified(true)
               return
             }
@@ -237,6 +254,7 @@ export function BoardPage() {
             if (picked.length === 0 || question.answer.length === 0) {
               return
             }
+            recordPractice()
             // The checked document is the reader's document with the verdict written onto a copy: the same nodes, one
             // attribute different, so the view can only say what the rules say.
             setCheckedDoc(withVerdicts(currentDocs.following, verdictsFor(question, picked)))
@@ -264,7 +282,7 @@ export function BoardPage() {
         onTogglePanel={togglePanel}
         options={sourceOptions}
         sourceValue={activeSource}
-        onSourceChange={(value) => selectSource(questionType, value.split('/')[1] ?? '')}
+        onSourceChange={(value) => selectSource(questionType, value)}
         mode={mode}
         onModeChange={setMode}
         index={index}

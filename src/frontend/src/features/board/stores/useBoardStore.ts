@@ -14,14 +14,14 @@ import type { QuestionDocs } from '@/features/board/models/board'
  * three panels say so instead of guessing at a source the reader did not choose.
  */
 type BoardStore = {
-  /** sourceOf is the source each question type was last on, keyed by the type. */
+  /** sourceOf is the bank/source ref each question type was last on, keyed by the type. */
   sourceOf: Record<string, string>
   /** indexOf is the question each question type was on inside its source. */
   indexOf: Record<string, number>
   /** docs holds the edited documents of a question, keyed by the question id. */
   docs: Record<string, QuestionDocs>
-  /** selectSource puts one type on one source and sends it back to that source's first question. */
-  selectSource: (questionType: string, sourceKey: string) => void
+  /** selectSource puts one type on one source ref and sends it back to that source's first question. */
+  selectSource: (questionType: string, sourceRef: string) => void
   /** setIndex remembers where in the source the reader is. */
   setIndex: (questionType: string, index: number) => void
   /** editDoc stores one of a question's three documents. */
