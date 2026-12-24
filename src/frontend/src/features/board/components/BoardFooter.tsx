@@ -1,6 +1,4 @@
 import {
-  ArrowLeftRightIcon,
-  ArrowRightLeftIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   PanelBottomCloseIcon,
@@ -9,8 +7,6 @@ import {
   PanelLeftOpenIcon,
   PanelTopCloseIcon,
   PanelTopOpenIcon,
-  RotateCcwIcon,
-  ShuffleIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ButtonGroup, ButtonGroupText } from '@/components/ui/button-group'
@@ -22,18 +18,10 @@ import {
   ComboboxItem,
   ComboboxList,
 } from '@/components/ui/combobox'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { QuestionNavigator } from '@/features/board/components/QuestionNavigator'
 import type { PanelKey, PanelState, SourceOption, SwitchMode } from '@/features/board/models/board'
 import { useText } from '@/locales'
-
-// switchModes is the order the mode toggles print in, paired with the icon that names the behaviour.
-const switchModes = [
-  { value: 'arrow-left-right', Icon: ArrowLeftRightIcon, label: 'arrowLeftRight' },
-  { value: 'arrow-right-left', Icon: ArrowRightLeftIcon, label: 'arrowRightLeft' },
-  { value: 'rotate-ccw', Icon: RotateCcwIcon, label: 'rotateCcw' },
-  { value: 'shuffle', Icon: ShuffleIcon, label: 'shuffle' },
-] as const
 
 // BoardFooter carries the three controls under the question: which panels are open on the left, where the question
 // comes from in the middle, and how paging behaves on the right.
@@ -48,6 +36,7 @@ export function BoardFooter({
   index,
   total,
   onStep,
+  onSelect,
 }: {
   panels: PanelState
   onTogglePanel: (panel: PanelKey) => void
@@ -59,6 +48,7 @@ export function BoardFooter({
   index: number
   total: number
   onStep: (direction: -1 | 1) => void
+  onSelect: (index: number) => void
 }) {
   const text = useText()
   const messages = text.board
@@ -130,27 +120,13 @@ export function BoardFooter({
         </Combobox>
       </div>
       <div className="flex min-w-0 items-center justify-end gap-1">
-        <ToggleGroup
-          spacing={1}
-          size="sm"
-          value={[mode]}
-          onValueChange={(next) => {
-            if (next[0]) {
-              onModeChange(next[0] as SwitchMode)
-            }
-          }}
-        >
-          {switchModes.map(({ value, Icon, label }) => (
-            <Tooltip key={value}>
-              <TooltipTrigger
-                render={<ToggleGroupItem value={value} aria-label={messages.modes[label]} />}
-              >
-                <Icon />
-              </TooltipTrigger>
-              <TooltipContent side="top">{messages.modes[label]}</TooltipContent>
-            </Tooltip>
-          ))}
-        </ToggleGroup>
+        <QuestionNavigator
+          index={index}
+          total={total}
+          onSelect={onSelect}
+          mode={mode}
+          onModeChange={onModeChange}
+        />
         <ButtonGroup>
           <Tooltip>
             <TooltipTrigger

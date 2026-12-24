@@ -225,6 +225,7 @@ export function BoardPage() {
           index={0}
           total={0}
           onStep={step}
+          onSelect={goTo}
         />
       </div>
     )
@@ -288,6 +289,7 @@ export function BoardPage() {
         index={index}
         total={questions.length}
         onStep={step}
+        onSelect={goTo}
       />
     </div>
   )

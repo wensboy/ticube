@@ -32,6 +32,7 @@ export const board = {
   sourceSearch: '搜索题源',
   sourceEmpty: '暂无题源',
   pagination: {
+    list: '题目列表',
     previous: '上一题',
     next: '下一题',
     position: (index: number, total: number) => `${index} / ${total}`,

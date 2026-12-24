@@ -33,6 +33,7 @@ export const board = {
   sourceSearch: 'Search sources',
   sourceEmpty: 'No sources',
   pagination: {
+    list: 'Question list',
     previous: 'Previous question',
     next: 'Next question',
     position: (index: number, total: number) => `${index} / ${total}`,
