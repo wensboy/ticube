@@ -124,6 +124,7 @@ type bankRecord struct {
 
 // sourceRecord is one question source of a bank.
 type sourceRecord struct {
+	dbID        int64
 	key         string
 	name        string
 	description string
@@ -136,6 +137,7 @@ type sourceRecord struct {
 // chunkRecord is one question: its four documents as the JSON text they are stored as, and the marks a reader puts on
 // it. The marks are the only part that changes while the application runs; everything else is what the disk said.
 type chunkRecord struct {
+	dbID          int64
 	id            string
 	qtype         string
 	question      string

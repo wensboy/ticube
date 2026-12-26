@@ -87,30 +87,7 @@ func TestQuestionBankDatabaseRows(t *testing.T) {
 		t.Errorf("seeded record = %v", decoded)
 	}
 
-	// Analysing the bank records its practice figures into the analysis table.
-	fresh, err := service.Analysis(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: "seed-bank"})
-	if err != nil {
-		t.Fatalf("analysis: %v", err)
-	}
-	if fresh.Total != 8 {
-		t.Errorf("analysis total = %d, want 8", fresh.Total)
-	}
-	if err := db.Get(&stored, `SELECT record FROM question_bank_analysis
-		WHERE question_bank_id = ? AND "group" = ?`, bankID, analysisGroupPractice); err != nil {
-		t.Fatalf("read practice record: %v", err)
-	}
-	if len(stored) == 0 || stored[0] != '{' || strings.ContainsAny(string(stored), "\n\t\r") {
-		t.Errorf("analysis record is not compact JSON: %q", stored)
-	}
-	reloaded, err := decodeRecord[serviceQuestionBank.AnalysisDto](stored)
-	if err != nil {
-		t.Fatalf("decode practice record: %v", err)
-	}
-	if reloaded.Total != fresh.Total || len(reloaded.Sources) != len(fresh.Sources) {
-		t.Errorf("stored analysis = %+v, want %+v", reloaded, fresh)
-	}
-
-	// Verification writes its outcome to the state row.
+	// Verification writes its outcome to the state row and appends a verification analysis record.
 	verified, err := service.VerifyBank(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: "seed-bank"})
 	if err != nil {
 		t.Fatalf("verify: %v", err)
@@ -125,6 +102,21 @@ func TestQuestionBankDatabaseRows(t *testing.T) {
 	}
 	if stateVerified != serviceQuestionBank.StatusSuccess || stateSynced != serviceQuestionBank.StatusSuccess {
 		t.Errorf("state row = %d / %d", stateVerified, stateSynced)
+	}
+	if err := db.Get(&stored, `SELECT record FROM question_bank_analysis
+		WHERE question_bank_id = ? AND "group" = ? AND deleted_at IS NULL`,
+		bankID, serviceQuestionBank.AnalysisGroupVerification); err != nil {
+		t.Fatalf("read verification analysis record: %v", err)
+	}
+	if len(stored) == 0 || stored[0] != '{' || strings.ContainsAny(string(stored), "\n\t\r") {
+		t.Errorf("verification analysis record is not compact JSON: %q", stored)
+	}
+	verificationRecord, err := decodeRecord[verificationStateRecord](stored)
+	if err != nil {
+		t.Fatalf("decode verification analysis record: %v", err)
+	}
+	if verificationRecord.State != serviceQuestionBank.StatusSuccess || verificationRecord.Timestamp <= 0 {
+		t.Errorf("verification analysis record = %+v", verificationRecord)
 	}
 
 	// Importing another bank writes its own bank, state and config rows.
@@ -191,13 +183,34 @@ func TestImportPersistsRowsAndPin(t *testing.T) {
 		t.Errorf("bank row = %+v, want name %q pin 1 uid %q", bankRow, meta.Name, testUID)
 	}
 
-	for _, table := range []string{"question_banks", "question_bank_states", "question_bank_analysis", "question_bank_configs"} {
+	for _, table := range []string{"question_banks", "question_bank_states", "question_bank_configs"} {
 		var count int
 		if err := db.Get(&count, `SELECT COUNT(*) FROM `+table+` WHERE deleted_at IS NULL`); err != nil {
 			t.Fatalf("count %s: %v", table, err)
 		}
 		if count != 1 {
 			t.Errorf("%s rows after import = %d, want 1", table, count)
+		}
+	}
+	// Import appends the sync and verification state groups.
+	for _, group := range []string{
+		serviceQuestionBank.AnalysisGroupSync,
+		serviceQuestionBank.AnalysisGroupVerification,
+	} {
+		var record []byte
+		if err := db.Get(&record, `SELECT record FROM question_bank_analysis
+			WHERE question_bank_id = ? AND "group" = ? AND deleted_at IS NULL`, bankRow.ID, group); err != nil {
+			t.Fatalf("read %s analysis: %v", group, err)
+		}
+		if len(record) == 0 || record[0] != '{' || strings.ContainsAny(string(record), "\n\t\r") {
+			t.Errorf("%s record is not compact JSON: %q", group, record)
+		}
+		decoded, err := decodeRecord[syncStateRecord](record)
+		if err != nil {
+			t.Fatalf("decode %s record: %v", group, err)
+		}
+		if decoded.State != serviceQuestionBank.StatusSuccess || decoded.Timestamp <= 0 {
+			t.Errorf("%s record = %+v", group, decoded)
 		}
 	}
 	var sourceCount, chunkCount int
@@ -223,18 +236,6 @@ func TestImportPersistsRowsAndPin(t *testing.T) {
 	}
 	if verified != serviceQuestionBank.StatusSuccess || synced != serviceQuestionBank.StatusSuccess {
 		t.Errorf("import state = %d / %d", verified, synced)
-	}
-	var record []byte
-	if err := db.Get(&record, `SELECT record FROM question_bank_analysis
-		WHERE question_bank_id = ? AND "group" = ?`, bankRow.ID, analysisGroupPractice); err != nil {
-		t.Fatalf("read analysis: %v", err)
-	}
-	analysis, err := decodeRecord[serviceQuestionBank.AnalysisDto](record)
-	if err != nil {
-		t.Fatalf("decode analysis: %v", err)
-	}
-	if analysis.Total != meta.Chunks || len(analysis.Sources) != 5 {
-		t.Errorf("analysis = %+v, want %d chunks and 5 sources", analysis, meta.Chunks)
 	}
 
 	unpinned, err := service.UpdateBankPin(serviceQuestionBank.BankPinInputDto{UID: testUID, BankKey: meta.Key, Pin: false})

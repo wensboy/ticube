@@ -332,6 +332,7 @@ func (s *QuestionBankService) ListSources(query serviceQuestionBank.BankQueryDto
 	sources := make([]serviceQuestionBank.SourceDto, 0, len(bank.sources))
 	for _, source := range bank.sources {
 		sources = append(sources, serviceQuestionBank.SourceDto{
+			Qsource:     source.dbID,
 			Key:         source.key,
 			Name:        source.name,
 			Description: source.description,
@@ -404,11 +405,13 @@ func (s *QuestionBankService) ImportBank(input serviceQuestionBank.ImportInputDt
 		}
 	}
 
-	initial := analysisOf(bank)
-	if err := s.persistBank(bank, &initial); err != nil {
+	if err := s.persistBank(bank); err != nil {
 		return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
 	}
 	s.add(bank, true)
+	at := time.Now().Unix()
+	s.recordSyncAnalysis(bank.id, bank.meta.SyncStatus, at)
+	s.recordVerificationAnalysis(bank.id, bank.meta.VerifyStatus, at)
 	return bank.meta, nil
 }
 
@@ -451,6 +454,9 @@ func (s *QuestionBankService) ExportBank(input serviceQuestionBank.ExportInputDt
 	if err != nil {
 		return serviceQuestionBank.ExportResultDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyExportFailed).Wrap(err)
 	}
+	at := time.Now().Unix()
+	s.recordSyncAnalysis(bank.id, bank.meta.SyncStatus, at)
+	s.recordVerificationAnalysis(bank.id, bank.meta.VerifyStatus, at)
 	return result, nil
 }
 
@@ -493,7 +499,7 @@ func (s *QuestionBankService) ReloadBank(query serviceQuestionBank.BankQueryDto)
 	reloaded.meta.SyncedAt = bank.meta.SyncedAt
 	reloaded.config = bank.config
 
-	if err := s.persistBank(reloaded, nil); err != nil {
+	if err := s.persistBank(reloaded); err != nil {
 		return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
 	}
 	s.add(reloaded, true)
@@ -535,6 +541,7 @@ func (s *QuestionBankService) VerifyBank(query serviceQuestionBank.BankQueryDto)
 		if stateErr := s.saveBankState(bank.id, bank.meta.SyncStatus, serviceQuestionBank.StatusFailed); stateErr != nil {
 			return serviceQuestionBank.VerifyResultDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(stateErr)
 		}
+		s.recordVerificationAnalysis(bank.id, serviceQuestionBank.StatusFailed, time.Now().Unix())
 		return serviceQuestionBank.VerifyResultDto{
 			BankKey: query.BankKey,
 			Status:  serviceQuestionBank.StatusFailed,
@@ -549,6 +556,7 @@ func (s *QuestionBankService) VerifyBank(query serviceQuestionBank.BankQueryDto)
 	if stateErr := s.saveBankState(bank.id, bank.meta.SyncStatus, checked.meta.VerifyStatus); stateErr != nil {
 		return serviceQuestionBank.VerifyResultDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(stateErr)
 	}
+	s.recordVerificationAnalysis(bank.id, checked.meta.VerifyStatus, time.Now().Unix())
 	return serviceQuestionBank.VerifyResultDto{
 		BankKey:  query.BankKey,
 		Status:   checked.meta.VerifyStatus,
@@ -572,6 +580,9 @@ func (s *QuestionBankService) SyncBank(query serviceQuestionBank.BankQueryDto) (
 		if stateErr := s.saveBankState(bank.id, serviceQuestionBank.StatusFailed, bank.meta.VerifyStatus); stateErr != nil {
 			return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(stateErr)
 		}
+		at := time.Now().Unix()
+		s.recordSyncAnalysis(bank.id, serviceQuestionBank.StatusFailed, at)
+		s.recordVerificationAnalysis(bank.id, bank.meta.VerifyStatus, at)
 		return bank.meta, nil
 	}
 	carryMarks(bank, reloaded)
@@ -585,12 +596,16 @@ func (s *QuestionBankService) SyncBank(query serviceQuestionBank.BankQueryDto) (
 	reloaded.meta.SyncStatus = serviceQuestionBank.StatusSuccess
 	reloaded.meta.SyncedAt = time.Now().Format(time.RFC3339)
 
-	if err := s.persistBank(reloaded, nil); err != nil {
+	if err := s.persistBank(reloaded); err != nil {
 		// The filesystem could not be aligned with the database, so the stored sync outcome must not stay success.
 		_ = s.saveBankState(bank.id, serviceQuestionBank.StatusFailed, bank.meta.VerifyStatus)
+		s.recordSyncAnalysis(bank.id, serviceQuestionBank.StatusFailed, time.Now().Unix())
 		return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
 	}
 	s.add(reloaded, true)
+	at := time.Now().Unix()
+	s.recordSyncAnalysis(reloaded.id, reloaded.meta.SyncStatus, at)
+	s.recordVerificationAnalysis(reloaded.id, reloaded.meta.VerifyStatus, at)
 	return reloaded.meta, nil
 }
 
@@ -649,48 +664,6 @@ func (s *QuestionBankService) chunkOf(uid, bankKey, sourceKeyValue, chunkID stri
 	}
 	return nil, nil, nil, interError.Retrieve(serviceQuestionBank.ErrKeyChunkNotFound).
 		Wrap(fmt.Errorf("question %q is not part of source %q", chunkID, sourceKeyValue))
-}
-
-// analysisOf counts what one bank record holds, per bank and per source.
-func analysisOf(bank *bankRecord) serviceQuestionBank.AnalysisDto {
-	analysis := serviceQuestionBank.AnalysisDto{Sources: make([]serviceQuestionBank.SourceAnalysisDto, 0, len(bank.sources))}
-	for _, source := range bank.sources {
-		entry := serviceQuestionBank.SourceAnalysisDto{
-			Key:   source.key,
-			Name:  source.name,
-			Total: len(source.chunks),
-		}
-		for _, chunk := range source.chunks {
-			analysis.Total++
-			if chunk.collected {
-				analysis.Collected++
-			}
-			if chunk.marked {
-				analysis.Marked++
-			}
-			if chunk.practiceCount > 0 {
-				analysis.Practised++
-				entry.Practised++
-			}
-			entry.PracticeCount += chunk.practiceCount
-		}
-		analysis.Sources = append(analysis.Sources, entry)
-	}
-	return analysis
-}
-
-// Analysis implements serviceQuestionBank.Client: it counts what the index holds, per bank and per source.
-func (s *QuestionBankService) Analysis(query serviceQuestionBank.BankQueryDto) (serviceQuestionBank.AnalysisDto, error) {
-	bank, err := s.record(query.UID, query.BankKey)
-	if err != nil {
-		return serviceQuestionBank.AnalysisDto{}, err
-	}
-
-	analysis := analysisOf(bank)
-	if err := s.saveAnalysisRecord(bank, analysis); err != nil {
-		return serviceQuestionBank.AnalysisDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
-	}
-	return analysis, nil
 }
 
 // BankConfig implements serviceQuestionBank.Client.
@@ -799,6 +772,7 @@ func sourceOf(bank *bankRecord, sourceKeyValue string) (*sourceRecord, bool) {
 func chunkDto(chunk *chunkRecord) serviceQuestionBank.ChunkDto {
 	return serviceQuestionBank.ChunkDto{
 		ID:            chunk.id,
+		Qchunk:        chunk.dbID,
 		Qtype:         chunk.qtype,
 		Question:      chunk.question,
 		Preceding:     chunk.preceding,

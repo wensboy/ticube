@@ -26,6 +26,8 @@ const (
 	ErrKeyDatabaseMissing = "error::service.questionbank::database_missing"
 	// ErrKeyNotAuthenticated reports a call that carries no user identifier.
 	ErrKeyNotAuthenticated = "error::service.questionbank::not_authenticated"
+	// ErrKeyAnalysisInvalid reports an analysis record with a field outside its documented range.
+	ErrKeyAnalysisInvalid = "error::service.questionbank::analysis_invalid"
 )
 
 // Errors lists every error this service publishes.
@@ -43,6 +45,7 @@ var Errors = []interError.Option{
 	{Key: ErrKeyConfigInvalid, Code: interError.ErrCodeInvalidParam, Msg: "questionbank: invalid config"},
 	{Key: ErrKeyDatabaseMissing, Code: interError.ErrCodeNotExist, Msg: "questionbank: database unavailable"},
 	{Key: ErrKeyNotAuthenticated, Code: interError.ErrCodeNotExist, Msg: "questionbank: not signed in"},
+	{Key: ErrKeyAnalysisInvalid, Code: interError.ErrCodeInvalidParam, Msg: "questionbank: invalid analysis record"},
 }
 
 // Config is the runtime.services.questionBank subtree.
@@ -124,6 +127,8 @@ type BankListDto struct {
 
 // SourceDto is one question source of a bank.
 type SourceDto struct {
+	// Qsource is the database row id of the source, used by the analysis records.
+	Qsource     int64  `json:"qsource"`
 	Key         string `json:"key"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
@@ -136,6 +141,8 @@ type SourceDto struct {
 // ChunkDto is one question: its four documents, and the practice marks a reader puts on it.
 type ChunkDto struct {
 	ID string `json:"id"`
+	// Qchunk is the database row id of the chunk, used by the analysis records.
+	Qchunk int64 `json:"qchunk"`
 	// Qtype is the source's type, repeated here because a question is listed without its source.
 	Qtype string `json:"qtype"`
 	// Question is the first line of the question document, which is what a list row prints.
@@ -239,29 +246,6 @@ type ChunkPracticeInputDto struct {
 	BankKey   string `json:"bankKey"`
 	SourceKey string `json:"sourceKey"`
 	ChunkID   string `json:"chunkId"`
-}
-
-// AnalysisDto is the practice figures of one bank.
-type AnalysisDto struct {
-	// Total is how many questions the bank holds.
-	Total int `json:"total"`
-	// Collected is how many were collected.
-	Collected int `json:"collected"`
-	// Marked is how many carry a practice mark.
-	Marked int `json:"marked"`
-	// Practised is how many have been answered at least once.
-	Practised int `json:"practised"`
-	// Sources is the per source breakdown, in bank order.
-	Sources []SourceAnalysisDto `json:"sources"`
-}
-
-// SourceAnalysisDto is the practice figures of one source.
-type SourceAnalysisDto struct {
-	Key           string `json:"key"`
-	Name          string `json:"name"`
-	Total         int    `json:"total"`
-	Practised     int    `json:"practised"`
-	PracticeCount int    `json:"practiceCount"`
 }
 
 // BankConfigDto is the program side control set of a bank.

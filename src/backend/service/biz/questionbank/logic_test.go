@@ -6,7 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 
@@ -474,18 +476,19 @@ func TestMarksAndAnalysis(t *testing.T) {
 		t.Errorf("marks lost: %+v", marked)
 	}
 
-	analysis, err := service.Analysis(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: key})
+	listed, err := service.ListChunks(serviceQuestionBank.ChunkQueryDto{UID: testUID, BankKey: key, SourceKey: sources[0].Key})
 	if err != nil {
-		t.Fatalf("analysis: %v", err)
+		t.Fatalf("list chunks: %v", err)
 	}
-	if analysis.Total != bank.Banks[0].Chunks {
-		t.Errorf("analysis total = %d, want %d", analysis.Total, bank.Banks[0].Chunks)
+	if !listed[0].Collected || !listed[0].Marked {
+		t.Errorf("listed marks lost: %+v", listed[0])
 	}
-	if analysis.Collected != 1 || analysis.Marked != 1 {
-		t.Errorf("analysis marks = %+v", analysis)
+	split, err := service.RetrievePractisedVsUnpractised(serviceQuestionBank.RetrieveOptionDto{UID: testUID, BankKey: key})
+	if err != nil {
+		t.Fatalf("coverage: %v", err)
 	}
-	if len(analysis.Sources) != len(sources) {
-		t.Errorf("analysis sources = %d, want %d", len(analysis.Sources), len(sources))
+	if split.Practised != 0 || split.Unpractised != bank.Banks[0].Chunks {
+		t.Errorf("coverage = %+v, want 0 / %d", split, bank.Banks[0].Chunks)
 	}
 }
 
@@ -629,4 +632,105 @@ func unpackZip(t *testing.T, archive, target string) string {
 		}
 	}
 	return target
+}
+
+// TestPracticeWritesSurviveConcurrentRequests runs the two writes one board check issues at once - PracticeChunk and
+// RecordPassedPerSource - in parallel and checks that every attempt is persisted without a database lock error.
+func TestPracticeWritesSurviveConcurrentRequests(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "concurrent.db")
+	db, err := engineStoreImpl.OpenDB(engineStoreImpl.DBConfig{
+		Name:   "concurrent",
+		Driver: engineStore.DriverSQLite3,
+		DSN:    "sqlite://" + dbPath,
+		Options: []string{
+			"_journal_mode=WAL", "_synchronous=NORMAL", "_busy_timeout=5000", "_txlock=immediate", "_foreign_keys=OFF",
+		},
+	})
+	if err != nil {
+		t.Fatalf("open database: %v", err)
+	}
+	t.Cleanup(func() { _ = db.Close() })
+	applyMigration(t, db, questionBankMigration)
+	applyMigration(t, db, questionStateMigration)
+	applyMigration(t, db, questionSourceMigration)
+	engine := engineStoreImpl.NewSQL()
+	if !engine.Register(testDatabaseKey, engineStore.DriverSQLite3, db) {
+		t.Fatal("register database")
+	}
+
+	root := filepath.Join(t.TempDir(), "qbank")
+	service := NewQuestionBankService()
+	appCtx := &domainContext.AppContext{ConfigContext: testConfig(root)}
+	if err := service.Init(domainService.ServiceContext{
+		AppCtx:  appCtx,
+		Engines: map[string]domainEngine.Engine{domainEngine.StoreDb: engine},
+	}); err != nil {
+		t.Fatalf("init: %v", err)
+	}
+	if _, err := service.ImportBank(serviceQuestionBank.ImportInputDto{UID: testUID, Path: exampleBank(t)}); err != nil {
+		t.Fatalf("import: %v", err)
+	}
+	banks, err := service.ListBanks(serviceQuestionBank.BankListQueryDto{UID: testUID})
+	if err != nil || len(banks.Banks) == 0 {
+		t.Fatalf("list banks: %v %+v", err, banks)
+	}
+	key := banks.Banks[0].Key
+	sources, err := service.ListSources(serviceQuestionBank.BankQueryDto{UID: testUID, BankKey: key})
+	if err != nil || len(sources) == 0 {
+		t.Fatalf("list sources: %v %+v", err, sources)
+	}
+	chunks, err := service.ListChunks(serviceQuestionBank.ChunkQueryDto{UID: testUID, BankKey: key, SourceKey: sources[0].Key})
+	if err != nil || len(chunks) == 0 {
+		t.Fatalf("list chunks: %v %+v", err, chunks)
+	}
+	var bankID int64
+	if err := db.Get(&bankID, `SELECT id FROM question_banks WHERE uid = ? AND deleted_at IS NULL LIMIT 1`, testUID); err != nil {
+		t.Fatalf("read bank id: %v", err)
+	}
+
+	const attempts = 12
+	var group sync.WaitGroup
+	failures := make(chan error, attempts*2)
+	for index := 0; index < attempts; index++ {
+		group.Add(2)
+		go func() {
+			defer group.Done()
+			if _, practiceErr := service.PracticeChunk(serviceQuestionBank.ChunkPracticeInputDto{
+				UID: testUID, BankKey: key, SourceKey: sources[0].Key, ChunkID: chunks[0].ID,
+			}); practiceErr != nil {
+				failures <- practiceErr
+			}
+		}()
+		go func(attempt int) {
+			defer group.Done()
+			if recordErr := service.RecordPassedPerSource(serviceQuestionBank.PassedPerSourceDto{
+				UID: testUID, BankKey: key, Qsource: sources[0].Qsource, Qchunk: chunks[0].Qchunk,
+				VerifiedState: serviceQuestionBank.StatusSuccess,
+				Timestamp:     time.Now().Unix() + int64(attempt),
+			}); recordErr != nil {
+				failures <- recordErr
+			}
+		}(index)
+	}
+	group.Wait()
+	close(failures)
+	for failure := range failures {
+		t.Errorf("concurrent write failed: %v", failure)
+	}
+
+	var practicedCount int64
+	if err := db.Get(&practicedCount, `SELECT practiced_count FROM question_chunks WHERE id = ?`, chunks[0].Qchunk); err != nil {
+		t.Fatalf("read practiced count: %v", err)
+	}
+	if practicedCount != attempts {
+		t.Errorf("practiced_count = %d, want %d", practicedCount, attempts)
+	}
+	var passedRows int
+	if err := db.Get(&passedRows, `SELECT COUNT(*) FROM question_bank_analysis
+		WHERE question_bank_id = ? AND "group" = ?`, bankID, serviceQuestionBank.AnalysisGroupPassedPerSource); err != nil {
+		t.Fatalf("count passed rows: %v", err)
+	}
+	if passedRows != attempts {
+		t.Errorf("passed_per_source rows = %d, want %d", passedRows, attempts)
+	}
 }

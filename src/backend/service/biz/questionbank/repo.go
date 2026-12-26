@@ -9,8 +9,6 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
-
-	serviceQuestionBank "github.com/wensboy/ticube/backend/domain/service/biz/questionbank"
 )
 
 // Every method below is an unexported QuestionBankService method: SQL never leaves this file, and a caller asks for an
@@ -125,32 +123,6 @@ func ensureConfigDao(ctx context.Context, tx *sqlx.Tx, bankID int64, at int64) e
 	return err
 }
 
-// sqlRunner is the part of *sqlx.DB and *sqlx.Tx the repository statements need, so one statement serves both a pool
-// and a transaction.
-type sqlRunner interface {
-	GetContext(ctx context.Context, dest any, query string, args ...any) error
-	ExecContext(ctx context.Context, query string, args ...any) (sql.Result, error)
-}
-
-// saveAnalysisDao writes one analysis group payload, replacing the live record of that group.
-func saveAnalysisDao(ctx context.Context, runner sqlRunner, bankID int64, group string, record []byte, at int64) error {
-	var id int64
-	err := runner.GetContext(ctx, &id, `SELECT id FROM question_bank_analysis
-		WHERE question_bank_id = ? AND "group" = ? AND deleted_at IS NULL LIMIT 1`, bankID, group)
-	if err == nil {
-		_, err = runner.ExecContext(ctx,
-			`UPDATE question_bank_analysis SET record = ?, updated_at = ? WHERE id = ?`, record, at, id)
-		return err
-	}
-	if !errors.Is(err, sql.ErrNoRows) {
-		return err
-	}
-	_, err = runner.ExecContext(ctx,
-		`INSERT INTO question_bank_analysis (question_bank_id, "group", record, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?)`, bankID, group, record, at, at)
-	return err
-}
-
 // updateBankPinDao sets the pin flag of one bank row owned by uid.
 func updateBankPinDao(ctx context.Context, pool *sqlx.DB, uid string, bankID int64, pin bool, at int64) error {
 	value := 0
@@ -172,10 +144,7 @@ func softDeleteBankDao(ctx context.Context, pool *sqlx.DB, uid string, bankID in
 }
 
 // persistBank writes one bank object and the rows that hang off it in one transaction.
-//
-// analysis, when given, is recorded as the practice group of the analysis table; import passes its first snapshot while
-// reload and sync pass nil so they leave the existing analysis rows alone.
-func (s *QuestionBankService) persistBank(bank *bankRecord, analysis *serviceQuestionBank.AnalysisDto) error {
+func (s *QuestionBankService) persistBank(bank *bankRecord) error {
 	if s.db == nil {
 		return fmt.Errorf("question bank database is not ready")
 	}
@@ -204,15 +173,6 @@ func (s *QuestionBankService) persistBank(bank *bankRecord, analysis *serviceQue
 	if err := reconcileQuestionSourcesTx(ctx, tx, row.ID, bank, at); err != nil {
 		return fmt.Errorf("align question sources: %w", err)
 	}
-	if analysis != nil {
-		record, err := encodeRecord(*analysis)
-		if err != nil {
-			return fmt.Errorf("encode analysis record: %w", err)
-		}
-		if err := saveAnalysisDao(ctx, tx, row.ID, analysisGroupPractice, record, at); err != nil {
-			return fmt.Errorf("write analysis record: %w", err)
-		}
-	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit bank transaction: %w", err)
 	}
@@ -240,22 +200,6 @@ func (s *QuestionBankService) saveBankState(bankID int64, syncState, verifiedSta
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit state transaction: %w", err)
-	}
-	return nil
-}
-
-// saveAnalysisRecord encodes and writes one analysis group of a bank as compact JSON.
-func (s *QuestionBankService) saveAnalysisRecord(bank *bankRecord, analysis serviceQuestionBank.AnalysisDto) error {
-	if s.db == nil || bank.id == 0 {
-		return fmt.Errorf("question bank is not persisted")
-	}
-	record, err := encodeRecord(analysis)
-	if err != nil {
-		return fmt.Errorf("encode analysis record: %w", err)
-	}
-	ctx := context.Background()
-	if err := saveAnalysisDao(ctx, s.db, bank.id, analysisGroupPractice, record, time.Now().Unix()); err != nil {
-		return fmt.Errorf("write analysis record: %w", err)
 	}
 	return nil
 }
@@ -357,6 +301,7 @@ func (s *QuestionBankService) applyStoredMarks(bank *bankRecord) error {
 		if !found {
 			continue
 		}
+		source.dbID = sourceID
 		chunks := make([]QuestionChunkDao, 0)
 		if err := s.db.SelectContext(ctx, &chunks,
 			`SELECT id, question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked,
@@ -370,6 +315,7 @@ func (s *QuestionBankService) applyStoredMarks(bank *bankRecord) error {
 		}
 		for _, chunk := range source.chunks {
 			if row, ok := chunkByID[chunk.id]; ok {
+				chunk.dbID = row.ID
 				applyChunkMarks(chunk, row)
 			}
 		}
@@ -448,6 +394,7 @@ func reconcileQuestionSourcesTx(ctx context.Context, tx *sqlx.Tx, bankID int64, 
 			}
 			sourceID = newID
 		}
+		source.dbID = sourceID
 
 		liveChunkIDs := make(map[string]struct{}, len(source.chunks))
 		currentChunks := chunksBySource[sourceID]
@@ -463,6 +410,7 @@ func reconcileQuestionSourcesTx(ctx context.Context, tx *sqlx.Tx, bankID int64, 
 			liveChunkIDs[chunkID] = struct{}{}
 
 			if row, found := currentChunks[chunkID]; found {
+				chunk.dbID = row.ID
 				applyChunkMarks(chunk, row)
 				continue
 			}
@@ -477,6 +425,7 @@ func reconcileQuestionSourcesTx(ctx context.Context, tx *sqlx.Tx, bankID int64, 
 			if err != nil {
 				return err
 			}
+			chunk.dbID = newID
 			applyChunkMarks(chunk, QuestionChunkDao{
 				ID:               newID,
 				QuestionSourceID: sourceID,
@@ -557,6 +506,7 @@ func (s *QuestionBankService) setChunkMark(bank *bankRecord, source *sourceRecor
 	if err != nil {
 		return fmt.Errorf("write question source: %w", err)
 	}
+	source.dbID = sourceID
 
 	var row QuestionChunkDao
 	err = tx.GetContext(ctx, &row,
@@ -571,21 +521,27 @@ func (s *QuestionBankService) setChunkMark(bank *bankRecord, source *sourceRecor
 		} else {
 			marked = boolToInt(on)
 		}
-		if _, err := tx.ExecContext(ctx,
+		result, err := tx.ExecContext(ctx,
 			`INSERT INTO question_chunks (question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked, created_at, updated_at)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-			sourceID, chunk.id, practicedTimestamp(chunk.lastPracticed), chunk.practiceCount, collected, marked, at, at); err != nil {
+			sourceID, chunk.id, practicedTimestamp(chunk.lastPracticed), chunk.practiceCount, collected, marked, at, at)
+		if err != nil {
 			return fmt.Errorf("write question chunk: %w", err)
+		}
+		if id, idErr := result.LastInsertId(); idErr == nil {
+			chunk.dbID = id
 		}
 	} else if err != nil {
 		return fmt.Errorf("read question chunk: %w", err)
 	} else if field == "collected" {
+		chunk.dbID = row.ID
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE question_chunks SET collected = ?, updated_at = ? WHERE id = ?`,
 			boolToInt(on), at, row.ID); err != nil {
 			return err
 		}
 	} else {
+		chunk.dbID = row.ID
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE question_chunks SET marked = ?, updated_at = ? WHERE id = ?`,
 			boolToInt(on), at, row.ID); err != nil {
@@ -623,6 +579,7 @@ func (s *QuestionBankService) recordChunkPractice(bank *bankRecord, source *sour
 	if err != nil {
 		return fmt.Errorf("write question source: %w", err)
 	}
+	source.dbID = sourceID
 
 	var row QuestionChunkDao
 	err = tx.GetContext(ctx, &row,
@@ -632,15 +589,20 @@ func (s *QuestionBankService) recordChunkPractice(bank *bankRecord, source *sour
 	var practicedCount int64
 	if errors.Is(err, sql.ErrNoRows) {
 		practicedCount = int64(chunk.practiceCount) + 1
-		if _, err := tx.ExecContext(ctx,
+		result, err := tx.ExecContext(ctx,
 			`INSERT INTO question_chunks (question_source_id, qchunk_id, last_practiced, practiced_count, collected, marked, created_at, updated_at)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-			sourceID, chunk.id, at, practicedCount, boolToInt(chunk.collected), boolToInt(chunk.marked), at, at); err != nil {
+			sourceID, chunk.id, at, practicedCount, boolToInt(chunk.collected), boolToInt(chunk.marked), at, at)
+		if err != nil {
 			return fmt.Errorf("write question chunk: %w", err)
+		}
+		if id, idErr := result.LastInsertId(); idErr == nil {
+			chunk.dbID = id
 		}
 	} else if err != nil {
 		return fmt.Errorf("read question chunk: %w", err)
 	} else {
+		chunk.dbID = row.ID
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE question_chunks SET last_practiced = ?, practiced_count = practiced_count + 1, updated_at = ? WHERE id = ?`,
 			at, at, row.ID); err != nil {
@@ -666,4 +628,144 @@ func boolToInt(value bool) int64 {
 		return 1
 	}
 	return 0
+}
+
+// appendAnalysisDao appends one compact JSON record to a group. The previous live row of the same group is soft
+// deleted first so the partial unique index stays valid while the old payload remains readable as history.
+func appendAnalysisDao(ctx context.Context, pool *sqlx.DB, bankID int64, group string, payload any, at int64) error {
+	record, err := encodeRecord(payload)
+	if err != nil {
+		return fmt.Errorf("encode analysis payload: %w", err)
+	}
+	tx, err := pool.BeginTxx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin analysis transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// The retiring row keeps a timestamp at or after its own creation time even when the new record is stamped
+	// earlier, because the table requires updated_at >= created_at.
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE question_bank_analysis
+		 SET deleted_at = CASE WHEN created_at >= ? THEN created_at ELSE ? END,
+			 updated_at = CASE WHEN updated_at >= ? THEN updated_at ELSE ? END
+		 WHERE question_bank_id = ? AND "group" = ? AND deleted_at IS NULL`,
+		at, at, at, at, bankID, group); err != nil {
+		return fmt.Errorf("retire live analysis row: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO question_bank_analysis (question_bank_id, "group", record, created_at, updated_at)
+		 VALUES (?, ?, ?, ?, ?)`,
+		bankID, group, record, at, at); err != nil {
+		return fmt.Errorf("insert analysis record: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit analysis transaction: %w", err)
+	}
+	return nil
+}
+
+// listAnalysisDaos reads every row of one analysis group, including soft deleted history rows, in insertion order.
+func listAnalysisDaos(ctx context.Context, pool *sqlx.DB, bankID int64, group string) ([]QuestionBankAnalysisDao, error) {
+	rows := make([]QuestionBankAnalysisDao, 0)
+	if err := pool.SelectContext(ctx, &rows,
+		`SELECT id, question_bank_id, "group", record, created_at, updated_at, deleted_at
+		 FROM question_bank_analysis
+		 WHERE question_bank_id = ? AND "group" = ?
+		 ORDER BY id ASC`, bankID, group); err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+// listAnalysisDaosSince reads a group's rows whose row creation time is after since, including soft deleted history
+// rows. The service layer maps the parsed record timestamps onto its UI slots; the query only narrows by the safe
+// created_at left boundary.
+func listAnalysisDaosSince(ctx context.Context, pool *sqlx.DB, bankID int64, group string, since int64) ([]QuestionBankAnalysisDao, error) {
+	rows := make([]QuestionBankAnalysisDao, 0)
+	if err := pool.SelectContext(ctx, &rows,
+		`SELECT id, question_bank_id, "group", record, created_at, updated_at, deleted_at
+		 FROM question_bank_analysis
+		 WHERE question_bank_id = ? AND "group" = ? AND created_at > ?
+		 ORDER BY id ASC`, bankID, group, since); err != nil {
+		return nil, err
+	}
+	return rows, nil
+}
+
+// questionSourceBelongsToBank reports whether a live source id belongs to the bank.
+func questionSourceBelongsToBank(ctx context.Context, pool *sqlx.DB, bankID, sourceID int64) (bool, error) {
+	var count int64
+	if err := pool.GetContext(ctx, &count,
+		`SELECT COUNT(*) FROM question_sources
+		 WHERE id = ? AND question_bank_id = ? AND deleted_at IS NULL`, sourceID, bankID); err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
+// questionChunkBelongsToSource reports whether a live chunk id belongs to the given source of the bank.
+func questionChunkBelongsToSource(ctx context.Context, pool *sqlx.DB, bankID, sourceID, chunkID int64) (bool, error) {
+	var count int64
+	if err := pool.GetContext(ctx, &count,
+		`SELECT COUNT(*) FROM question_chunks c
+		 JOIN question_sources s ON s.id = c.question_source_id
+		 WHERE c.id = ? AND c.question_source_id = ? AND s.question_bank_id = ?
+			AND c.deleted_at IS NULL AND s.deleted_at IS NULL`,
+		chunkID, sourceID, bankID); err != nil {
+		return false, err
+	}
+	return count > 0, nil
+}
+
+// sourcePracticeStatsDao counts, per live source of a bank, its live chunks and those with practiced_count > 0.
+func sourcePracticeStatsDao(ctx context.Context, pool *sqlx.DB, bankID int64) ([]sourcePracticeStat, error) {
+	stats := make([]sourcePracticeStat, 0)
+	if err := pool.SelectContext(ctx, &stats,
+		`SELECT s.id AS id, s.name AS name,
+			COUNT(c.id) AS total,
+			COALESCE(SUM(CASE WHEN c.practiced_count > 0 THEN 1 ELSE 0 END), 0) AS practised,
+			COALESCE(SUM(c.practiced_count), 0) AS practiced_total
+		 FROM question_sources s
+		 LEFT JOIN question_chunks c ON c.question_source_id = s.id AND c.deleted_at IS NULL
+		 WHERE s.question_bank_id = ? AND s.deleted_at IS NULL
+		 GROUP BY s.id, s.name
+		 ORDER BY s.id ASC`, bankID); err != nil {
+		return nil, err
+	}
+	return stats, nil
+}
+
+// practisedChunkTotalsDao answers the total live chunk count and the practised subset for one bank.
+func practisedChunkTotalsDao(ctx context.Context, pool *sqlx.DB, bankID int64) (practised int64, total int64, err error) {
+	if err := pool.QueryRowContext(ctx,
+		`SELECT COUNT(c.id),
+			COALESCE(SUM(CASE WHEN c.practiced_count > 0 THEN 1 ELSE 0 END), 0)
+		 FROM question_chunks c
+		 JOIN question_sources s ON s.id = c.question_source_id
+		 WHERE s.question_bank_id = ? AND s.deleted_at IS NULL AND c.deleted_at IS NULL`, bankID).
+		Scan(&total, &practised); err != nil {
+		return 0, 0, err
+	}
+	return practised, total, nil
+}
+
+// liveChunkOwnersDao maps every live chunk id of a bank to its source id.
+func liveChunkOwnersDao(ctx context.Context, pool *sqlx.DB, bankID int64) (map[int64]int64, error) {
+	var rows []struct {
+		ID               int64 `db:"id"`
+		QuestionSourceID int64 `db:"question_source_id"`
+	}
+	if err := pool.SelectContext(ctx, &rows,
+		`SELECT c.id AS id, c.question_source_id AS question_source_id
+		 FROM question_chunks c
+		 JOIN question_sources s ON s.id = c.question_source_id
+		 WHERE s.question_bank_id = ? AND s.deleted_at IS NULL AND c.deleted_at IS NULL`, bankID); err != nil {
+		return nil, err
+	}
+	owners := make(map[int64]int64, len(rows))
+	for _, row := range rows {
+		owners[row.ID] = row.QuestionSourceID
+	}
+	return owners, nil
 }

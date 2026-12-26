@@ -129,9 +129,6 @@ func contains(list []string, value string) bool {
 	return false
 }
 
-// analysisGroupPractice is the analysis group the practice figures are stored under.
-const analysisGroupPractice = "practice"
-
 // requireUID trims and checks the owner a call acts for. A call without an owner cannot reach a bank row, since the
 // question bank tables are scoped by users.uid.
 func requireUID(uid string) (string, error) {

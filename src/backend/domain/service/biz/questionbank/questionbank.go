@@ -33,8 +33,6 @@ type Client interface {
 	MarkChunk(input ChunkMarkInputDto) (ChunkDto, error)
 	// PracticeChunk records one practice attempt of one question, stamping the moment and incrementing its count.
 	PracticeChunk(input ChunkPracticeInputDto) (ChunkDto, error)
-	// Analysis answers the practice figures of one bank.
-	Analysis(query BankQueryDto) (AnalysisDto, error)
 	// BankConfig answers the program side controls of one bank.
 	BankConfig(query BankQueryDto) (BankConfigDto, error)
 	// UpdateBankConfig writes the program side controls of one bank.
@@ -43,6 +41,8 @@ type Client interface {
 	UpdateBankPin(input BankPinInputDto) (BankMetaDto, error)
 	// DeleteBank removes one bank from the index and records the removal.
 	DeleteBank(query BankQueryDto) error
+	// AnalysisClient is the question analysis surface, kept as a separate contract embedded in this service.
+	AnalysisClient
 }
 
 // Serializer parses one fixed question bank structure into a bank object of type T.
