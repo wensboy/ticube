@@ -197,12 +197,12 @@ export function SourceCoverageMetric({ analysis }: { analysis: QuestionBankAnaly
     {
       key: 'practised',
       name: messages.analysisPractisedLabel,
-      value: analysis.practisedSources,
+      value: analysis.practised,
     },
     {
       key: 'unpractised',
       name: messages.analysisUnpractisedLabel,
-      value: Math.max(0, analysis.totalSources - analysis.practisedSources),
+      value: analysis.unpractised,
     },
   ]
 
@@ -269,10 +269,13 @@ export function PassRateMetric({ analysis }: { analysis: QuestionBankAnalysis })
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="sticky top-0 z-10 bg-background">
+                <TableHead className="sticky top-0 z-10 bg-background text-center">
                   {messages.analysisNameColumn}
                 </TableHead>
-                <TableHead className="sticky top-0 z-10 w-24 bg-background text-right">
+                <TableHead className="sticky top-0 z-10 w-28 bg-background text-center">
+                  {messages.analysisTotalPracticedColumn}
+                </TableHead>
+                <TableHead className="sticky top-0 z-10 w-24 bg-background text-center">
                   {messages.analysisPercentColumn}
                 </TableHead>
               </TableRow>
@@ -280,9 +283,19 @@ export function PassRateMetric({ analysis }: { analysis: QuestionBankAnalysis })
             <TableBody>
               {analysis.sources.map((source) => (
                 <TableRow key={source.key}>
-                  <TableCell className="max-w-0 truncate">{source.name}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {Math.round((source.passed / Math.max(1, source.answered)) * 100)}%
+                  <TableCell className="max-w-0 text-center">
+                    <Tooltip>
+                      <TooltipTrigger render={<span className="mx-auto block max-w-full truncate" />}>
+                        {source.name}
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-md break-all">{source.name}</TooltipContent>
+                    </Tooltip>
+                  </TableCell>
+                  <TableCell className="text-center tabular-nums">
+                    {source.totalPracticed}
+                  </TableCell>
+                  <TableCell className="text-center tabular-nums">
+                    {Math.round(source.passRate * 100)}%
                   </TableCell>
                 </TableRow>
               ))}

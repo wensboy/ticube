@@ -19,6 +19,7 @@ import type { SeedBank, SeedQuestion, SeedSource } from '@/mocks/question-bank/t
 /** chunkOf is the row the source table shows for one question. */
 function chunkOf(question: SeedQuestion): QuestionChunk {
   return {
+    qchunk: 0,
     id: question.id,
     // The table prints the prompt, in the language the bank was authored in.
     question: question.prompt.en,
@@ -32,6 +33,7 @@ function chunkOf(question: SeedQuestion): QuestionChunk {
 /** sourceOf is one chapter as the bank page lists it. */
 function sourceOf(source: SeedSource): QuestionSource {
   return {
+    qsource: 0,
     key: source.key,
     name: source.name,
     count: source.questions.length,

@@ -92,6 +92,7 @@ export const questionBank = {
   analysisSourcePassRateLabel: 'Pass rate per source',
   analysisNameColumn: 'name',
   analysisPercentColumn: 'pass percent',
+  analysisTotalPracticedColumn: 'total practiced',
   analysisAverageLabel: 'Average pass rate',
   columnId: 'id',
   columnQuestion: 'question',

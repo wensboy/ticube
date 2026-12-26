@@ -1,7 +1,7 @@
 import type { Locale } from 'date-fns'
 import { enUS, zhCN } from 'date-fns/locale'
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   CalendarHeatmap,
@@ -37,7 +37,7 @@ import type { QuestionBank } from '@/features/question-bank/models/bank'
 import { useHeatmapTooltip } from '@/hooks/useHeatmapTooltip'
 import { useLocale, useText } from '@/locales'
 import { heatmapOrangeScale } from '@/lib/heatmap'
-import { loadQuestionBankAnalysis } from '@/mocks'
+import { emptyQuestionBankAnalysis, loadQuestionBankAnalysis } from '@/features/question-bank/libs/analysis'
 
 /**
  * MetricItem frames one metric: a header that names it, and the body that draws it.
@@ -148,7 +148,24 @@ export function QuestionBankAnalysis({ bank }: { bank: QuestionBank }) {
   const weekTip = useHeatmapTooltip()
   const yearTip = useHeatmapTooltip()
 
-  const analysis = useMemo(() => loadQuestionBankAnalysis(bank), [bank])
+  const [analysis, setAnalysis] = useState<QuestionBankAnalysis>(() => emptyQuestionBankAnalysis())
+
+  useEffect(() => {
+    let cancelled = false
+    setAnalysis(emptyQuestionBankAnalysis())
+    void loadQuestionBankAnalysis(bank)
+      .then((loaded) => {
+        if (!cancelled) {
+          setAnalysis(loaded)
+        }
+      })
+      .catch(() => {
+        // A failed read keeps the empty dense layout instead of dropping the metrics that did load.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [bank])
 
   const syncData = analysis.statusDays.map((day) => ({ date: day.date, value: day.sync }))
   const verifyData = analysis.statusDays.map((day) => ({ date: day.date, value: day.verify }))

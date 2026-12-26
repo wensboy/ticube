@@ -17,6 +17,8 @@ export type BankVerifyStatus = BankStatus
 
 /** QuestionChunk is one parsed question block inside a source. */
 export type QuestionChunk = {
+  /** qchunk is the database row id used by the analysis records. */
+  qchunk: number
   /** id is unique inside the source, shaped like the manifest's qchunks[].id. */
   id: string
   /** question is the prompt line the list shows. */
@@ -33,6 +35,8 @@ export type QuestionChunk = {
 
 /** QuestionSource is one parsed origin of the bank's questions. */
 export type QuestionSource = {
+  /** qsource is the database row id used by the analysis records. */
+  qsource: number
   /** key is stable inside one bank. */
   key: string
   /** name is the file, chapter or workbook the questions came from. */

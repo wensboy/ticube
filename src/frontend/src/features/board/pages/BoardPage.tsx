@@ -24,6 +24,7 @@ import type {
 } from '@/features/board/models/board'
 import { questionsOfSource } from '@/features/board/libs/questionSource'
 import { useBoardStore } from '@/features/board/stores/useBoardStore'
+import { BANK_STATUS } from '@/features/question-bank/models/bank'
 import { useQuestionBankStore } from '@/features/question-bank/stores/useQuestionBankStore'
 import { useQuestionTypeStore } from '@/features/dashboard/stores/useQuestionTypeStore'
 import { questionBankService } from '@/services/biz/questionbank'
@@ -101,16 +102,27 @@ export function BoardPage() {
   // options themselves. Both are the same button, because it is the same act: ask for the answer.
   const written = question?.questionType === 'descriptive' || question?.questionType === 'program'
 
-  // A successful check on the board is one practice attempt of the current chunk.
-  const recordPractice = () => {
+  // A successful check on the board is one practice attempt of the current chunk and, for choice questions, one
+  // passed_per_source verification record the practice grids and pass rate groups derive their figures from.
+  const recordPractice = (verifiedState?: number) => {
     if (!question || !bankKey || !sourceKey) {
       return
     }
-    void questionBankService
-      .practiceChunk({ bankKey, sourceKey, chunkId: question.id })
-      .catch(() => {
-        // A failed practice write must not block the check result the reader asked for.
-      })
+    const writes: Promise<unknown>[] = [
+      questionBankService.practiceChunk({ bankKey, sourceKey, chunkId: question.id }),
+    ]
+    if (verifiedState !== undefined && question.qsource && question.qchunk) {
+      writes.push(
+        questionBankService.recordPassedPerSource({
+          bankKey,
+          qsource: question.qsource,
+          qchunk: question.qchunk,
+          verifiedState,
+          timestamp: Math.floor(Date.now() / 1000),
+        }),
+      )
+    }
+    void Promise.allSettled(writes)
   }
 
   useEffect(() => {
@@ -255,7 +267,15 @@ export function BoardPage() {
             if (picked.length === 0 || question.answer.length === 0) {
               return
             }
-            recordPractice()
+            const key = new Set(question.answer)
+            const exact = picked.length === key.size && picked.every((index) => key.has(index))
+            const subset = picked.every((index) => key.has(index))
+            const verifiedState = exact
+              ? BANK_STATUS.success
+              : question.questionType === 'multiple.choice' && subset
+                ? BANK_STATUS.partial
+                : BANK_STATUS.failed
+            recordPractice(verifiedState)
             // The checked document is the reader's document with the verdict written onto a copy: the same nodes, one
             // attribute different, so the view can only say what the rules say.
             setCheckedDoc(withVerdicts(currentDocs.following, verdictsFor(question, picked)))

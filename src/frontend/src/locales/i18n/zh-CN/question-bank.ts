@@ -92,6 +92,7 @@ export const questionBank = {
   analysisSourcePassRateLabel: '各题源通过率',
   analysisNameColumn: '题源名称',
   analysisPercentColumn: '通过率',
+  analysisTotalPracticedColumn: '总刷题次数',
   analysisAverageLabel: '平均通过率',
   columnId: 'id',
   columnQuestion: '题目',

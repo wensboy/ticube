@@ -34,6 +34,10 @@ export type SourcePractice = {
   answered: number
   /** passed is how many of those were answered correctly. */
   passed: number
+  /** totalPracticed is the source's total practice attempts across its live chunks. */
+  totalPracticed: number
+  /** passRate is the backend's pass rate of the source, in the range 0 to 1. */
+  passRate: number
 }
 
 /** QuestionBankAnalysis is everything the analysis tab draws for one bank. */
@@ -44,11 +48,11 @@ export type QuestionBankAnalysis = {
   weekHours: HourCell[]
   /** yearDays is the practice count per day of the current year. */
   yearDays: DayCell[]
-  /** sources is what each practised source contributed. */
+  /** sources is what each practised source contributed so far. */
   sources: SourcePractice[]
-  /** totalSources and practisedSources split the shelf; unpractised is the difference. */
-  totalSources: number
-  practisedSources: number
-  /** averagePassRate is passed questions over attempted questions, in the range 0 to 1. */
+  /** practised and unpractised split the bank's chunks. */
+  practised: number
+  unpractised: number
+  /** averagePassRate is the average pass rate across sources, in the range 0 to 1. */
   averagePassRate: number
 }

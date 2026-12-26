@@ -26,6 +26,7 @@ const bankMetaSchema = z.object({
 // here and every caller above only sees questionType.
 const sourceSchema = z
   .object({
+    qsource: z.number().default(0),
     key: z.string(),
     name: z.string(),
     description: z.string().default(''),
@@ -37,6 +38,7 @@ const sourceSchema = z
 const chunkSchema = z
   .object({
     id: z.string(),
+    qchunk: z.number().default(0),
     qtype: z.string().default(''),
     question: z.string().default(''),
     preceding: z.string().default(''),
@@ -81,23 +83,55 @@ const verifyResultSchema = z.object({
     .transform((value) => value ?? []),
 })
 
-const sourceAnalysisSchema = z.object({
-  key: z.string(),
-  name: z.string(),
-  total: z.number().default(0),
-  practised: z.number().default(0),
-  practiceCount: z.number().default(0),
+const syncStateSchema = z.object({
+  state: statusSchema,
+  timestamp: z.number().int().default(0),
 })
 
-const analysisSchema = z.object({
-  total: z.number().default(0),
-  collected: z.number().default(0),
-  marked: z.number().default(0),
+const verificationStateSchema = syncStateSchema
+
+const practiceLastWeekSchema = z.object({
+  count: z.number().default(0),
+  period: z.number().int().default(0),
+  timestamp: z.number().int().default(0),
+})
+
+const practiceLastYearSchema = z.object({
+  count: z.number().default(0),
+  timestamp: z.number().int().default(0),
+})
+
+const passedPerSourceSchema = z.object({
+  qsource: z.number().int().default(0),
+  qchunk: z.number().int().default(0),
+  verifiedState: statusSchema,
+  timestamp: z.number().int().default(0),
+})
+
+const practisedSourceSchema = z.object({
+  id: z.number().int().default(0),
+  key: z.string().default(''),
+  name: z.string().default(''),
   practised: z.number().default(0),
-  sources: z
-    .array(sourceAnalysisSchema)
-    .nullable()
-    .transform((value) => value ?? []),
+  total: z.number().default(0),
+})
+
+const practisedVsUnpractisedSchema = z.object({
+  practised: z.number().default(0),
+  unpractised: z.number().default(0),
+})
+
+const averagePassRateSchema = z.object({
+  averagePassRate: z.number().default(0),
+})
+
+const passRatePerSourceSchema = z.object({
+  id: z.number().int().default(0),
+  key: z.string().default(''),
+  name: z.string().default(''),
+  passed: z.number().default(0),
+  total: z.number().default(0),
+  passRate: z.number().default(0),
 })
 
 const bankConfigSchema = z.object({
@@ -132,8 +166,24 @@ export type ExportResultDto = z.infer<typeof exportResultSchema>
 /** VerifyResultDto is what a check found. */
 export type VerifyResultDto = z.infer<typeof verifyResultSchema>
 
-/** AnalysisDto is the practice figures of one bank. */
-export type AnalysisDto = z.infer<typeof analysisSchema>
+/** SyncStateDto is one stored sync state record. */
+export type SyncStateDto = z.infer<typeof syncStateSchema>
+/** VerificationStateDto is one stored verification state record. */
+export type VerificationStateDto = z.infer<typeof verificationStateSchema>
+/** PracticeLastWeekDto is one stored hourly practice record. */
+export type PracticeLastWeekDto = z.infer<typeof practiceLastWeekSchema>
+/** PracticeLastYearDto is one stored yearly practice record. */
+export type PracticeLastYearDto = z.infer<typeof practiceLastYearSchema>
+/** PassedPerSourceDto is one stored per-chunk verification record. */
+export type PassedPerSourceDto = z.infer<typeof passedPerSourceSchema>
+/** PractisedSourceDto is one source's practised chunk count. */
+export type PractisedSourceDto = z.infer<typeof practisedSourceSchema>
+/** PractisedVsUnpractisedDto is the practised/unpractised chunk split of one bank. */
+export type PractisedVsUnpractisedDto = z.infer<typeof practisedVsUnpractisedSchema>
+/** AveragePassRateDto is the average pass rate across the bank's sources. */
+export type AveragePassRateDto = z.infer<typeof averagePassRateSchema>
+/** PassRatePerSourceDto is one source's pass rate. */
+export type PassRatePerSourceDto = z.infer<typeof passRatePerSourceSchema>
 
 /** BankConfigDto is the program side control set of a bank. */
 export type BankConfigDto = z.infer<typeof bankConfigSchema>
@@ -177,6 +227,42 @@ export type ChunkPracticeInputDto = {
   chunkId: string
 }
 
+/** RetrieveOptionDto scopes an analysis read to one bank and shapes or narrows its records. */
+export type RetrieveOptionDto = {
+  bankKey: string
+  /** now, len and scan shape the fixed slot list of the status groups. */
+  now?: number
+  len?: number
+  scan?: number
+  /** since is the left edge for the derived practice grids and the raw history filter. */
+  since?: number
+  count?: number
+  limit?: number
+}
+
+/** SyncStateInputDto is one sync state record to append. */
+export type SyncStateInputDto = {
+  bankKey: string
+  state: number
+  timestamp: number
+}
+
+/** VerificationStateInputDto is one verification state record to append. */
+export type VerificationStateInputDto = {
+  bankKey: string
+  state: number
+  timestamp: number
+}
+
+/** PassedPerSourceInputDto is one per-chunk verification record to append. */
+export type PassedPerSourceInputDto = {
+  bankKey: string
+  qsource: number
+  qchunk: number
+  verifiedState: number
+  timestamp: number
+}
+
 function parse<T extends z.ZodTypeAny>(schema: T, value: unknown, label: string): z.infer<T> {
   const parsed = schema.safeParse(value)
   if (!parsed.success) {
@@ -197,6 +283,31 @@ const sourceListSchema = z
   .transform((value) => value ?? [])
 const chunkListSchema = z
   .array(chunkSchema)
+  .nullable()
+  .transform((value) => value ?? [])
+const syncStateListSchema = z.array(syncStateSchema).nullable().transform((value) => value ?? [])
+const verificationStateListSchema = z
+  .array(verificationStateSchema)
+  .nullable()
+  .transform((value) => value ?? [])
+const practiceLastWeekListSchema = z
+  .array(practiceLastWeekSchema)
+  .nullable()
+  .transform((value) => value ?? [])
+const practiceLastYearListSchema = z
+  .array(practiceLastYearSchema)
+  .nullable()
+  .transform((value) => value ?? [])
+const passedPerSourceListSchema = z
+  .array(passedPerSourceSchema)
+  .nullable()
+  .transform((value) => value ?? [])
+const practisedSourceListSchema = z
+  .array(practisedSourceSchema)
+  .nullable()
+  .transform((value) => value ?? [])
+const passRatePerSourceListSchema = z
+  .array(passRatePerSourceSchema)
   .nullable()
   .transform((value) => value ?? [])
 
@@ -228,8 +339,30 @@ export interface QuestionBankService {
   markChunk(input: ChunkMarkInputDto): Promise<ChunkDto>
   /** practiceChunk records one practice attempt of one question and answers its updated chunk row. */
   practiceChunk(input: ChunkPracticeInputDto): Promise<ChunkDto>
-  /** analysis answers the practice figures of one bank. */
-  analysis(bankKey: string): Promise<AnalysisDto>
+  /** recordSyncState appends one sync state record. */
+  recordSyncState(input: SyncStateInputDto): Promise<void>
+  /** retrieveSyncState answers the fixed length sync slot list of one bank, oldest slot first. */
+  retrieveSyncState(options: RetrieveOptionDto): Promise<SyncStateDto[]>
+  /** recordVerificationState appends one verification state record. */
+  recordVerificationState(input: VerificationStateInputDto): Promise<void>
+  /** retrieveVerificationState answers the fixed length verification slot list of one bank, oldest slot first. */
+  retrieveVerificationState(options: RetrieveOptionDto): Promise<VerificationStateDto[]>
+  /** retrievePracticeLastWeek answers the fixed 7*24 hourly practice grid derived from passed_per_source records. */
+  retrievePracticeLastWeek(options: RetrieveOptionDto): Promise<PracticeLastWeekDto[]>
+  /** retrievePracticeLastYear answers the daily practice grid of one year derived from passed_per_source records. */
+  retrievePracticeLastYear(options: RetrieveOptionDto): Promise<PracticeLastYearDto[]>
+  /** retrievePractisedSources answers each source's practised chunk count. */
+  retrievePractisedSources(options: RetrieveOptionDto): Promise<PractisedSourceDto[]>
+  /** retrievePractisedVsUnpractised answers the practised/unpractised chunk split. */
+  retrievePractisedVsUnpractised(options: RetrieveOptionDto): Promise<PractisedVsUnpractisedDto>
+  /** recordPassedPerSource appends one per-chunk verification record. */
+  recordPassedPerSource(input: PassedPerSourceInputDto): Promise<void>
+  /** retrievePassedPerSource answers the stored per-chunk verification history. */
+  retrievePassedPerSource(options: RetrieveOptionDto): Promise<PassedPerSourceDto[]>
+  /** retrieveAveragePassRate answers the average pass rate of the bank. */
+  retrieveAveragePassRate(options: RetrieveOptionDto): Promise<AveragePassRateDto>
+  /** retrievePassRatePerSource answers each source's pass rate. */
+  retrievePassRatePerSource(options: RetrieveOptionDto): Promise<PassRatePerSourceDto[]>
   /** bankConfig answers the program side controls of one bank. */
   bankConfig(bankKey: string): Promise<BankConfigDto>
   /** updateBankConfig writes the program side controls of one bank. */
@@ -248,6 +381,20 @@ function ownerUID(): string {
     throw new Error('question bank requires a signed in account')
   }
   return auth.uid
+}
+
+// retrieveOptionOf attaches the current owner to an analysis read and fills the zero defaults the backend expects.
+function retrieveOptionOf(options: RetrieveOptionDto) {
+  return {
+    uid: ownerUID(),
+    bankKey: options.bankKey,
+    now: options.now ?? 0,
+    len: options.len ?? 0,
+    scan: options.scan ?? 0,
+    since: options.since ?? 0,
+    count: options.count ?? 0,
+    limit: options.limit ?? 0,
+  }
 }
 
 // questionBankService talks to the backend. Every value the page shows comes from the service, so the interface never
@@ -306,8 +453,88 @@ export const questionBankService: QuestionBankService = {
     return parse(chunkSchema, await QuestionBankBinding.PracticeChunk({ ...input, uid: ownerUID() }), 'practice chunk')
   },
 
-  async analysis(bankKey) {
-    return parse(analysisSchema, await QuestionBankBinding.Analysis({ uid: ownerUID(), bankKey }), 'analysis')
+  async recordSyncState(input) {
+    await QuestionBankBinding.RecordSyncState({ ...input, uid: ownerUID() })
+  },
+
+  async retrieveSyncState(options) {
+    return parse(
+      syncStateListSchema,
+      await QuestionBankBinding.RetrieveSyncState(retrieveOptionOf(options)),
+      'sync state',
+    )
+  },
+
+  async recordVerificationState(input) {
+    await QuestionBankBinding.RecordVerificationState({ ...input, uid: ownerUID() })
+  },
+
+  async retrieveVerificationState(options) {
+    return parse(
+      verificationStateListSchema,
+      await QuestionBankBinding.RetrieveVerificationState(retrieveOptionOf(options)),
+      'verification state',
+    )
+  },
+
+  async retrievePracticeLastWeek(options) {
+    return parse(
+      practiceLastWeekListSchema,
+      await QuestionBankBinding.RetrievePracticeLastWeek(retrieveOptionOf(options)),
+      'practice last week',
+    )
+  },
+
+  async retrievePracticeLastYear(options) {
+    return parse(
+      practiceLastYearListSchema,
+      await QuestionBankBinding.RetrievePracticeLastYear(retrieveOptionOf(options)),
+      'practice last year',
+    )
+  },
+
+  async retrievePractisedSources(options) {
+    return parse(
+      practisedSourceListSchema,
+      await QuestionBankBinding.RetrievePractisedSources(retrieveOptionOf(options)),
+      'practised sources',
+    )
+  },
+
+  async retrievePractisedVsUnpractised(options) {
+    return parse(
+      practisedVsUnpractisedSchema,
+      await QuestionBankBinding.RetrievePractisedVsUnpractised(retrieveOptionOf(options)),
+      'practised vs unpractised',
+    )
+  },
+
+  async recordPassedPerSource(input) {
+    await QuestionBankBinding.RecordPassedPerSource({ ...input, uid: ownerUID() })
+  },
+
+  async retrievePassedPerSource(options) {
+    return parse(
+      passedPerSourceListSchema,
+      await QuestionBankBinding.RetrievePassedPerSource(retrieveOptionOf(options)),
+      'passed per source',
+    )
+  },
+
+  async retrieveAveragePassRate(options) {
+    return parse(
+      averagePassRateSchema,
+      await QuestionBankBinding.RetrieveAveragePassRate(retrieveOptionOf(options)),
+      'average pass rate',
+    )
+  },
+
+  async retrievePassRatePerSource(options) {
+    return parse(
+      passRatePerSourceListSchema,
+      await QuestionBankBinding.RetrievePassRatePerSource(retrieveOptionOf(options)),
+      'pass rate per source',
+    )
   },
 
   async bankConfig(bankKey) {

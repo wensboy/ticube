@@ -53,6 +53,7 @@ function updateModeOf(value: string): BankUpdateMode {
 /** chunkOf turns one backend question into the row the source table shows. */
 function chunkOf(dto: ChunkDto): QuestionChunk {
   return {
+    qchunk: dto.qchunk,
     id: dto.id,
     question: dto.question,
     collected: dto.collected,
@@ -65,6 +66,7 @@ function chunkOf(dto: ChunkDto): QuestionChunk {
 /** sourceOf turns one source and its chunks into the chapter the page lists. */
 function sourceOf(dto: SourceDto, chunks: ChunkDto[]): QuestionSource {
   return {
+    qsource: dto.qsource,
     key: dto.key,
     name: dto.name,
     count: dto.count,
@@ -115,7 +117,7 @@ export function toQuestionBank(
  * verdict written onto each option, so the board shows that document rather than comparing picks against a key it was
  * never given. The string fields stay empty - the documents are what the panels render.
  */
-export function questionsOfChunks(chunks: ChunkDto[]): BoardQuestion[] {
+export function questionsOfChunks(chunks: ChunkDto[], sourceId = 0): BoardQuestion[] {
   return chunks.map((chunk) => {
     const preceding = parseDocument(chunk.preceding)
     const prompt = parseDocument(chunk.prompt)
@@ -123,6 +125,8 @@ export function questionsOfChunks(chunks: ChunkDto[]): BoardQuestion[] {
     const answer = parseDocument(chunk.answer)
 
     return {
+      qsource: sourceId,
+      qchunk: chunk.qchunk,
       id: chunk.id,
       questionType: chunk.questionType as BoardQuestionKind,
       preceding: '',
@@ -158,7 +162,7 @@ export async function loadQuestionBankView(meta: BankMetaDto): Promise<LoadedBan
 
   const questions: Record<string, BoardQuestion[]> = {}
   for (const view of views) {
-    questions[view.source.key] = questionsOfChunks(view.chunks)
+    questions[view.source.key] = questionsOfChunks(view.chunks, view.source.qsource)
   }
 
   return { bank: toQuestionBank(meta, views, config), questions }

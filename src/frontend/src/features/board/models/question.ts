@@ -10,6 +10,9 @@ export type BoardQuestionKind =
 
 /** BoardQuestion is one practice question as the board draws it. */
 export type BoardQuestion = {
+  /** qsource and qchunk are the database ids used when recording analysis events. */
+  qsource?: number
+  qchunk?: number
   /** id is the source scoped identifier the header prints; a long one is what the truncation handles. */
   id: string
   /** questionType picks the answer nodes the following panel builds. */

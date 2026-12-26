@@ -1,8 +1,6 @@
-import type { QuestionBankAnalysis } from '@/features/question-bank/models/analysis'
 import type { QuestionBank } from '@/features/question-bank/models/bank'
 import type { BoardQuestion } from '@/features/board/models/question'
 import type { QuestionTypeDto, QuestionTypeInput } from '@/services/biz/questiontype'
-import { questionBankAnalysisMock } from './analysis.mock'
 import { questionBankMockService } from './question-bank'
 import { createQuestionTypeMock, listQuestionTypesMock, removeQuestionTypeMock, updateQuestionTypeMock } from './questiontype.mock'
 
@@ -18,22 +16,6 @@ const mocksEnabled = import.meta.env.VITE_ENABLE_MOCK === 'true'
 // banks, and swapping the service for the backend changes nothing above this line.
 export function loadQuestionBanks(): QuestionBank[] {
   return mocksEnabled ? questionBankMockService.listBanks() : []
-}
-
-// loadQuestionBankAnalysis answers with every metric the analysis tab draws for one bank.
-export function loadQuestionBankAnalysis(bank: QuestionBank): QuestionBankAnalysis {
-  if (!mocksEnabled) {
-    return {
-      statusDays: [],
-      weekHours: [],
-      yearDays: [],
-      sources: [],
-      totalSources: 0,
-      practisedSources: 0,
-      averagePassRate: 0,
-    }
-  }
-  return questionBankAnalysisMock(bank)
 }
 
 // loadBoardQuestions returns the queue the practice board pages through.
