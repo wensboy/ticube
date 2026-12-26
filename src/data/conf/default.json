@@ -34,6 +34,7 @@
                                 "_journal_mode=WAL",
                                 "_synchronous=NORMAL",
                                 "_busy_timeout=5000",
+                                "_txlock=immediate",
                                 "_foreign_keys=OFF"
                             ],
                             "migrations": [

@@ -4,7 +4,9 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
@@ -162,5 +164,72 @@ func TestMigrateConvertsExistingQuestionBankStateRows(t *testing.T) {
 	}
 	if states[1] != (stateRow{id: 8, bankID: 2, syncState: 1, verifiedState: 0}) {
 		t.Errorf("second converted row = %+v", states[1])
+	}
+}
+
+// TestOpenDBSQLiteSerializesReadWriteTransactions opens a sqlite pool through OpenDB and runs concurrent read then
+// write transactions: immediate locking plus the busy timeout must serialize them instead of answering SQLITE_BUSY.
+func TestOpenDBSQLiteSerializesReadWriteTransactions(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "concurrent.db")
+	db, err := OpenDB(DBConfig{
+		Name:   "concurrent",
+		Driver: engineStore.DriverSQLite3,
+		DSN:    "sqlite://" + path,
+		Options: []string{
+			"_journal_mode=WAL", "_synchronous=NORMAL", "_busy_timeout=5000", "_txlock=immediate", "_foreign_keys=OFF",
+		},
+	})
+	if err != nil {
+		t.Fatalf("open database: %v", err)
+	}
+	defer func() { _ = db.Close() }()
+
+	if _, err := db.Exec(`CREATE TABLE counter (id INTEGER PRIMARY KEY, value INTEGER NOT NULL)`); err != nil {
+		t.Fatalf("create counter: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO counter (id, value) VALUES (1, 0)`); err != nil {
+		t.Fatalf("seed counter: %v", err)
+	}
+
+	const workers = 24
+	var group sync.WaitGroup
+	failures := make(chan error, workers)
+	for index := 0; index < workers; index++ {
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			tx, beginErr := db.Beginx()
+			if beginErr != nil {
+				failures <- beginErr
+				return
+			}
+			defer func() { _ = tx.Rollback() }()
+			var value int
+			if readErr := tx.Get(&value, `SELECT value FROM counter WHERE id = 1`); readErr != nil {
+				failures <- readErr
+				return
+			}
+			time.Sleep(2 * time.Millisecond)
+			if _, updateErr := tx.Exec(`UPDATE counter SET value = value + 1 WHERE id = 1`); updateErr != nil {
+				failures <- updateErr
+				return
+			}
+			if commitErr := tx.Commit(); commitErr != nil {
+				failures <- commitErr
+			}
+		}()
+	}
+	group.Wait()
+	close(failures)
+	for failure := range failures {
+		t.Errorf("concurrent transaction failed: %v", failure)
+	}
+
+	var value int
+	if err := db.Get(&value, `SELECT value FROM counter WHERE id = 1`); err != nil {
+		t.Fatalf("read counter: %v", err)
+	}
+	if value != workers {
+		t.Errorf("counter = %d, want %d", value, workers)
 	}
 }
