@@ -1,11 +1,8 @@
 import { create } from 'zustand'
 import { registerSourceQuestions } from '@/features/board/libs/questionSource'
 import type { BoardQuestion } from '@/features/board/models/question'
-import { bankStatusOf, loadQuestionBankView, toBankConfig } from '@/features/question-bank/libs/importer'
-import type {
-  BankConfig,
-  QuestionBank,
-} from '@/features/question-bank/models/bank'
+import { bankStatusOf, loadQuestionBankView } from '@/features/question-bank/libs/importer'
+import type { QuestionBank } from '@/features/question-bank/models/bank'
 import { questionBankService } from '@/services/biz/questionbank'
 
 type QuestionBankStore = {
@@ -18,8 +15,6 @@ type QuestionBankStore = {
   error: string
   /** select switches the open bank. An unknown key is ignored. */
   select: (key: string) => void
-  /** updateConfig writes the program side controls of one bank; the bank's own files never hold them. */
-  updateConfig: (key: string, patch: Partial<QuestionBank['config']>) => void
   /** togglePin pins a bank or releases it in the backend index. */
   togglePin: (key: string) => Promise<void>
   /** syncBank re-reads one bank from disk and records the sync outcome. */
@@ -46,7 +41,7 @@ function registerLoadedQuestions(bankKey: string, questions: Record<string, Boar
   }
 }
 
-// loadShelf reads every live bank with its sources, chunks and config, and registers its questions for the board.
+// loadShelf reads every live bank with its sources and chunks, and registers its questions for the board.
 async function loadShelf(): Promise<QuestionBank[]> {
   const metas = await questionBankService.listBanks()
   const loaded = await Promise.all(metas.map((meta) => loadQuestionBankView(meta)))
@@ -69,46 +64,6 @@ export const useQuestionBankStore = create<QuestionBankStore>((set, get) => ({
       return
     }
     set({ selectedKey: key })
-  },
-
-  updateConfig: (key, patch) => {
-    const bank = get().banks.find((entry) => entry.key === key)
-    if (!bank) {
-      return
-    }
-    const previous = bank.config
-    const next: BankConfig = { ...previous, ...patch }
-    set((state) => ({
-      banks: state.banks.map((entry) =>
-        entry.key === key ? { ...entry, config: next } : entry,
-      ),
-    }))
-
-    void questionBankService
-      .updateBankConfig({
-        bankKey: key,
-        verifier: next.verifier,
-        updateMode: next.updateMode,
-        updateEndpoint: next.updateEndpoint,
-        updateInterval: next.updateInterval,
-      })
-      .then((saved) => {
-        set((state) => ({
-          banks: state.banks.map((entry) =>
-            entry.key === key
-              ? { ...entry, config: toBankConfig(saved, entry.config.exportPath) }
-              : entry,
-          ),
-        }))
-      })
-      .catch(() => {
-        set((state) => ({
-          banks: state.banks.map((entry) =>
-            entry.key === key ? { ...entry, config: previous } : entry,
-          ),
-          error: 'question bank config update failed',
-        }))
-      })
   },
 
   togglePin: async (key) => {

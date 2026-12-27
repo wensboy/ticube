@@ -95,13 +95,6 @@ export function bankOf(seed: SeedBank): QuestionBank {
     sources: seed.sources.map(sourceOf),
     path: seed.path,
     extra: seed.extra,
-    config: {
-      exportPath: '',
-      verifier: 'strict',
-      updateMode: 'manual',
-      updateEndpoint: '',
-      updateInterval: 0,
-    },
   }
 }
 

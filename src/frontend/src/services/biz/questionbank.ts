@@ -134,12 +134,25 @@ const passRatePerSourceSchema = z.object({
   passRate: z.number().default(0),
 })
 
+const bankConfigGroupSchema = z
+  .record(z.string(), z.unknown())
+  .nullable()
+  .transform((value) => value ?? {})
+
 const bankConfigSchema = z.object({
   bankKey: z.string().default(''),
-  verifier: z.string().default('strict'),
-  updateMode: z.string().default('manual'),
-  updateEndpoint: z.string().default(''),
-  updateInterval: z.number().default(0),
+  schema: z
+    .record(z.string(), z.unknown())
+    .nullable()
+    .transform((value) => value ?? {}),
+  values: z
+    .record(z.string(), bankConfigGroupSchema)
+    .nullable()
+    .transform((value) => value ?? {}),
+  defaults: z
+    .record(z.string(), bankConfigGroupSchema)
+    .nullable()
+    .transform((value) => value ?? {}),
 })
 
 /** BankStatusDto is the numeric status the backend writes for a bank: 0 unknown, 1 failed, 2 partial success, 3 success. */
@@ -185,16 +198,14 @@ export type AveragePassRateDto = z.infer<typeof averagePassRateSchema>
 /** PassRatePerSourceDto is one source's pass rate. */
 export type PassRatePerSourceDto = z.infer<typeof passRatePerSourceSchema>
 
-/** BankConfigDto is the program side control set of a bank. */
+/** BankConfigDto is the schema and grouped values of one bank's configuration. */
 export type BankConfigDto = z.infer<typeof bankConfigSchema>
 
-/** BankConfigInputDto carries the fields one save may rewrite. */
+/** BankConfigInputDto writes one config group of one bank. */
 export type BankConfigInputDto = {
   bankKey: string
-  verifier: string
-  updateMode: string
-  updateEndpoint: string
-  updateInterval: number
+  group: string
+  values: Record<string, unknown>
 }
 
 /** ImportInputDto is what the import dialog sends. */
@@ -363,9 +374,9 @@ export interface QuestionBankService {
   retrieveAveragePassRate(options: RetrieveOptionDto): Promise<AveragePassRateDto>
   /** retrievePassRatePerSource answers each source's pass rate. */
   retrievePassRatePerSource(options: RetrieveOptionDto): Promise<PassRatePerSourceDto[]>
-  /** bankConfig answers the program side controls of one bank. */
+  /** bankConfig answers the schema and grouped values of one bank's configuration. */
   bankConfig(bankKey: string): Promise<BankConfigDto>
-  /** updateBankConfig writes the program side controls of one bank. */
+  /** updateBankConfig writes one config group of one bank. */
   updateBankConfig(input: BankConfigInputDto): Promise<BankConfigDto>
   /** updateBankPin pins or unpins one bank. */
   updateBankPin(bankKey: string, pin: boolean): Promise<BankMetaDto>
@@ -542,7 +553,11 @@ export const questionBankService: QuestionBankService = {
   },
 
   async updateBankConfig(input) {
-    return parse(bankConfigSchema, await QuestionBankBinding.UpdateBankConfig({ ...input, uid: ownerUID() }), 'bank config update')
+    return parse(
+      bankConfigSchema,
+      await QuestionBankBinding.UpdateBankConfig({ ...input, uid: ownerUID() }),
+      'bank config update',
+    )
   },
 
   async updateBankPin(bankKey, pin) {

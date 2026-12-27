@@ -1,132 +1,122 @@
-import { useState } from 'react'
-import { Field, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import type { BankVerifier, QuestionBank } from '@/features/question-bank/models/bank'
-import { useQuestionBankStore } from '@/features/question-bank/stores/useQuestionBankStore'
-import { useText } from '@/locales'
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { SettingRenderer } from '@/features/settings/components/setting/SettingRenderer'
+import { buildGroups, setAt, type SettingValue } from '@/features/settings/models/schema'
+import { loadQuestionBankConfig, saveQuestionBankConfigGroup } from '@/features/question-bank/libs/config'
+import type { QuestionBank } from '@/features/question-bank/models/bank'
+import type {
+  QuestionBankConfigDocument,
+  QuestionBankConfigGroup,
+} from '@/features/question-bank/models/config'
+import { useLocale, useText } from '@/locales'
 
-// verifiers and updateModes are the choices the backend accepts for the two enums.
-const verifiers: BankVerifier[] = ['strict', 'lenient', 'none']
-const updateModes = ['manual', 'pull', 'push'] as const
-
-// QuestionBankConfig edits the controls the program keeps for a bank. They are deliberately not part of the
-// manifest: the bank stays a directory of files, and these are how this application manages it.
-export function QuestionBankConfig({ bank }: { bank: QuestionBank }) {
+function ConfigGroupItem({ title, children }: { title: string; children: ReactNode }) {
   const text = useText()
   const messages = text.questionBank
-  const updateConfig = useQuestionBankStore((state) => state.updateConfig)
-  const [endpoint, setEndpoint] = useState(bank.config.updateEndpoint)
-  const [interval, setInterval] = useState(String(bank.config.updateInterval))
+  const [open, setOpen] = useState(true)
 
-  const verifierLabels: Record<BankVerifier, string> = {
-    strict: messages.configVerifierStrict,
-    lenient: messages.configVerifierLenient,
-    none: messages.configVerifierNone,
-  }
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <div className="grid grid-cols-2 items-center gap-2 px-3 py-1.5">
+        <h2 className="min-w-0 truncate text-xs font-medium text-muted-foreground">{title}</h2>
+        <div className="flex justify-end">
+          <CollapsibleTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={open ? messages.sourceCollapse : messages.sourceExpand}
+              />
+            }
+          >
+            {open ? <ChevronUpIcon /> : <ChevronDownIcon />}
+          </CollapsibleTrigger>
+        </div>
+      </div>
+      <CollapsibleContent keepMounted={false}>
+        <div className="flex flex-col gap-1 px-2 pb-2">{children}</div>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
 
-  const updateModeLabels: Record<(typeof updateModes)[number], string> = {
-    manual: messages.configUpdateModeManual,
-    pull: messages.configUpdateModePull,
-    push: messages.configUpdateModePush,
-  }
+// QuestionBankConfig edits the program side configuration groups of a bank. Each group is a collapsible section whose
+// fields are drawn from the schema the backend returns, using the same field model as the settings page.
+export function QuestionBankConfig({ bank }: { bank: QuestionBank }) {
+  const locale = useLocale()
+  const [config, setConfig] = useState<QuestionBankConfigDocument | null>(null)
+  const saveVersion = useRef(0)
 
-  // Text fields commit on blur: the draft stays local while typing, so a half written value never reaches the store.
-  const commitEndpoint = () => {
-    const next = endpoint.trim()
-    setEndpoint(next)
-    if (next !== bank.config.updateEndpoint) {
-      updateConfig(bank.key, { updateEndpoint: next })
+  useEffect(() => {
+    let cancelled = false
+    saveVersion.current += 1
+    setConfig(null)
+    void loadQuestionBankConfig(bank.key)
+      .then((loaded) => {
+        if (!cancelled) {
+          setConfig(loaded)
+        }
+      })
+      .catch(() => {
+        // A failed read leaves the tab empty until the backend answers.
+      })
+    return () => {
+      cancelled = true
     }
-  }
+  }, [bank.key])
 
-  const commitInterval = () => {
-    const next = Number(interval)
-    const minutes =
-      Number.isFinite(next) && next >= 0 ? Math.floor(next) : bank.config.updateInterval
-    setInterval(String(minutes))
-    if (minutes !== bank.config.updateInterval) {
-      updateConfig(bank.key, { updateInterval: minutes })
+  const groups = useMemo(() => {
+    if (!config) {
+      return []
     }
+    return buildGroups(
+      config.schema,
+      config.values,
+      config.defaults,
+      new Set<string>(),
+      [],
+      locale,
+      false,
+    )
+  }, [config, locale])
+
+  const changeField = (groupKey: string, path: string, value: SettingValue) => {
+    if (!config) {
+      return
+    }
+    const previous = config
+    const nextValues = setAt(config.values, path, value) as Record<string, QuestionBankConfigGroup>
+    setConfig({ ...config, values: nextValues })
+    const version = ++saveVersion.current
+    void saveQuestionBankConfigGroup(bank.key, groupKey, nextValues[groupKey] ?? {})
+      .then((saved) => {
+        if (version === saveVersion.current) {
+          setConfig(saved)
+        }
+      })
+      .catch(() => {
+        if (version === saveVersion.current) {
+          setConfig(previous)
+        }
+      })
   }
 
   return (
     <div className="divide-y">
-      <Field className="px-3 py-2.5">
-        <FieldLabel htmlFor="config-verifier">{messages.configVerifierLabel}</FieldLabel>
-        <Select
-          value={bank.config.verifier}
-          onValueChange={(next) => {
-            if (typeof next === 'string') {
-              updateConfig(bank.key, { verifier: next as BankVerifier })
-            }
-          }}
-        >
-          <SelectTrigger id="config-verifier" className="w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
-            <SelectGroup>
-              {verifiers.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {verifierLabels[value]}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </Field>
-      <Field className="px-3 py-2.5">
-        <FieldLabel htmlFor="config-update-mode">{messages.configUpdateModeLabel}</FieldLabel>
-        <Select
-          value={bank.config.updateMode}
-          onValueChange={(next) => {
-            if (typeof next === 'string') {
-              updateConfig(bank.key, { updateMode: next as (typeof updateModes)[number] })
-            }
-          }}
-        >
-          <SelectTrigger id="config-update-mode" className="w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
-            <SelectGroup>
-              {updateModes.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {updateModeLabels[value]}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </Field>
-      <Field className="px-3 py-2.5">
-        <FieldLabel htmlFor="config-endpoint">{messages.configUpdateEndpointLabel}</FieldLabel>
-        <Input
-          id="config-endpoint"
-          value={endpoint}
-          onChange={(event) => setEndpoint(event.target.value)}
-          onBlur={commitEndpoint}
-        />
-      </Field>
-      <Field className="px-3 py-2.5">
-        <FieldLabel htmlFor="config-interval">{messages.configUpdateIntervalLabel}</FieldLabel>
-        <Input
-          id="config-interval"
-          inputMode="numeric"
-          value={interval}
-          onChange={(event) => setInterval(event.target.value)}
-          onBlur={commitInterval}
-          className="w-24"
-        />
-      </Field>
+      {groups.map((group) => (
+        <ConfigGroupItem key={group.key} title={group.title}>
+          {group.fields.map((field) => (
+            <SettingRenderer
+              key={field.path}
+              field={field}
+              onChange={(value) => changeField(group.key, field.path, value)}
+            />
+          ))}
+        </ConfigGroupItem>
+      ))}
     </div>
   )
 }

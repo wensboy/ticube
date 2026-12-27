@@ -2,17 +2,13 @@ import type { JSONContent } from '@tiptap/react'
 import type { BoardQuestion, BoardQuestionKind } from '@/features/board/models/question'
 import { answerIndices } from '@/features/board/libs/verdicts'
 import type {
-  BankConfig,
   BankStatus,
-  BankUpdateMode,
-  BankVerifier,
   QuestionBank,
   QuestionChunk,
   QuestionSource,
 } from '@/features/question-bank/models/bank'
 import {
   questionBankService,
-  type BankConfigDto,
   type BankMetaDto,
   type ChunkDto,
   type SourceDto,
@@ -38,16 +34,6 @@ function parseDocument(text: string): JSONContent | undefined {
 /** bankStatusOf narrows a backend numeric status onto the shared 0 to 3 scale. */
 export function bankStatusOf(value: number): BankStatus {
   return value === 1 || value === 2 || value === 3 ? value : 0
-}
-
-/** verifierOf narrows the backend's verifier string onto the model union. */
-function verifierOf(value: string): BankVerifier {
-  return value === 'lenient' || value === 'none' ? value : 'strict'
-}
-
-/** updateModeOf narrows the backend's update mode string onto the model union. */
-function updateModeOf(value: string): BankUpdateMode {
-  return value === 'pull' || value === 'push' ? value : 'manual'
 }
 
 /** chunkOf turns one backend question into the row the source table shows. */
@@ -76,22 +62,10 @@ function sourceOf(dto: SourceDto, chunks: ChunkDto[]): QuestionSource {
   }
 }
 
-/** toBankConfig turns the backend controls into the model config. */
-export function toBankConfig(dto?: BankConfigDto, exportPath = ''): BankConfig {
-  return {
-    exportPath,
-    verifier: verifierOf(dto?.verifier ?? 'strict'),
-    updateMode: updateModeOf(dto?.updateMode ?? 'manual'),
-    updateEndpoint: dto?.updateEndpoint ?? '',
-    updateInterval: dto?.updateInterval ?? 0,
-  }
-}
-
 /** toQuestionBank turns one backend answer into the shelf entry the bank page lists. */
 export function toQuestionBank(
   meta: BankMetaDto,
   sources: { source: SourceDto; chunks: ChunkDto[] }[],
-  config?: BankConfigDto,
 ): QuestionBank {
   return {
     key: meta.key,
@@ -106,7 +80,6 @@ export function toQuestionBank(
     sources: sources.map((view) => sourceOf(view.source, view.chunks)),
     path: meta.path,
     extra: meta.extra,
-    config: toBankConfig(config),
   }
 }
 
@@ -149,10 +122,7 @@ export type LoadedBank = {
 
 /** loadQuestionBankView asks the backend for everything the page needs to show one bank. */
 export async function loadQuestionBankView(meta: BankMetaDto): Promise<LoadedBank> {
-  const [sources, config] = await Promise.all([
-    questionBankService.listSources(meta.key),
-    questionBankService.bankConfig(meta.key),
-  ])
+  const sources = await questionBankService.listSources(meta.key)
   const views = await Promise.all(
     sources.map(async (source) => ({
       source,
@@ -165,5 +135,5 @@ export async function loadQuestionBankView(meta: BankMetaDto): Promise<LoadedBan
     questions[view.source.key] = questionsOfChunks(view.chunks, view.source.qsource)
   }
 
-  return { bank: toQuestionBank(meta, views, config), questions }
+  return { bank: toQuestionBank(meta, views), questions }
 }

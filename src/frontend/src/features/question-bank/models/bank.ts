@@ -51,29 +51,6 @@ export type QuestionSource = {
   chunks: QuestionChunk[]
 }
 
-/** BankVerifier picks how strictly a bank's config files are checked. */
-export type BankVerifier = 'strict' | 'lenient' | 'none'
-
-/** BankUpdateMode says how the program refreshes a bank. */
-export type BankUpdateMode = 'manual' | 'pull' | 'push'
-
-/**
- * BankConfig holds the program side controls of a bank. The bank's own manifest never carries them: they belong to
- * how this application manages the bank, not to the bank itself.
- */
-export type BankConfig = {
-  /** exportPath is where an export lands. */
-  exportPath: string
-  /** verifier picks how strictly the config files are checked. */
-  verifier: BankVerifier
-  /** updateMode says how the bank is refreshed. */
-  updateMode: BankUpdateMode
-  /** updateEndpoint is the address a pull reads from, empty when the mode does not pull. */
-  updateEndpoint: string
-  /** updateInterval is the minutes between automatic pulls; 0 disables them. */
-  updateInterval: number
-}
-
 /** QuestionBank is one shelf entry: what the control panel lists and the canvas opens. */
 export type QuestionBank = {
   /** key is the stable identifier the selection is stored under. */
@@ -103,6 +80,4 @@ export type QuestionBank = {
   path: string
   /** extra holds the manifest's additional metadata, rendered as a table. */
   extra: Record<string, unknown>
-  /** config is the program side control set. */
-  config: BankConfig
 }
