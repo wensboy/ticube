@@ -43,13 +43,22 @@ type QuestionBankAnalysisDao struct {
 	DeletedAt      sql.NullInt64 `json:"deletedAt" db:"deleted_at"`
 }
 
-// QuestionBankConfigDao maps a row of question_bank_configs.
+// QuestionBankConfigDao maps a row of question_bank_configs. Sync holds the compact JSON of the sync group.
 type QuestionBankConfigDao struct {
 	ID             int64         `json:"id" db:"id"`
 	QuestionBankID int64         `json:"questionBankId" db:"question_bank_id"`
+	Sync           []byte        `json:"sync" db:"sync"`
 	CreatedAt      int64         `json:"createdAt" db:"created_at"`
 	UpdatedAt      int64         `json:"updatedAt" db:"updated_at"`
 	DeletedAt      sql.NullInt64 `json:"deletedAt" db:"deleted_at"`
+}
+
+// syncConfigRecord is the compact JSON payload stored in question_bank_configs.sync.
+type syncConfigRecord struct {
+	Mode        string `json:"mode"`
+	Source      string `json:"source"`
+	Interval    string `json:"interval"`
+	OverlayMode string `json:"overlayMode"`
 }
 
 // QuestionSourceDao maps a row of question_sources. QuestionBankID is a logical reference to question_banks.id; there

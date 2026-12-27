@@ -62,7 +62,35 @@ type Config struct {
 	Export ExportConfig `json:"export"`
 	// Verify holds the rules a bank is checked against.
 	Verify VerifyConfig `json:"verify"`
+	// Config holds the default values of each question bank configuration group.
+	Config ConfigGroups `json:"config"`
 }
+
+// ConfigGroups is the default value set of every question bank configuration group, keyed by group name.
+type ConfigGroups struct {
+	Sync SyncConfig `json:"sync"`
+}
+
+// SyncConfig is the default sync configuration of a question bank. AvailableMode and AvailableOverlayMode list the
+// values the interface offers; they are service configuration rather than per bank values.
+type SyncConfig struct {
+	Mode                 string   `json:"mode"`
+	AvailableMode        []string `json:"availableMode"`
+	Source               string   `json:"source"`
+	Interval             string   `json:"interval"`
+	OverlayMode          string   `json:"overlayMode"`
+	AvailableOverlayMode []string `json:"availableOverlayMode"`
+}
+
+// Sync modes and overlay modes shared by the configuration, validation and sync implementation.
+const (
+	SyncModeManual = "manual"
+	SyncModeAuto   = "auto"
+
+	OverlayModeMerge   = "merge"
+	OverlayModeStacked = "stacked"
+	OverlayModeBackup  = "backup"
+)
 
 // ExportConfig is the export defaults the dialog echoes.
 type ExportConfig struct {
@@ -96,12 +124,16 @@ const (
 
 // BankMetaDto is one bank's meta: what the manifest declared, plus what the index knows about it.
 type BankMetaDto struct {
-	Key         string   `json:"key"`
-	Name        string   `json:"name"`
-	Description string   `json:"description"`
-	Version     string   `json:"version"`
-	Author      string   `json:"author"`
-	Tags        []string `json:"tags"`
+	Key         string `json:"key"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Version     string `json:"version"`
+	// FallbackVersion is the version the manifest falls back to when it differs from Version.
+	FallbackVersion string `json:"fallbackVersion"`
+	// FallbackPath is the absolute local path of the previous version bank.
+	FallbackPath string   `json:"fallbackPath"`
+	Author       string   `json:"author"`
+	Tags         []string `json:"tags"`
 	// Path is the bank's root on disk, which is what an export reads and a reload re-reads.
 	Path string `json:"path"`
 	// Pin is whether the bank is pinned to the top of the shelf.
@@ -248,30 +280,26 @@ type ChunkPracticeInputDto struct {
 	ChunkID   string `json:"chunkId"`
 }
 
-// BankConfigDto is the program side control set of a bank.
-//
-// It is not part of the manifest: the bank stays a directory of files, and these are how this application manages it.
+// BankConfigDto is the schema and grouped values of one bank's configuration.
 type BankConfigDto struct {
 	BankKey string `json:"bankKey"`
-	// Verifier picks how strictly the bank is checked: strict, lenient or none.
-	Verifier string `json:"verifier"`
-	// UpdateMode says how the bank is refreshed: manual, pull or push.
-	UpdateMode string `json:"updateMode"`
-	// UpdateEndpoint is the address a pull reads from, empty when the mode does not pull.
-	UpdateEndpoint string `json:"updateEndpoint"`
-	// UpdateInterval is the minutes between automatic pulls; 0 disables them.
-	UpdateInterval int `json:"updateInterval"`
+	// Schema describes every group and field the configuration tab renders, using the same field model as settings.
+	Schema map[string]any `json:"schema"`
+	// Values holds the stored value map of each configuration group, keyed by group name.
+	Values map[string]map[string]any `json:"values"`
+	// Defaults holds the service default value map of each group, used when a stored value breaks the schema.
+	Defaults map[string]map[string]any `json:"defaults"`
 }
 
-// BankConfigInputDto carries the fields one save may rewrite.
+// BankConfigInputDto writes one configuration group of one bank.
 type BankConfigInputDto struct {
 	// UID identifies the owner of the bank.
-	UID            string `json:"uid"`
-	BankKey        string `json:"bankKey"`
-	Verifier       string `json:"verifier"`
-	UpdateMode     string `json:"updateMode"`
-	UpdateEndpoint string `json:"updateEndpoint"`
-	UpdateInterval int    `json:"updateInterval"`
+	UID     string `json:"uid"`
+	BankKey string `json:"bankKey"`
+	// Group names the configuration group the values belong to, for example sync.
+	Group string `json:"group"`
+	// Values is the complete value map of the group.
+	Values map[string]any `json:"values"`
 }
 
 // BankListQueryDto names the owner whose shelf is requested.

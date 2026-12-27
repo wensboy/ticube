@@ -33,6 +33,8 @@ import (
 // this service.
 type QuestionBankService struct {
 	mu        sync.RWMutex
+	syncMu    sync.Mutex
+	stopOnce  sync.Once
 	config    serviceQuestionBank.Config
 	root      string
 	exportDir string
@@ -41,6 +43,9 @@ type QuestionBankService struct {
 	db        *sqlx.DB
 	banks     []*bankRecord
 	byKey     map[string]*bankRecord
+	stopCh    chan struct{}
+	wakeCh    chan struct{}
+	monitorWG sync.WaitGroup
 }
 
 // The implementation has to satisfy the contract the interface reads.
@@ -76,12 +81,19 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 		Verify: serviceQuestionBank.VerifyConfig{
 			RequireDocumentJSON: true,
 		},
+		Config: serviceQuestionBank.ConfigGroups{
+			Sync: defaultSyncConfig(),
+		},
 	}
 	configured := defaults
 	if sCtx.AppCtx != nil && sCtx.AppCtx.ConfigContext != nil {
 		configured = domainContext.Decode[serviceQuestionBank.Config](sCtx.AppCtx.ConfigContext, configKey)
 	}
 	config := mergeConfig(defaults, configured)
+	if err := validateSyncConfig(config.Config.Sync); err != nil {
+		return interError.Retrieve(serviceQuestionBank.ErrKeyConfigInvalid).
+			Wrap(fmt.Errorf("sync config: %w", err))
+	}
 
 	if strings.TrimSpace(config.Root) == "" {
 		return interError.Retrieve(serviceQuestionBank.ErrKeyConfigInvalid).
@@ -171,6 +183,7 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 		return interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).
 			Wrap(fmt.Errorf("read banks: %w", err))
 	}
+	startedAt := time.Now().Unix()
 	for _, row := range rows {
 		state, stateErr := s.stateDaoOf(context.Background(), row.ID)
 		if stateErr != nil {
@@ -209,6 +222,38 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 			bank.meta.VerifyStatus = int(state.VerifiedState)
 			bank.meta.SyncStatus = int(state.SyncState)
 		}
+		storedConfig, foundConfig, configErr := loadConfigSyncDao(context.Background(), pool, bank.id)
+		defaultRecord := syncConfigRecordOf(config.Config.Sync)
+		if strings.TrimSpace(defaultRecord.Source) == "" {
+			defaultRecord.Source = localSourcePath(bank.meta.Path)
+		}
+		configNeedsSave := configErr != nil || !foundConfig
+		if configErr != nil {
+			slog.Default().Warn("question bank config kept at defaults",
+				"group", "questionbank", "bank", row.Name, "err", configErr)
+			bank.config = defaultRecord
+		} else if foundConfig {
+			bank.config = normaliseSyncRecord(storedConfig, defaultRecord)
+			configNeedsSave = bank.config != storedConfig
+		} else {
+			bank.config = defaultRecord
+		}
+		if configNeedsSave {
+			if saveErr := s.saveConfigSync(bank.id, bank.config); saveErr != nil {
+				slog.Default().Warn("question bank config default not saved",
+					"group", "questionbank", "bank", row.Name, "err", saveErr)
+			}
+		}
+		bank.lastSync = time.Unix(startedAt, 0)
+		if record, recordErr := latestAnalysisRecordDao(context.Background(), pool, bank.id, serviceQuestionBank.AnalysisGroupSync); recordErr != nil {
+			slog.Default().Warn("question bank sync history unreadable",
+				"group", "questionbank", "bank", row.Name, "err", recordErr)
+		} else if len(record) > 0 {
+			if _, timestamp, decodeErr := decodeStateRecord(record); decodeErr == nil && timestamp > 0 {
+				bank.lastSync = time.Unix(timestamp, 0)
+				bank.meta.SyncedAt = time.Unix(timestamp, 0).Format(time.RFC3339)
+			}
+		}
 		if parseErr == nil {
 			if markErr := s.applyStoredMarks(bank); markErr != nil {
 				return interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).
@@ -218,6 +263,7 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 		s.add(bank, true)
 	}
 
+	s.startAutoSyncMonitor()
 	slog.Default().Warn("question bank service ready",
 		"group", "questionbank", "root", root, "database", databaseKey,
 		"qtypes", len(qtypes), "banks", len(s.banks))
@@ -225,7 +271,10 @@ func (s *QuestionBankService) Init(sCtx domainService.ServiceContext) error {
 }
 
 // Deinit implements domainService.Service.
-func (s *QuestionBankService) Deinit() error { return nil }
+func (s *QuestionBankService) Deinit() error {
+	s.stopAutoSyncMonitor()
+	return nil
+}
 
 // mergeConfig fills a configuration from another, keeping the defaults for anything the other left blank.
 func mergeConfig(defaults, configured serviceQuestionBank.Config) serviceQuestionBank.Config {
@@ -251,6 +300,24 @@ func mergeConfig(defaults, configured serviceQuestionBank.Config) serviceQuestio
 	// A document that does not parse is a finding rather than a reason to refuse the bank, so the check defaults on.
 	if !configured.Verify.RequireDocumentJSON {
 		merged.Verify.RequireDocumentJSON = defaults.Verify.RequireDocumentJSON
+	}
+	if strings.TrimSpace(merged.Config.Sync.Mode) == "" {
+		merged.Config.Sync.Mode = defaults.Config.Sync.Mode
+	}
+	if len(merged.Config.Sync.AvailableMode) == 0 {
+		merged.Config.Sync.AvailableMode = defaults.Config.Sync.AvailableMode
+	}
+	if strings.TrimSpace(merged.Config.Sync.Source) == "" {
+		merged.Config.Sync.Source = defaults.Config.Sync.Source
+	}
+	if strings.TrimSpace(merged.Config.Sync.Interval) == "" {
+		merged.Config.Sync.Interval = defaults.Config.Sync.Interval
+	}
+	if strings.TrimSpace(merged.Config.Sync.OverlayMode) == "" {
+		merged.Config.Sync.OverlayMode = defaults.Config.Sync.OverlayMode
+	}
+	if len(merged.Config.Sync.AvailableOverlayMode) == 0 {
+		merged.Config.Sync.AvailableOverlayMode = defaults.Config.Sync.AvailableOverlayMode
 	}
 	return merged
 }
@@ -389,6 +456,8 @@ func (s *QuestionBankService) ImportBank(input serviceQuestionBank.ImportInputDt
 	}
 	bank.meta.Pin = input.Pin
 	bank.uid = owner
+	bank.config = syncConfigRecordOf(s.config.Config.Sync)
+	bank.config.Source = localSourcePath(root)
 
 	// An import replaces the bank of the same key only when asked: two banks may share a name, and the second one
 	// would otherwise quietly overwrite the first.
@@ -409,9 +478,12 @@ func (s *QuestionBankService) ImportBank(input serviceQuestionBank.ImportInputDt
 		return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
 	}
 	s.add(bank, true)
-	at := time.Now().Unix()
+	now := time.Now()
+	at := now.Unix()
+	bank.lastSync = now
 	s.recordSyncAnalysis(bank.id, bank.meta.SyncStatus, at)
 	s.recordVerificationAnalysis(bank.id, bank.meta.VerifyStatus, at)
+	s.wakeAutoSync()
 	return bank.meta, nil
 }
 
@@ -566,47 +638,14 @@ func (s *QuestionBankService) VerifyBank(query serviceQuestionBank.BankQueryDto)
 
 // SyncBank implements serviceQuestionBank.Client.
 //
-// A sync re-reads the bank and stamps the moment it happened. What a real sync would pull from a remote is not
-// implemented yet: the endpoint lives in the bank's controls, and a pull will hang off this same call.
+// A sync resolves the configured source, applies the configured overlay mode when the source carries a newer version,
+// and records the outcome in the sync analysis group.
 func (s *QuestionBankService) SyncBank(query serviceQuestionBank.BankQueryDto) (serviceQuestionBank.BankMetaDto, error) {
 	bank, err := s.record(query.UID, query.BankKey)
 	if err != nil {
 		return serviceQuestionBank.BankMetaDto{}, err
 	}
-
-	reloaded, reloadErr := s.parser.Serialize(bank.meta.Path)
-	if reloadErr != nil {
-		bank.meta.SyncStatus = serviceQuestionBank.StatusFailed
-		if stateErr := s.saveBankState(bank.id, serviceQuestionBank.StatusFailed, bank.meta.VerifyStatus); stateErr != nil {
-			return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(stateErr)
-		}
-		at := time.Now().Unix()
-		s.recordSyncAnalysis(bank.id, serviceQuestionBank.StatusFailed, at)
-		s.recordVerificationAnalysis(bank.id, bank.meta.VerifyStatus, at)
-		return bank.meta, nil
-	}
-	carryMarks(bank, reloaded)
-	reloaded.id = bank.id
-	reloaded.uid = bank.uid
-	reloaded.meta.Key = bank.meta.Key
-	reloaded.meta.Pin = bank.meta.Pin
-	// Only the sync outcome belongs to this action; verification stays whatever the manual verify action last found.
-	reloaded.meta.VerifyStatus = bank.meta.VerifyStatus
-	reloaded.config = bank.config
-	reloaded.meta.SyncStatus = serviceQuestionBank.StatusSuccess
-	reloaded.meta.SyncedAt = time.Now().Format(time.RFC3339)
-
-	if err := s.persistBank(reloaded); err != nil {
-		// The filesystem could not be aligned with the database, so the stored sync outcome must not stay success.
-		_ = s.saveBankState(bank.id, serviceQuestionBank.StatusFailed, bank.meta.VerifyStatus)
-		s.recordSyncAnalysis(bank.id, serviceQuestionBank.StatusFailed, time.Now().Unix())
-		return serviceQuestionBank.BankMetaDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
-	}
-	s.add(reloaded, true)
-	at := time.Now().Unix()
-	s.recordSyncAnalysis(reloaded.id, reloaded.meta.SyncStatus, at)
-	s.recordVerificationAnalysis(reloaded.id, reloaded.meta.VerifyStatus, at)
-	return reloaded.meta, nil
+	return s.syncRecord(bank)
 }
 
 // CollectChunk implements serviceQuestionBank.Client.
@@ -672,9 +711,9 @@ func (s *QuestionBankService) BankConfig(query serviceQuestionBank.BankQueryDto)
 	if err != nil {
 		return serviceQuestionBank.BankConfigDto{}, err
 	}
-	config := bank.config
-	config.BankKey = bank.meta.Key
-	return config, nil
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.bankConfigDocument(bank), nil
 }
 
 // UpdateBankConfig implements serviceQuestionBank.Client.
@@ -683,34 +722,26 @@ func (s *QuestionBankService) UpdateBankConfig(input serviceQuestionBank.BankCon
 	if err != nil {
 		return serviceQuestionBank.BankConfigDto{}, err
 	}
-
-	if input.Verifier != "" && !contains([]string{"strict", "lenient", "none"}, input.Verifier) {
+	if strings.TrimSpace(input.Group) != "sync" {
 		return serviceQuestionBank.BankConfigDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyConfigInvalid).
-			Wrap(fmt.Errorf("unknown verifier %q", input.Verifier))
-	}
-	if input.UpdateMode != "" && !contains([]string{"manual", "pull", "push"}, input.UpdateMode) {
-		return serviceQuestionBank.BankConfigDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyConfigInvalid).
-			Wrap(fmt.Errorf("unknown update mode %q", input.UpdateMode))
-	}
-	if input.UpdateInterval < 0 {
-		return serviceQuestionBank.BankConfigDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyConfigInvalid).
-			Wrap(fmt.Errorf("update interval cannot be negative"))
+			Wrap(fmt.Errorf("unknown config group %q", input.Group))
 	}
 
-	if input.Verifier != "" {
-		bank.config.Verifier = input.Verifier
+	s.mu.Lock()
+	next, applyErr := applySyncConfigValues(bank.config, input.Values, s.config.Config.Sync)
+	if applyErr != nil {
+		s.mu.Unlock()
+		return serviceQuestionBank.BankConfigDto{}, applyErr
 	}
-	if input.UpdateMode != "" {
-		bank.config.UpdateMode = input.UpdateMode
+	if saveErr := s.saveConfigSync(bank.id, next); saveErr != nil {
+		s.mu.Unlock()
+		return serviceQuestionBank.BankConfigDto{}, interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(saveErr)
 	}
-	if input.UpdateEndpoint != "" {
-		bank.config.UpdateEndpoint = input.UpdateEndpoint
-	}
-	bank.config.UpdateInterval = input.UpdateInterval
-
-	config := bank.config
-	config.BankKey = bank.meta.Key
-	return config, nil
+	bank.config = next
+	document := s.bankConfigDocument(bank)
+	s.mu.Unlock()
+	s.wakeAutoSync()
+	return document, nil
 }
 
 // UpdateBankPin implements serviceQuestionBank.Client: it pins or unpins one bank and records the flag.
@@ -736,6 +767,7 @@ func (s *QuestionBankService) DeleteBank(query serviceQuestionBank.BankQueryDto)
 		return interError.Retrieve(serviceQuestionBank.ErrKeyDatabaseMissing).Wrap(err)
 	}
 	s.remove(bank.uid, bank.meta.Key)
+	s.wakeAutoSync()
 	return nil
 }
 

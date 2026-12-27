@@ -3,6 +3,7 @@ package serviceQuestionBankImpl
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -40,11 +41,33 @@ func (s *QuestionBankService) stateDaoOf(ctx context.Context, bankID int64) (*Qu
 
 // upsertBankDao writes the bank row of one object inside tx and answers the row as stored.
 //
-// A live path is one bank: an import of the same directory reuses the row, keeps its pin, and refreshes the name.
+// A row already known by id is updated in place, which lets a stacked sync move its path; an import without an id
+// matches the live path first so importing the same directory reuses its row, keeps its pin, and refreshes the name.
 func upsertBankDao(ctx context.Context, tx *sqlx.Tx, bank *bankRecord, at int64) (QuestionBankDao, error) {
 	pin := 0
 	if bank.meta.Pin {
 		pin = 1
+	}
+
+	if bank.id != 0 {
+		var row QuestionBankDao
+		err := tx.GetContext(ctx, &row, `SELECT id, uid, name, path, pin, created_at, updated_at, deleted_at
+			FROM question_banks WHERE id = ? AND uid = ? AND deleted_at IS NULL LIMIT 1`, bank.id, bank.uid)
+		if err == nil {
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE question_banks SET name = ?, path = ?, pin = ?, updated_at = ? WHERE id = ? AND uid = ?`,
+				bank.meta.Name, bank.meta.Path, pin, at, row.ID, bank.uid); err != nil {
+				return QuestionBankDao{}, err
+			}
+			row.Name = bank.meta.Name
+			row.Path = bank.meta.Path
+			row.Pin = int64(pin)
+			row.UpdatedAt = at
+			return row, nil
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return QuestionBankDao{}, err
+		}
 	}
 
 	var row QuestionBankDao
@@ -106,21 +129,86 @@ func saveStateDao(ctx context.Context, tx *sqlx.Tx, bankID int64, syncState, ver
 	return err
 }
 
-// ensureConfigDao makes sure the one to one configuration row of a bank exists.
-func ensureConfigDao(ctx context.Context, tx *sqlx.Tx, bankID int64, at int64) error {
+// saveConfigSyncTx writes the compact sync group payload of one bank, creating the config row when missing.
+func saveConfigSyncTx(ctx context.Context, tx *sqlx.Tx, bankID int64, config syncConfigRecord, at int64) error {
+	payload, err := encodeRecord(config)
+	if err != nil {
+		return fmt.Errorf("encode sync config: %w", err)
+	}
 	var id int64
-	err := tx.GetContext(ctx, &id, `SELECT id FROM question_bank_configs
+	err = tx.GetContext(ctx, &id, `SELECT id FROM question_bank_configs
 		WHERE question_bank_id = ? AND deleted_at IS NULL LIMIT 1`, bankID)
 	if err == nil {
-		return nil
+		_, err = tx.ExecContext(ctx,
+			`UPDATE question_bank_configs SET sync = ?, updated_at = ? WHERE id = ?`,
+			payload, at, id)
+		return err
 	}
 	if !errors.Is(err, sql.ErrNoRows) {
 		return err
 	}
 	_, err = tx.ExecContext(ctx,
-		`INSERT INTO question_bank_configs (question_bank_id, created_at, updated_at) VALUES (?, ?, ?)`,
-		bankID, at, at)
+		`INSERT INTO question_bank_configs (question_bank_id, sync, created_at, updated_at) VALUES (?, ?, ?, ?)`,
+		bankID, payload, at, at)
 	return err
+}
+
+// loadConfigSyncDao reads the stored sync group payload of one bank, reporting false when the row or payload is empty.
+func loadConfigSyncDao(ctx context.Context, pool *sqlx.DB, bankID int64) (syncConfigRecord, bool, error) {
+	var payload []byte
+	err := pool.GetContext(ctx, &payload, `SELECT sync FROM question_bank_configs
+		WHERE question_bank_id = ? AND deleted_at IS NULL LIMIT 1`, bankID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return syncConfigRecord{}, false, nil
+	}
+	if err != nil {
+		return syncConfigRecord{}, false, err
+	}
+	if len(payload) == 0 {
+		return syncConfigRecord{}, false, nil
+	}
+	var record syncConfigRecord
+	if err := json.Unmarshal(payload, &record); err != nil {
+		return syncConfigRecord{}, false, fmt.Errorf("decode sync config: %w", err)
+	}
+	return record, true, nil
+}
+
+// saveConfigSync writes one bank's sync group payload in its own transaction.
+func (s *QuestionBankService) saveConfigSync(bankID int64, config syncConfigRecord) error {
+	if s.db == nil {
+		return fmt.Errorf("question bank database is not ready")
+	}
+	ctx := context.Background()
+	at := time.Now().Unix()
+	tx, err := s.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("begin config transaction: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := saveConfigSyncTx(ctx, tx, bankID, config, at); err != nil {
+		return fmt.Errorf("write bank config: %w", err)
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit config transaction: %w", err)
+	}
+	return nil
+}
+
+// latestAnalysisRecordDao answers the newest stored record of one analysis group, or nil when the group has no rows.
+func latestAnalysisRecordDao(ctx context.Context, pool *sqlx.DB, bankID int64, group string) ([]byte, error) {
+	var record []byte
+	err := pool.GetContext(ctx, &record,
+		`SELECT record FROM question_bank_analysis
+		 WHERE question_bank_id = ? AND "group" = ?
+		 ORDER BY id DESC LIMIT 1`, bankID, group)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return record, nil
 }
 
 // updateBankPinDao sets the pin flag of one bank row owned by uid.
@@ -167,7 +255,7 @@ func (s *QuestionBankService) persistBank(bank *bankRecord) error {
 	if err := saveStateDao(ctx, tx, row.ID, bank.meta.SyncStatus, bank.meta.VerifyStatus, at); err != nil {
 		return fmt.Errorf("write bank state: %w", err)
 	}
-	if err := ensureConfigDao(ctx, tx, row.ID, at); err != nil {
+	if err := saveConfigSyncTx(ctx, tx, row.ID, bank.config, at); err != nil {
 		return fmt.Errorf("write bank config row: %w", err)
 	}
 	if err := reconcileQuestionSourcesTx(ctx, tx, row.ID, bank, at); err != nil {

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"gopkg.in/yaml.v3"
 
@@ -23,12 +24,14 @@ type manifest struct {
 }
 
 type manifestMeta struct {
-	Name        string         `yaml:"name"`
-	Description string         `yaml:"description,omitempty"`
-	Version     string         `yaml:"version,omitempty"`
-	Author      string         `yaml:"author,omitempty"`
-	Tags        []string       `yaml:"tags,omitempty"`
-	Extra       map[string]any `yaml:"extra,omitempty"`
+	Name            string         `yaml:"name"`
+	Description     string         `yaml:"description,omitempty"`
+	Version         string         `yaml:"version,omitempty"`
+	FallbackVersion string         `yaml:"fallbackVersion,omitempty"`
+	FallbackPath    string         `yaml:"fallbackPath,omitempty"`
+	Author          string         `yaml:"author,omitempty"`
+	Tags            []string       `yaml:"tags,omitempty"`
+	Extra           map[string]any `yaml:"extra,omitempty"`
 }
 
 type manifestQSources struct {
@@ -112,7 +115,9 @@ type bankRecord struct {
 	id     int64
 	uid    string
 	meta   serviceQuestionBank.BankMetaDto
-	config serviceQuestionBank.BankConfigDto
+	config syncConfigRecord
+	// lastSync is the moment of the latest sync attempt, loaded from the analysis history at start up.
+	lastSync time.Time
 	// sources are the sources in manifest order, which is the order the interface lists them in.
 	sources []*sourceRecord
 	// findings are the problems the last parse found; an empty list means the bank passed.
@@ -202,20 +207,18 @@ func (p *DirectoryParser) Serialize(source string) (*bankRecord, error) {
 
 	record := &bankRecord{
 		meta: serviceQuestionBank.BankMetaDto{
-			Key:          slug(parsed.Meta.Name),
-			Name:         parsed.Meta.Name,
-			Description:  parsed.Meta.Description,
-			Version:      parsed.Meta.Version,
-			Author:       parsed.Meta.Author,
-			Tags:         parsed.Meta.Tags,
-			Path:         source,
-			Extra:        extra,
-			SyncStatus:   serviceQuestionBank.StatusSuccess,
-			VerifyStatus: serviceQuestionBank.StatusSuccess,
-		},
-		config: serviceQuestionBank.BankConfigDto{
-			Verifier:   "strict",
-			UpdateMode: "manual",
+			Key:             slug(parsed.Meta.Name),
+			Name:            parsed.Meta.Name,
+			Description:     parsed.Meta.Description,
+			Version:         parsed.Meta.Version,
+			FallbackVersion: parsed.Meta.FallbackVersion,
+			FallbackPath:    parsed.Meta.FallbackPath,
+			Author:          parsed.Meta.Author,
+			Tags:            parsed.Meta.Tags,
+			Path:            source,
+			Extra:           extra,
+			SyncStatus:      serviceQuestionBank.StatusSuccess,
+			VerifyStatus:    serviceQuestionBank.StatusSuccess,
 		},
 		qtypes:       parsed.Qtypes,
 		qsourcesPath: parsed.QSources.Path,
@@ -425,12 +428,14 @@ func (p *DirectoryParser) Deserialize(bank *bankRecord, target string) error {
 func manifestFor(bank *bankRecord) manifest {
 	layout := manifest{
 		Meta: manifestMeta{
-			Name:        bank.meta.Name,
-			Description: bank.meta.Description,
-			Version:     bank.meta.Version,
-			Author:      bank.meta.Author,
-			Tags:        bank.meta.Tags,
-			Extra:       bank.meta.Extra,
+			Name:            bank.meta.Name,
+			Description:     bank.meta.Description,
+			Version:         bank.meta.Version,
+			FallbackVersion: bank.meta.FallbackVersion,
+			FallbackPath:    bank.meta.FallbackPath,
+			Author:          bank.meta.Author,
+			Tags:            bank.meta.Tags,
+			Extra:           bank.meta.Extra,
 		},
 		Qtypes: bank.qtypes,
 		QSources: manifestQSources{

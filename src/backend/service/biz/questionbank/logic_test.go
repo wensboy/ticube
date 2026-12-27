@@ -44,6 +44,8 @@ const (
 	questionStateMigration = "../../../../data/migrate/sqlite/6_question_bank_state_numeric.up.sql"
 	// questionSourceMigration creates the source and chunk tables the service aligns during import and sync.
 	questionSourceMigration = "../../../../data/migrate/sqlite/5_question_source.up.sql"
+	// questionConfigMigration adds the sync config column to question_bank_configs.
+	questionConfigMigration = "../../../../data/migrate/sqlite/7_question_bank_config_sync.up.sql"
 )
 
 var testQuestionTypeInternal = []map[string]any{
@@ -132,6 +134,7 @@ func openTestDatabase(t *testing.T) (*sqlx.DB, domainEngine.Engine) {
 	applyMigration(t, db, questionBankMigration)
 	applyMigration(t, db, questionStateMigration)
 	applyMigration(t, db, questionSourceMigration)
+	applyMigration(t, db, questionConfigMigration)
 
 	engine := engineStoreImpl.NewSQL()
 	if !engine.Register(testDatabaseKey, engineStore.DriverSQLite3, db) {
@@ -518,8 +521,8 @@ func TestReloadKeepsMarks(t *testing.T) {
 	}
 }
 
-// TestBankConfig checks the program side controls: the defaults an import starts with and the refusals for values
-// the service does not accept.
+// TestBankConfig checks the grouped configuration document: the schema, defaults and stored values an import starts
+// with, and the refusals for values the service does not accept.
 func TestBankConfig(t *testing.T) {
 	service := newService(t, exampleBank(t))
 	bank, _ := service.ListBanks(serviceQuestionBank.BankListQueryDto{UID: testUID})
@@ -529,33 +532,61 @@ func TestBankConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("config: %v", err)
 	}
-	if config.Verifier != "strict" || config.UpdateMode != "manual" {
-		t.Errorf("defaults = %+v", config)
+	if len(config.Schema) == 0 {
+		t.Error("config schema is empty")
+	}
+	syncValues := config.Values["sync"]
+	if syncValues["mode"] != serviceQuestionBank.SyncModeAuto ||
+		syncValues["interval"] != "12 h" ||
+		syncValues["overlayMode"] != serviceQuestionBank.OverlayModeStacked {
+		t.Errorf("default values = %+v", syncValues)
+	}
+	wantSource := bank.Banks[0].Path
+	if syncValues["source"] != wantSource {
+		t.Errorf("default source = %v, want %s", syncValues["source"], wantSource)
+	}
+	if config.Defaults["sync"]["mode"] != serviceQuestionBank.SyncModeAuto {
+		t.Errorf("defaults = %+v", config.Defaults)
 	}
 
-	updated, err := service.UpdateBankConfig(serviceQuestionBank.BankConfigInputDto{UID: testUID,
-		BankKey:        key,
-		Verifier:       "lenient",
-		UpdateMode:     "pull",
-		UpdateEndpoint: "https://example.invalid/bank",
-		UpdateInterval: 30,
+	updated, err := service.UpdateBankConfig(serviceQuestionBank.BankConfigInputDto{
+		UID: testUID, BankKey: key, Group: "sync",
+		Values: map[string]any{
+			"mode":        serviceQuestionBank.SyncModeManual,
+			"source":      "/tmp/upstream-bank",
+			"interval":    "30 m",
+			"overlayMode": serviceQuestionBank.OverlayModeMerge,
+		},
 	})
 	if err != nil {
 		t.Fatalf("update config: %v", err)
 	}
-	if updated.Verifier != "lenient" || updated.UpdateInterval != 30 {
-		t.Errorf("updated = %+v", updated)
+	if updated.Values["sync"]["mode"] != serviceQuestionBank.SyncModeManual ||
+		updated.Values["sync"]["source"] != "/tmp/upstream-bank" ||
+		updated.Values["sync"]["interval"] != "30 m" ||
+		updated.Values["sync"]["overlayMode"] != serviceQuestionBank.OverlayModeMerge {
+		t.Errorf("updated = %+v", updated.Values)
 	}
 
-	if _, err := service.UpdateBankConfig(serviceQuestionBank.BankConfigInputDto{UID: testUID,
-		BankKey: key, Verifier: "whatever",
+	if _, err := service.UpdateBankConfig(serviceQuestionBank.BankConfigInputDto{
+		UID: testUID, BankKey: key, Group: "sync", Values: map[string]any{"mode": "whatever"},
 	}); err == nil {
-		t.Error("unknown verifier accepted")
+		t.Error("unknown sync mode accepted")
 	}
-	if _, err := service.UpdateBankConfig(serviceQuestionBank.BankConfigInputDto{UID: testUID,
-		BankKey: key, UpdateInterval: -1,
+	if _, err := service.UpdateBankConfig(serviceQuestionBank.BankConfigInputDto{
+		UID: testUID, BankKey: key, Group: "sync", Values: map[string]any{"interval": "soon"},
 	}); err == nil {
-		t.Error("negative interval accepted")
+		t.Error("invalid interval accepted")
+	}
+	if _, err := service.UpdateBankConfig(serviceQuestionBank.BankConfigInputDto{
+		UID: testUID, BankKey: key, Group: "sync", Values: map[string]any{"overlayMode": "whatever"},
+	}); err == nil {
+		t.Error("unknown overlay mode accepted")
+	}
+	if _, err := service.UpdateBankConfig(serviceQuestionBank.BankConfigInputDto{
+		UID: testUID, BankKey: key, Group: "other", Values: map[string]any{},
+	}); err == nil {
+		t.Error("unknown config group accepted")
 	}
 }
 
@@ -653,6 +684,7 @@ func TestPracticeWritesSurviveConcurrentRequests(t *testing.T) {
 	applyMigration(t, db, questionBankMigration)
 	applyMigration(t, db, questionStateMigration)
 	applyMigration(t, db, questionSourceMigration)
+	applyMigration(t, db, questionConfigMigration)
 	engine := engineStoreImpl.NewSQL()
 	if !engine.Register(testDatabaseKey, engineStore.DriverSQLite3, db) {
 		t.Fatal("register database")
