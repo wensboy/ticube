@@ -80,6 +80,7 @@ export function SettingQuantity({ field, onChange }: SettingQuantityProps) {
               id={field.path}
               value={number}
               inputMode="decimal"
+              disabled={field.disabled}
               aria-invalid={rejected}
               onChange={(event) => {
                 const next = event.target.value
@@ -96,6 +97,7 @@ export function SettingQuantity({ field, onChange }: SettingQuantityProps) {
             {units.length > 0 ? (
               <Select
                 value={unit}
+                disabled={field.disabled}
                 onValueChange={(next) => {
                   const picked = String(next)
                   setUnit(picked)

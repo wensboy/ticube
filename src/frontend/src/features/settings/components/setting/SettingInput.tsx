@@ -28,6 +28,7 @@ export function SettingInput({ field, onChange }: SettingInputProps) {
         <Input
           id={field.path}
           value={draft}
+          disabled={field.disabled}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={() => {
             const next = commit(field, draft)

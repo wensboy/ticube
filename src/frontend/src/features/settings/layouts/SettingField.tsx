@@ -3,6 +3,7 @@ import { Fragment } from 'react'
 import type { ReactNode } from 'react'
 import { Label } from '@/components/ui/label'
 import type { SettingField as SettingFieldModel } from '@/features/settings/models/schema'
+import { cn } from '@/lib/utils'
 import { useText } from '@/locales'
 
 type SettingFieldProps = {
@@ -16,7 +17,12 @@ export function SettingField({ field, control }: SettingFieldProps) {
   const text = useText()
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg p-3 transition-colors hover:bg-muted/60">
+    <div
+      className={cn(
+        'flex flex-col gap-2 rounded-lg p-3 transition-colors',
+        field.disabled ? 'opacity-50' : 'hover:bg-muted/60',
+      )}
+    >
       <div className="flex flex-col gap-1">
         <Label htmlFor={field.path} className="flex items-center gap-1 text-sm font-medium">
           {field.title.map((segment, index) => (

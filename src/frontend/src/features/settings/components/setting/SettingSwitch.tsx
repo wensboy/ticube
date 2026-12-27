@@ -17,6 +17,7 @@ export function SettingSwitch({ field, onChange }: SettingSwitchProps) {
         <Switch
           id={field.path}
           checked={field.value === true}
+          disabled={field.disabled}
           onCheckedChange={onChange}
         />
       }

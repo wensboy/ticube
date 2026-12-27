@@ -29,8 +29,12 @@ export type JsonSchemaNode = {
 
   /** Swaps the option source while a sibling boolean is enabled. */
   'x-options-when'?: { key: string; from: string }
+  /** Title per locale id; a locale the map omits falls back to title. */
+  'x-i18n-title'?: Record<string, string>
   /** Description per locale id; a locale the map omits falls back to description. */
   'x-i18n-description'?: Record<string, string>
+  /** Disables this field while the sibling at key does not equal the expected value. */
+  'x-enabled-when'?: { key: string; equals?: SettingValue }
   /** Message shown while the stored value violates this node, replacing the shared default. */
   'x-invalid-hint'?: string
   /** Invalid hint per locale id; a locale the map omits falls back to x-invalid-hint. */
@@ -64,6 +68,8 @@ export type SettingField = {
   pattern?: string
   /** True when the stored value violated the schema and the shown value is a fallback. */
   invalid: boolean
+  /** True when a sibling condition currently keeps this field inactive. */
+  disabled?: boolean
   /** Message to show while invalid, when the schema declares one for this field. */
   invalidHint?: string
 }
@@ -263,6 +269,7 @@ export function buildGroups(
   edited: ReadonlySet<string> = new Set(),
   systemFonts: string[] = [],
   locale = 'en-US',
+  sortFields = true,
 ): SettingGroup[] {
   const groups: SettingGroup[] = []
 
@@ -279,10 +286,12 @@ export function buildGroups(
       continue
     }
     // Sorted by the whole path so siblings of the same branch stay adjacent and the order is stable.
-    fields.sort((a, b) => a.title.join('.').localeCompare(b.title.join('.')))
+    if (sortFields) {
+      fields.sort((a, b) => a.title.join('.').localeCompare(b.title.join('.')))
+    }
     groups.push({
       key,
-      title: node.title ?? key,
+      title: textFor(node['x-i18n-title'], locale, node.title) ?? key,
       description: node.description,
       fields,
     })
@@ -337,9 +346,13 @@ function collectFields(
     // is not a stored value and must stay under the cursor.
     const accepted =
       invalid && !edited.has(dotted) && isSettingValue(authored) ? authored : stored
+    const enabledWhen = child['x-enabled-when']
+    const disabled =
+      enabledWhen !== undefined && values[enabledWhen.key] !== (enabledWhen.equals ?? true)
+    const title = textFor(child['x-i18n-title'], locale, child.title)
     out.push({
       path: dotted,
-      title: titleOf(path),
+      title: title ? [title] : titleOf(path),
       description: textFor(child['x-i18n-description'], locale, child.description),
       invalidHint: textFor(child['x-i18n-invalid-hint'], locale, child['x-invalid-hint']),
       control,
@@ -351,6 +364,7 @@ function collectFields(
       type: child.type,
       pattern: child.pattern,
       invalid,
+      disabled,
     })
   }
 }

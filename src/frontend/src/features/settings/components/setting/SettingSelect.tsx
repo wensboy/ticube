@@ -46,7 +46,12 @@ export function SettingSelect({ field, onChange }: SettingSelectProps) {
               }
             }}
           >
-            <ComboboxInput id={field.path} placeholder={String(field.value)} className="w-72" />
+            <ComboboxInput
+              id={field.path}
+              placeholder={String(field.value)}
+              disabled={field.disabled}
+              className="w-72"
+            />
             <ComboboxContent>
               <ComboboxEmpty>{text.settings.noResults}</ComboboxEmpty>
               <ComboboxList>
@@ -69,6 +74,7 @@ export function SettingSelect({ field, onChange }: SettingSelectProps) {
       control={
         <Select
           value={String(field.value)}
+          disabled={field.disabled}
           onValueChange={(next) => {
             if (typeof next === 'string') {
               onChange(next)
