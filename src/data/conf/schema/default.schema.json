@@ -619,7 +619,8 @@
                             "required": [
                                 "root",
                                 "database",
-                                "export"
+                                "export",
+                                "config"
                             ],
                             "properties": {
                                 "root": {
@@ -677,6 +678,84 @@
                                                         "tar"
                                                     ],
                                                     "description": "Archive format the dialog preselects."
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "config": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "description": "Default values for each question bank configuration group. Group keys match the question_bank_configs rows.",
+                                    "required": [
+                                        "sync"
+                                    ],
+                                    "properties": {
+                                        "sync": {
+                                            "type": "object",
+                                            "additionalProperties": false,
+                                            "description": "Question bank sync configuration.",
+                                            "required": [
+                                                "mode",
+                                                "availableMode",
+                                                "source",
+                                                "interval",
+                                                "overlayMode",
+                                                "availableOverlayMode"
+                                            ],
+                                            "properties": {
+                                                "mode": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "manual",
+                                                        "auto"
+                                                    ],
+                                                    "description": "Whether the service syncs this bank automatically."
+                                                },
+                                                "availableMode": {
+                                                    "type": "array",
+                                                    "description": "Sync modes the interface offers.",
+                                                    "minItems": 1,
+                                                    "uniqueItems": true,
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "manual",
+                                                            "auto"
+                                                        ]
+                                                    }
+                                                },
+                                                "source": {
+                                                    "type": "string",
+                                                    "description": "Sync source path. A local path needs no local:// prefix; remote endpoints use a proto scheme. An empty service default leaves each imported bank pointing at its import path."
+                                                },
+                                                "interval": {
+                                                    "type": "string",
+                                                    "pattern": "^\\s*[0-9]+(\\.[0-9]+)?\\s*[a-zA-Zµ]*\\s*$",
+                                                    "description": "Time between automatic syncs, written as \"<number> <unit>\" such as \"12 h\"."
+                                                },
+                                                "overlayMode": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "merge",
+                                                        "stacked",
+                                                        "backup"
+                                                    ],
+                                                    "description": "How a newer upstream bank is written over the current bank."
+                                                },
+                                                "availableOverlayMode": {
+                                                    "type": "array",
+                                                    "description": "Overlay modes the interface offers.",
+                                                    "minItems": 1,
+                                                    "uniqueItems": true,
+                                                    "items": {
+                                                        "type": "string",
+                                                        "enum": [
+                                                            "merge",
+                                                            "stacked",
+                                                            "backup"
+                                                        ]
+                                                    }
                                                 }
                                             }
                                         }

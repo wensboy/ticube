@@ -232,6 +232,23 @@
                         ],
                         "default": "tar"
                     }
+                },
+                "config": {
+                    "sync": {
+                        "mode": "auto",
+                        "availableMode": [
+                            "manual",
+                            "auto"
+                        ],
+                        "source": "",
+                        "interval": "12 h",
+                        "overlayMode": "stacked",
+                        "availableOverlayMode": [
+                            "merge",
+                            "stacked",
+                            "backup"
+                        ]
+                    }
                 }
             },
             "questionType": {

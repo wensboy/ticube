@@ -36,8 +36,8 @@ func TestMigrateAppliesAllSQLiteMigrations(t *testing.T) {
 	if err := db.QueryRow(`SELECT version, dirty FROM schema_migrations LIMIT 1`).Scan(&version, &dirty); err != nil {
 		t.Fatalf("read migration version: %v", err)
 	}
-	if version != 6 || dirty {
-		t.Fatalf("migration version = %d dirty=%v, want 6 clean", version, dirty)
+	if version != 7 || dirty {
+		t.Fatalf("migration version = %d dirty=%v, want 7 clean", version, dirty)
 	}
 
 	for _, table := range []string{"question_banks", "question_bank_states", "question_types", "question_sources", "question_chunks"} {
@@ -60,6 +60,14 @@ func TestMigrateAppliesAllSQLiteMigrations(t *testing.T) {
 			t.Errorf("column %s was not created", column)
 		}
 	}
+	var syncColumn int
+	if err := db.QueryRow(`SELECT cid FROM pragma_table_info('question_bank_configs') WHERE name = 'sync'`).
+		Scan(&syncColumn); err != nil {
+		t.Fatalf("lookup config sync column: %v", err)
+	}
+	if syncColumn != 2 {
+		t.Errorf("sync column cid = %d, want 2 (right after question_bank_id)", syncColumn)
+	}
 	for _, index := range []string{
 		"idx_question_bank_states_deleted",
 		"idx_question_bank_states_bank_live",
@@ -74,6 +82,98 @@ func TestMigrateAppliesAllSQLiteMigrations(t *testing.T) {
 		if count != 1 {
 			t.Errorf("index %s was not created", index)
 		}
+	}
+}
+
+// TestMigrateQuestionBankConfigSyncDownAndUp migrates a database with a config row to version 7, runs migration 7 down
+// and back up, and checks that the rebuilt table keeps the row and puts sync right after question_bank_id.
+func TestMigrateQuestionBankConfigSyncDownAndUp(t *testing.T) {
+	root := t.TempDir()
+	dsn := filepath.Join(root, "config-sync.db")
+	assets := os.DirFS("../../..")
+	if err := Migrate(dsn, engineStore.DriverSQLite3, []string{"embed://data/migrate/sqlite"}, assets); err != nil {
+		t.Fatalf("migrate latest: %v", err)
+	}
+
+	db, err := sql.Open("sqlite3", dsn)
+	if err != nil {
+		t.Fatalf("open database: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO question_bank_configs (question_bank_id, sync, created_at, updated_at)
+		VALUES (9, ?, 100, 100)`, []byte(`{"mode":"manual"}`)); err != nil {
+		_ = db.Close()
+		t.Fatalf("insert config row: %v", err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatalf("close database: %v", err)
+	}
+
+	source, err := iofs.New(assets, "data/migrate/sqlite")
+	if err != nil {
+		t.Fatalf("open migration source: %v", err)
+	}
+	runner, err := migrate.NewWithSourceInstance("iofs", source, databaseURL(dsn, engineStore.DriverSQLite3))
+	if err != nil {
+		t.Fatalf("create migrate runner: %v", err)
+	}
+	if err := runner.Steps(-1); err != nil {
+		_, _ = runner.Close()
+		t.Fatalf("migrate down 7: %v", err)
+	}
+	if sourceErr, dbErr := runner.Close(); sourceErr != nil || dbErr != nil {
+		t.Fatalf("close migrate runner: %v / %v", sourceErr, dbErr)
+	}
+
+	db, err = sql.Open("sqlite3", dsn)
+	if err != nil {
+		t.Fatalf("reopen database: %v", err)
+	}
+	var version int
+	if err := db.QueryRow(`SELECT version FROM schema_migrations LIMIT 1`).Scan(&version); err != nil {
+		t.Fatalf("read migration version: %v", err)
+	}
+	if version != 6 {
+		t.Fatalf("migration version after down = %d, want 6", version)
+	}
+	var syncColumns int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('question_bank_configs') WHERE name = 'sync'`).
+		Scan(&syncColumns); err != nil {
+		t.Fatalf("lookup dropped sync column: %v", err)
+	}
+	if syncColumns != 0 {
+		t.Errorf("sync column still present after down: %d", syncColumns)
+	}
+	var bankID int64
+	if err := db.QueryRow(`SELECT question_bank_id FROM question_bank_configs WHERE question_bank_id = 9`).Scan(&bankID); err != nil {
+		_ = db.Close()
+		t.Fatalf("config row lost after down: %v", err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatalf("close database: %v", err)
+	}
+
+	if err := Migrate(dsn, engineStore.DriverSQLite3, []string{"embed://data/migrate/sqlite"}, assets); err != nil {
+		t.Fatalf("migrate back up: %v", err)
+	}
+	db, err = sql.Open("sqlite3", dsn)
+	if err != nil {
+		t.Fatalf("reopen database: %v", err)
+	}
+	defer func() { _ = db.Close() }()
+	var syncColumn int
+	if err := db.QueryRow(`SELECT cid FROM pragma_table_info('question_bank_configs') WHERE name = 'sync'`).
+		Scan(&syncColumn); err != nil {
+		t.Fatalf("lookup rebuilt sync column: %v", err)
+	}
+	if syncColumn != 2 {
+		t.Errorf("rebuilt sync column cid = %d, want 2", syncColumn)
+	}
+	var payload []byte
+	if err := db.QueryRow(`SELECT sync FROM question_bank_configs WHERE question_bank_id = 9`).Scan(&payload); err != nil {
+		t.Fatalf("config row lost after rebuild: %v", err)
+	}
+	if len(payload) != 0 {
+		t.Errorf("rebuilt sync payload = %q, want empty default", payload)
 	}
 }
 
@@ -129,8 +229,8 @@ func TestMigrateConvertsExistingQuestionBankStateRows(t *testing.T) {
 	if err := db.QueryRow(`SELECT version FROM schema_migrations LIMIT 1`).Scan(&version); err != nil {
 		t.Fatalf("read migration version: %v", err)
 	}
-	if version != 6 {
-		t.Fatalf("migration version = %d, want 6", version)
+	if version != 7 {
+		t.Fatalf("migration version = %d, want 7", version)
 	}
 
 	type stateRow struct {
